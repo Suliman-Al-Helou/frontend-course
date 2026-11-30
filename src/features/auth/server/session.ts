@@ -37,6 +37,11 @@ export async function saveAuthSession(token: string, user: SessionData["user"]) 
 }
 
 export async function getIronSessionData() {
+  if (!process.env.SESSION_SECRET && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "SESSION_SECRET غير معرّف بمتغيرات البيئة. لازم يكون نص عشوائي 32 حرف أو أكتر — شوف .env.example",
+    );
+  }
   return await getIronSession<SessionData>(await cookies(), sessionOptions);
 }
 
