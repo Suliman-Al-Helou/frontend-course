@@ -2,7 +2,12 @@ import type { MetadataRoute } from "next";
 import { getCourses } from "@/features/courses/api/getCourses";
 import { getInstructors } from "@/features/instructors/api";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://futurehouse.academy";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://futurehouse.academy").replace(
+  /\/+$/,
+  "",
+);
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [

@@ -14,7 +14,7 @@ export function NotificationBell() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data, isPending } = useQuery(notificationQueries.list());
+  const { data, isPending, isError } = useQuery(notificationQueries.list());
   const notifications = data?.data ?? [];
   const unreadCount = data?.meta?.unread_count ?? 0;
 
@@ -39,16 +39,25 @@ export function NotificationBell() {
         setOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open]);
 
   const handleNotificationClick = (item: NotificationItem) => {
-    if (!item.read_at && !markOneMutation.isPending) {
+    if (!item.read_at) {
       markOneMutation.mutate(item.id);
     }
     setOpen(false);
-    if (item.action_url) {
+    if (item.action_url && item.action_url.startsWith("/") && !item.action_url.startsWith("//")) {
       router.push(item.action_url);
     }
   };
@@ -86,7 +95,7 @@ export function NotificationBell() {
                 type="button"
                 onClick={() => markAllMutation.mutate()}
                 disabled={markAllMutation.isPending}
-                className="inline-flex items-center gap-1 text-xs text-primary hover:underline disabled:opacity-50"
+                className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs text-primary hover:underline disabled:opacity-50"
               >
                 <CheckCheck className="size-3.5" aria-hidden="true" />
                 <span>تحديد الكل كمقروء</span>
@@ -97,6 +106,10 @@ export function NotificationBell() {
           <div className="max-h-80 overflow-y-auto divide-y divide-border/60">
             {isPending ? (
               <div className="p-4 text-center text-xs text-muted-foreground">جاري التحميل...</div>
+            ) : isError ? (
+              <div className="p-6 text-center text-sm text-destructive">
+                تعذر تحميل الإشعارات حالياً
+              </div>
             ) : notifications.length === 0 ? (
               <div className="p-6 text-center text-sm text-muted-foreground">
                 لا توجد إشعارات حالياً
