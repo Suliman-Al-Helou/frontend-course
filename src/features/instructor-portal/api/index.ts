@@ -326,3 +326,14 @@ export async function updateInstructorProfile(
   const { data } = await api.put<InstructorProfile>("/instructor/profile", payload);
   return data;
 }
+
+export async function getInstructorCourseStallDetection(
+  courseId: number | string,
+  page = 1,
+): Promise<import("../types").StallDetectionResponse> {
+  const { data } = await api.get<import("../types").StallDetectionResponse>(
+    `/instructor/courses/${courseId}/analytics/stall-detection`,
+    { params: { page } },
+  );
+  return data;
+}
