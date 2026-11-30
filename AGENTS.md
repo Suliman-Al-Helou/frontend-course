@@ -155,3 +155,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+---
+
+# 📋 FEATURE, QA & INCIDENT PROTOCOL (MANDATORY GATES)
+
+- **Session-Start Branch Gate**: Inspect `git status -sb` across both repos on turn 1; ask whether to branch `<type>/<SUL-XX>-<slug>` from `main` or stay on the current branch, with a recommendation and reason.
+- **New Feature or Major Flow (`feat`)**: Follow `docs/FEATURE_WORKFLOW.md` strictly in order (`Risk Triage + /ponytail` -> `ADR Check + Evidence-Backed /grill-with-docs` -> `/to-spec` in `docs/specs/` & Linear -> `/to-tickets` in Linear -> `/tdd`).
+- **Testing & Pre-Commit Gate**: Follow `docs/TESTING_PROTOCOL.md` before any `git commit` (`PASS = exit 0` on `npm run check && npm test` and `git diff --check`; otherwise `COMMIT BLOCKED`).
+- **Incident & `/retro` Loop**: Whenever a bug or unexpected failure occurs, check `docs/INCIDENT_LOG.md` first; after fixing and adding a regression test, log the root cause in `docs/INCIDENT_LOG.md` and run `/retro` to convert mechanical errors into automated checks.
+- **Milestone Tag Stop-Gate**: When a major change (defined in `docs/TESTING_PROTOCOL.md`) merges to `main`, STOP and ask for approval to create a matching `vX.Y.Z` annotated tag on both repos.
