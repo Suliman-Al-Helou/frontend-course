@@ -20,6 +20,7 @@ import { Card } from "@/components/ui/card";
 import { instructorPortalQueries } from "../queries/instructor-portal.queries";
 import { InstructorCurriculumView } from "./InstructorCurriculumView";
 import { InstructorCourseContentEditor } from "./InstructorCourseContentEditor";
+import { InstructorStallDetectionPanel } from "./InstructorStallDetectionPanel";
 import type { InstructorCourse } from "../types";
 
 import { getCourseLevelLabel } from "../utils";
@@ -29,7 +30,9 @@ interface InstructorCourseWorkspaceProps {
 }
 
 export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspaceProps) {
-  const [activeTab, setActiveTab] = useState<"curriculum" | "metadata" | "students">("curriculum");
+  const [activeTab, setActiveTab] = useState<
+    "curriculum" | "metadata" | "students" | "stall-detection"
+  >("curriculum");
 
   const {
     data: course,
@@ -184,6 +187,19 @@ export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspac
             <Users className="w-4 h-4" aria-hidden="true" />
             <span>الطلاب المسجلين ({course.students_count})</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("stall-detection")}
+            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+              activeTab === "stall-detection"
+                ? "border-primary text-primary font-bold"
+                : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
+            }`}
+          >
+            <AlertCircle className="w-4 h-4" aria-hidden="true" />
+            <span>اكتشاف التوقف</span>
+          </button>
         </nav>
       </div>
 
@@ -198,6 +214,8 @@ export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspac
         )}
 
         {activeTab === "students" && <EnrolledStudentsView course={course} />}
+
+        {activeTab === "stall-detection" && <InstructorStallDetectionPanel courseId={courseId} />}
       </section>
     </div>
   );

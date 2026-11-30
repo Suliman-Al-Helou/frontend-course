@@ -10,6 +10,7 @@ import {
   getInstructorLessonTask,
   getInstructorCourseYouTubeVideos,
   getInstructorCourseStudents,
+  getInstructorCourseStallDetection,
   getInstructorProfile,
 } from "../api";
 import type {
@@ -37,6 +38,8 @@ export const instructorPortalKeys = {
     page !== undefined
       ? ([...instructorPortalKeys.all, "students", String(courseId), page] as const)
       : ([...instructorPortalKeys.all, "students", String(courseId)] as const),
+  stallDetection: (courseId: number | string, page = 1) =>
+    [...instructorPortalKeys.all, "stall-detection", String(courseId), page] as const,
 };
 
 export const instructorPortalQueries = {
@@ -96,6 +99,14 @@ export const instructorPortalQueries = {
       queryKey: instructorPortalKeys.students(courseId, page),
       queryFn: (): Promise<InstructorCourseStudentsResponse> =>
         getInstructorCourseStudents(courseId, page),
+      staleTime: 1000 * 60 * 5,
+      gcTime: 1000 * 60 * 30,
+    }),
+
+  stallDetection: (courseId: number | string, page = 1) =>
+    queryOptions({
+      queryKey: instructorPortalKeys.stallDetection(courseId, page),
+      queryFn: () => getInstructorCourseStallDetection(courseId, page),
       staleTime: 1000 * 60 * 5,
       gcTime: 1000 * 60 * 30,
     }),

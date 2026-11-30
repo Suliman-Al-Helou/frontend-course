@@ -51,8 +51,18 @@ export function useCreateInstructorSection() {
       courseId: number | string;
       payload: { title: string; order?: number };
     }) => createInstructorSection(courseId, payload),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
+    onSuccess: (created, variables) => {
+      if (typeof queryClient.setQueryData === "function" && created) {
+        queryClient.setQueryData<import("../types").InstructorSection[]>(
+          instructorPortalKeys.sections(variables.courseId),
+          (old) => {
+            if (!Array.isArray(old)) return old;
+            if (old.some((s) => s.id === created.id)) return old;
+            return [...old, { ...created, lessons: created.lessons ?? [] }];
+          },
+        );
+      }
+      return queryClient.invalidateQueries({
         queryKey: instructorPortalKeys.sections(variables.courseId),
       });
     },

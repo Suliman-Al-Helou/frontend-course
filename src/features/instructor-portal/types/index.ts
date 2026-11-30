@@ -140,3 +140,36 @@ export interface UpdateInstructorProfilePayload {
   linkedin?: string | null;
   youtube?: string | null;
 }
+
+export type EngagementStatus = "completed" | "not_started" | "active" | "at_risk" | "stalled";
+
+export interface StalledStudent {
+  student_id: number;
+  student_name: string | null;
+  engagement_status: "at_risk" | "stalled";
+  days_inactive: number;
+  drop_off_lesson_id: number | null;
+  drop_off_lesson_title: string | null;
+}
+
+export interface LessonDropOffStat {
+  lesson_id: number;
+  title: string;
+  has_video: boolean;
+  drop_off_count: number;
+  avg_drop_off_seconds: number | null;
+}
+
+export interface StallDetectionResponse {
+  summary: Record<EngagementStatus, number>;
+  students: {
+    data: StalledStudent[];
+    meta: {
+      current_page: number;
+      per_page: number;
+      total: number;
+      last_page: number;
+    };
+  };
+  lessons: LessonDropOffStat[];
+}
