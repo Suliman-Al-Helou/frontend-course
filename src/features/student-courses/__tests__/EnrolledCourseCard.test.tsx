@@ -59,15 +59,46 @@ describe("EnrolledCourseCard", () => {
     expect(html).toBe("");
   });
 
-  it("renders title, enrolled badge, cover image, and next-lesson link", () => {
+  it("renders title, success enrolled badge, cover image, and next-lesson link for approved", () => {
     const html = renderToStaticMarkup(<EnrolledCourseCard enrollment={makeEnrollment()} />);
 
     expect(html).toContain("إتقان TypeScript المتقدم");
     expect(html).toContain("مسجل");
+    expect(html).toContain("text-emerald-");
     expect(html).toContain("متابعة التعلم");
     expect(html).toContain('src="https://cdn.example.com/ts-cover.jpg"');
     expect(html).toContain('alt="إتقان TypeScript المتقدم"');
     expect(html).toContain('href="/courses/10/lessons/42"');
+  });
+
+  it("renders warning badge and disabled status button without lesson links for pending", () => {
+    const html = renderToStaticMarkup(
+      <EnrolledCourseCard enrollment={makeEnrollment({}, { status: "pending" })} />,
+    );
+
+    expect(html).toContain("إتقان TypeScript المتقدم");
+    expect(html).toContain("قيد المراجعة");
+    expect(html).toContain("text-amber-");
+    expect(html).toContain("بانتظار موافقة الإدارة");
+    expect(html).toContain("disabled");
+    expect(html).not.toContain("متابعة التعلم");
+    expect(html).not.toContain("/lessons/");
+    expect(html).not.toContain("/dashboard/videos");
+  });
+
+  it("renders destructive badge and re-enroll link to course page for rejected", () => {
+    const html = renderToStaticMarkup(
+      <EnrolledCourseCard enrollment={makeEnrollment({}, { status: "rejected" })} />,
+    );
+
+    expect(html).toContain("إتقان TypeScript المتقدم");
+    expect(html).toContain("مرفوض");
+    expect(html).toContain("text-destructive");
+    expect(html).toContain("إعادة إرسال الطلب");
+    expect(html).toContain('href="/courses/10"');
+    expect(html).not.toContain("متابعة التعلم");
+    expect(html).not.toContain("/lessons/");
+    expect(html).not.toContain("/dashboard/videos");
   });
 
   it("renders fallback icon without an img tag when cover_image is null", () => {
