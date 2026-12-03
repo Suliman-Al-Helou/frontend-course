@@ -1,5 +1,11 @@
 <!--VITE PLUS START-->
 
+## Full-Stack Repository Navigation
+
+- Frontend Workspace: `/home/suliman/Documents/courses/frontend-course`
+- Backend Workspace: `/home/suliman/Documents/courses/backendCourse`
+- Shared Wayfinder Docs: `docs/wayfinder/`
+
 # Using Vite+, the Unified Toolchain for the Web
 
 This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
@@ -38,6 +44,47 @@ release. Add a tool name to select part of the graph. For example, run
    - قبل تصميم أو بناء أي Feature، يجب البحث عن أفضل الطرق الهندسية القياسية عالمياً لبنائها بأبسط شكل ممكن وأعلى جودة.
 4. **البدء بالحد الأدنى الصارم للمكون (Minimalist Surface Rule):**
    - ابدأ دائماً بأبسط وأقل شكل ممكن للمكون (Minimalist Surface). يُمنع منعاً باتاً ابتكار شارات إضافية، أو نصوص زائدة، أو تفاصيل فرعية مشتتة لم تنص عليها المتطلبات الصريحة بدقة.
+
+---
+
+# 🛠️ MANDATORY TOOLING & SKILLS ACTIVATION MATRIX (مصفوفة التفعيل الإجباري للأدوات والمهارات)
+
+يجب على أي Agent يعمل على المشروع الالتزام الصارم بتفعيل واستدعاء الـ MCP Servers والـ Skills المناسبة فور تحقق شروطها دون أي استثناء:
+
+### 1. الـ MCP Servers الإلزامية:
+
+- **`context7` (توثيق المكتبات الحديثة):**
+  - **الشرط الإلزامي:** أي استفسار أو تعديل كود يخص Next.js 16، React 19، TanStack Query v5، Tailwind v4، أو HLS.js.
+  - **الإجراء:** يُمنع الاعتماد على الذاكرة القديمة للنموذج؛ يجب استدعاء `context7` لمطابقة أحدث واجهات الـ API الرسمية.
+- **`laravel-boost` (محرك فحص الباك إند):**
+  - **الشرط الإلزامي:** عند الاستعلام عن جداول قاعدة البيانات، مسارات الـ API في Laravel، نماذج Eloquent، أو التحقق من FormRequests في الباك إند.
+  - **الإجراء:** استخدم أدوات `laravel-boost` لفحص المسارات والحقول الفعلية في `backendCourse` بدلاً من التخمين.
+- **`chrome-devtools` / Browser Subagent (أمان وفحص المتصفح):**
+  - **الشرط الإلزامي:** اختبار مشغل الفيديو (HLS/YouTube)، تدقيق صمود العلامة المائية الفورنزية في الـ DOM، واختبار تسريبات الذاكرة في الـ Buffers (`memory-leak-debugging`).
+  - **الإجراء:** تشغيل فحص المتصفح الفعلي لمراقبة الشبكة وانقضاء التوكنات وتدفق الميديا.
+- **`github` (تتبع المستودعات والتوافق):**
+  - **الشرط الإلزامي:** مراجعة الـ PRs، تتبع الـ Commits المترابطة بين مشروعي الفرونت والباك.
+
+### 2. الـ Skills الإلزامية:
+
+- **`impeccable`:**
+  - **الشرط الإلزامي:** أي تعديل أو إنشاء لواجهة مستخدم (UI)، مكونات React، صفحات، أو حركات (Framer Motion).
+  - **الإجراء:** الخضوع الصارم لدورة الحياة الرباعية (Critique -> Polish -> Harden -> Audit) وتطبيق توكنات `DESIGN.md`.
+- **`ponytail`:**
+  - **الشرط الإلزامي:** التخطيط المعماري أو حل أي مشكلة برمجية.
+  - **الإجراء:** فرض أصغر وأبسط حل ممكن (YAGNI/KISS) ومنع الـ Over-engineering والتعقيد الزائد.
+- **`tdd`:**
+  - **الشرط الإلزامي:** بناء ميزات المنطق المتعدد (مثل شجرة المنهج، محرر الأسئلة الأوتوماتيكي، واختبارات التقدم).
+  - **الإجراء:** كتابة الاختبارات أولاً (Red) ثم الكود (Green) ثم التحسين (Refactor).
+- **`api-contract-sync`:**
+  - **الشرط الإلزامي:** تعديل استدعاءات الـ API، مسارات الجلب، أو أنواع TypeScript (`src/types/`).
+  - **الإجراء:** فحص FormRequest و API Resource المقابلة في `backendCourse` لمنع الـ Contract Drift وضمان تطابق الأنواع 100%.
+- **`security-audit`:**
+  - **الشرط الإلزامي:** قبل إعلان اكتمال أي ميزة تخص المصادقة، الصلاحيات، حماية الفيديو، أو إرسال النماذج.
+  - **الإجراء:** فحص أقفال الإرسال المزدوج (`useRef`)، سرية الكوكيز، وحدود الإدخال، وحماية التوكنز.
+- **`github-workflow-standard`:**
+  - **الشرط الإلزامي:** عند بدء أي ميزة جديدة، إنشاء فرع، كتابة أو رفع أي Commit، فتح Pull Request، أو عمل Tag/Release.
+  - **الإجراء:** الالتزام الصارم بـ GitHub Flow، تسمية الفروع (`<type>/<issue-id>-<short-kebab-summary>`)، رسائل Conventional Commits، فحص الجودة قبل الرفع، وترتيب الدمج (الباك إند قبل الفرونت إند).
 
 ---
 
@@ -156,6 +203,19 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+# Engineering & Security Standards
+
+Before declaring any task complete, you MUST verify:
+
+1. **Impact Analysis**: Search (`grep`) for all references and subclasses of any Resource, Service, or Model you modify.
+2. **Data Exposure**: Never expose internal IDs (`user_id`), emails, or relations in API Resources without checking if the endpoint is public vs admin-only.
+3. **Input Bounds**: Always enforce strict upper limits (e.g., max 20 for dropdowns, max 50 for pagination) on query parameters.
+4. **Symmetric Testing**: Every validation rule must be tested on BOTH Create (`POST`) and Update (`PUT/PATCH`) endpoints.
+5. **Self-Review**: Run `git diff` and review your own changes for security flaws before reporting completion.
+6. **Server Component Cookie Purity**: Never call `cookies().set()` or functions that mutate cookies (such as session-saving helpers) inside React Server Components (`layout.tsx`, `page.tsx`). Cookies can only be modified in a Server Action or Route Handler.
+7. **Continuous Media Event Throttling**: Never dispatch unthrottled asynchronous network requests from high-frequency media events (`timeupdate`, `scroll`, `resize`). Throttle progress updates to at most once every 5 seconds (or on completion) to prevent DoS flooding and rate-limit exhaustion.
+8. **Route Group URL Determinism**: When defining routes inside transparent route groups `(group)`, ensure the physical directory includes the slug segment (e.g., `src/app/(instructor)/instructor/page.tsx` for `/instructor`), preventing collision with the root `/`.
+
 ---
 
 # 📋 Feature, QA & Incident Protocol
@@ -165,3 +225,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Testing & Pre-Commit Gate**: Follow `docs/TESTING_PROTOCOL.md` before any `git commit` (`PASS = exit 0` on `npm run check && npm test` and `git diff --check`; otherwise `COMMIT BLOCKED`).
 - **Incident & `/retro` Loop**: Whenever a bug or unexpected failure occurs, check `docs/INCIDENT_LOG.md` first; after fixing and adding a regression test, log the root cause in `docs/INCIDENT_LOG.md` and run `/retro` to convert mechanical errors into automated checks.
 - **Milestone Tag Stop-Gate**: When a major change (defined in `docs/TESTING_PROTOCOL.md`) merges to `main`, STOP and ask for approval to create a matching `vX.Y.Z` annotated tag on both repos.
+- **Living Workflow**: Append new rules to `docs/FEATURE_WORKFLOW.md` as they are discovered.

@@ -14,6 +14,7 @@ import { useCurrentUser } from "@/features/auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { QueryState } from "@/components/shared/QueryState";
 import { courseQueries } from "../../queries/courses.queries";
+import CourseReviewsSection from "./CourseReviewsSection";
 
 interface Props {
   courseId: string;
@@ -88,6 +89,13 @@ export default function CourseDetailView({ courseId }: Props) {
                     />
                   </div>
                 </div>
+
+                <CourseReviewsSection
+                  courseId={courseId}
+                  isFree={Boolean(course.is_public)}
+                  enrolled={enrolled}
+                  isAuthenticated={isAuthenticated}
+                />
 
                 <CourseBottomCta
                   isFree={isFree}

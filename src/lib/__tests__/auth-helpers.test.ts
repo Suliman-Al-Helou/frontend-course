@@ -1,11 +1,31 @@
 import { describe, it, expect } from "vite-plus/test";
 import {
   resolvePostLoginRedirect,
+  getDashboardHrefForRole,
   shouldEvictSession,
   extractUpdatedProfile,
 } from "../auth-helpers";
 
 describe("Auth Integration Helpers (ADR 0003)", () => {
+  describe("getDashboardHrefForRole", () => {
+    it("routes admin to /admin", () => {
+      expect(getDashboardHrefForRole("admin")).toBe("/admin");
+    });
+
+    it("routes instructor to /instructor", () => {
+      expect(getDashboardHrefForRole("instructor")).toBe("/instructor");
+    });
+
+    it("routes student to /dashboard", () => {
+      expect(getDashboardHrefForRole("student")).toBe("/dashboard");
+    });
+
+    it("defaults undefined or null role to /dashboard", () => {
+      expect(getDashboardHrefForRole(undefined)).toBe("/dashboard");
+      expect(getDashboardHrefForRole(null)).toBe("/dashboard");
+    });
+  });
+
   describe("resolvePostLoginRedirect", () => {
     it("routes student to /dashboard when no redirect parameter is present", () => {
       const target = resolvePostLoginRedirect(null, { role: "student" });
@@ -15,6 +35,21 @@ describe("Auth Integration Helpers (ADR 0003)", () => {
     it("routes admin to /admin when no redirect parameter is present", () => {
       const target = resolvePostLoginRedirect(null, { role: "admin" });
       expect(target).toBe("/admin");
+    });
+
+    it("routes instructor to /instructor when no redirect parameter is present", () => {
+      const target = resolvePostLoginRedirect(null, { role: "instructor" });
+      expect(target).toBe("/instructor");
+    });
+
+    it("accepts safe relative path in redirect parameter for instructor", () => {
+      const target = resolvePostLoginRedirect("/instructor/courses", { role: "instructor" });
+      expect(target).toBe("/instructor/courses");
+    });
+
+    it("rejects open redirect attacks for instructor and falls back to /instructor", () => {
+      const target = resolvePostLoginRedirect("//attacker.com", { role: "instructor" });
+      expect(target).toBe("/instructor");
     });
 
     it("accepts safe relative path in redirect parameter", () => {
