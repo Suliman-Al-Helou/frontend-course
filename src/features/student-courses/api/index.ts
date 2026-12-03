@@ -1,3 +1,4 @@
+import axios, { HttpStatusCode } from "axios";
 import api from "@/lib/api";
 import type {
   StudentEnrollment,
@@ -68,12 +69,8 @@ export async function getMyCourses(): Promise<StudentEnrollment[]> {
  * جلب حالة تقدم الدرس للطالب الحالي
  */
 export async function getLessonProgress(lessonId: number | string): Promise<LessonProgress> {
-  try {
-    const { data } = await api.get<LessonProgress>(`/lessons/${lessonId}/progress`);
-    return data ?? { watched_percent: 0, completed: false, last_position: 0 };
-  } catch {
-    return { watched_percent: 0, completed: false, last_position: 0 };
-  }
+  const { data } = await api.get<LessonProgress>(`/lessons/${lessonId}/progress`);
+  return data ?? { watched_percent: 0, completed: false, last_position: 0 };
 }
 
 /**
@@ -94,8 +91,12 @@ export async function getLessonTask(lessonId: number | string): Promise<Task | n
   try {
     const { data } = await api.get<Task>(`/lessons/${lessonId}/task`);
     return data ?? null;
-  } catch {
-    return null;
+  } catch (error) {
+    // TaskController returns 404 when a lesson has no attached task
+    if (axios.isAxiosError(error) && error.response?.status === HttpStatusCode.NotFound) {
+      return null;
+    }
+    throw error;
   }
 }
 
