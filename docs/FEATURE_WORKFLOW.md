@@ -6,6 +6,27 @@
 
 ---
 
+## Autonomous Mode (When user starts with `Mode: autonomous`)
+
+Run stages continuously without stopping, EXCEPT **STOP** for:
+1. `/grill-with-docs` decisions (open architectural/UI choices).
+2. Acceptance Criteria approval.
+3. Risk Triage / slice selection.
+4. Any file outside the approved `0b` list (`Scope Expansion Stop-Gate`).
+5. Manual Verification Card (blocks `git commit` until user replies `"verified"`).
+
+Never `push`, `merge`, or use `--no-verify` in this mode.
+
+```text
+Mode: autonomous
+Feature/slice: <name>
+Track: A (new) | B (fix/verify)
+Size: small-UI | normal
+Goal: <one sentence>
+```
+
+---
+
 ## Pre-Flight: Session & Scope Gates
 
 0a. **Baseline Check**: Start with `git fetch origin`, compare `pwd` against the folder the user named (if none named, ask before proceeding), run `git status -sb`, and verify target files exist on `origin/main` (`git ls-tree -r --name-only origin/main -- <target-paths>` or `git show origin/main:<file>`).
@@ -22,6 +43,11 @@
 ---
 
 ## Standard 4-Step Feature Lifecycle
+
+### `small-UI` Track (when `Size: small-UI`)
+- No Linear Epic; at most **one** Linear ticket.
+- No `.impeccable/critique/` artifact unless adding a brand-new component.
+- Component tests MUST assert behavior, rendered text, and ARIA/roles — never CSS utility class names.
 
 1. **Decision Check & Evidence-Backed Grilling (`/grill-with-docs`)**
    - Check existing `docs/adr/`, `decisions.md`, and `GLOSSARY.md` first so settled decisions are respected.
