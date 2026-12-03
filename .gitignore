@@ -54,4 +54,5 @@ deep-twelve/
 /test-results/
 /playwright-report/
 
-.vite-hooks
+.vite-hooks/*
+!.vite-hooks/pre-commit
