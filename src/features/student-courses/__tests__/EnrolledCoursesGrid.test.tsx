@@ -170,12 +170,14 @@ describe("EnrolledCoursesGrid", () => {
     expect(html).toContain('href="/courses/20/lessons/102"');
   });
 
-  it("configures useQuery with enrolled queryKey, initialData, and approved-only select", () => {
+  it("configures useQuery with enrolled queryKey, initialData, and status-ordered select excluding suspended", () => {
     const initialEnrollments = [
-      makeEnrollment(1, "approved", "مقبول"),
-      makeEnrollment(2, "pending", "معلق"),
-      makeEnrollment(3, "rejected", "مرفوض"),
+      makeEnrollment(1, "pending", "معلق أول"),
+      makeEnrollment(2, "rejected", "مرفوض"),
+      makeEnrollment(3, "approved", "مقبول أول"),
       makeEnrollment(4, "suspended", "موقوف"),
+      makeEnrollment(5, "pending", "معلق ثاني"),
+      makeEnrollment(6, "approved", "مقبول ثاني"),
     ];
 
     let capturedOptions:
@@ -204,10 +206,12 @@ describe("EnrolledCoursesGrid", () => {
     expect(capturedOptions?.initialData).toBe(initialEnrollments);
 
     const filtered = capturedOptions?.select(initialEnrollments);
-    expect(filtered?.map((e) => e.id)).toEqual([1]);
-    expect(html).toContain("مقبول");
-    expect(html).not.toContain("معلق");
-    expect(html).not.toContain("مرفوض");
+    expect(filtered?.map((e) => e.id)).toEqual([3, 6, 1, 5, 2]);
+    expect(html).toContain("مقبول أول");
+    expect(html).toContain("مقبول ثاني");
+    expect(html).toContain("معلق أول");
+    expect(html).toContain("معلق ثاني");
+    expect(html).toContain("مرفوض");
     expect(html).not.toContain("موقوف");
   });
 });

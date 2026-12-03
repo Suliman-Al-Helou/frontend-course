@@ -11,6 +11,12 @@ import { studentCourseQueries } from "../queries/studentCourses.queries";
 import { EnrolledCourseCard } from "./EnrolledCourseCard";
 import type { StudentEnrollment } from "../types";
 
+const STATUS_ORDER: Record<"approved" | "pending" | "rejected", number> = {
+  approved: 0,
+  pending: 1,
+  rejected: 2,
+};
+
 interface EnrolledCoursesGridProps {
   initialEnrollments?: StudentEnrollment[];
 }
@@ -23,7 +29,14 @@ export function EnrolledCoursesGrid({ initialEnrollments }: EnrolledCoursesGridP
     refetch,
   } = useQuery({
     ...studentCourseQueries.enrolled(),
-    select: (list) => list.filter((e) => e.status === "approved"),
+    select: (list) =>
+      list
+        .filter((e) => e.status in STATUS_ORDER)
+        .sort(
+          (a, b) =>
+            STATUS_ORDER[a.status as keyof typeof STATUS_ORDER] -
+            STATUS_ORDER[b.status as keyof typeof STATUS_ORDER],
+        ),
     initialData: initialEnrollments,
   });
 
@@ -37,7 +50,7 @@ export function EnrolledCoursesGrid({ initialEnrollments }: EnrolledCoursesGridP
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse h-80 flex flex-col justify-between p-5"
+            className="bg-card border border-border rounded-2xl overflow-hidden motion-safe:animate-pulse h-80 flex flex-col justify-between p-5"
           >
             <div className="w-full h-40 bg-muted rounded-xl mb-4" />
             <div className="space-y-3">
@@ -73,7 +86,7 @@ export function EnrolledCoursesGrid({ initialEnrollments }: EnrolledCoursesGridP
         >
           <Button asChild className="px-6">
             <Link href="/courses">
-              <BookOpen className="w-4 h-4 ml-2" aria-hidden="true" />
+              <BookOpen className="w-4 h-4 me-2" aria-hidden="true" />
               <span>تصفح الكورسات المتاحة</span>
             </Link>
           </Button>

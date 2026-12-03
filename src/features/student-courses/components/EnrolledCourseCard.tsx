@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Clock, Users, Play, BookOpen } from "lucide-react";
+import { Clock, Users, Play, BookOpen, RotateCcw } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { StudentEnrollment } from "../types";
+
+const ENROLLMENT_STATUS_META: Record<
+  "approved" | "pending" | "rejected",
+  { label: string; variant: NonNullable<BadgeProps["variant"]> }
+> = {
+  approved: { label: "مسجل", variant: "success" },
+  pending: { label: "قيد المراجعة", variant: "warning" },
+  rejected: { label: "مرفوض", variant: "destructive" },
+};
 
 interface EnrolledCourseCardProps {
   enrollment: StudentEnrollment;
@@ -46,8 +55,15 @@ export function EnrolledCourseCard({ enrollment }: EnrolledCourseCardProps) {
     ? `/courses/${course.id}/lessons/${course.next_lesson_id}`
     : `/dashboard/videos?course=${course.id}`;
 
+  const statusMeta =
+    ENROLLMENT_STATUS_META[enrollment.status as keyof typeof ENROLLMENT_STATUS_META] ??
+    ENROLLMENT_STATUS_META.approved;
+
+  const isPending = enrollment.status === "pending";
+  const isRejected = enrollment.status === "rejected";
+
   return (
-    <Card interactive className="group overflow-hidden flex flex-col justify-between">
+    <Card interactive={!isPending} className="group overflow-hidden flex flex-col justify-between">
       <div>
         {/* Course Cover */}
         <div className="relative w-full h-44 bg-muted overflow-hidden">
@@ -66,8 +82,8 @@ export function EnrolledCourseCard({ enrollment }: EnrolledCourseCardProps) {
           )}
 
           <div className="absolute top-3 start-3">
-            <Badge variant="outline" className="bg-background/80 backdrop-blur-md">
-              مسجل
+            <Badge variant={statusMeta.variant} className="bg-background/85 backdrop-blur-md">
+              {statusMeta.label}
             </Badge>
           </div>
         </div>
@@ -97,12 +113,26 @@ export function EnrolledCourseCard({ enrollment }: EnrolledCourseCardProps) {
 
       {/* Action Footer */}
       <div className="p-5 pt-0 mt-auto">
-        <Button asChild className="w-full">
-          <Link href={learnHref}>
-            <Play className="w-4 h-4 fill-current ml-2" aria-hidden="true" />
-            <span>متابعة التعلم</span>
-          </Link>
-        </Button>
+        {isPending ? (
+          <Button type="button" variant="secondary" disabled className="w-full">
+            <Clock className="w-4 h-4 me-2" aria-hidden="true" />
+            <span>بانتظار موافقة الإدارة</span>
+          </Button>
+        ) : isRejected ? (
+          <Button asChild variant="outline" className="w-full">
+            <Link href={`/courses/${course.id}`}>
+              <RotateCcw className="w-4 h-4 me-2" aria-hidden="true" />
+              <span>إعادة إرسال الطلب</span>
+            </Link>
+          </Button>
+        ) : (
+          <Button asChild className="w-full">
+            <Link href={learnHref}>
+              <Play className="w-4 h-4 fill-current me-2" aria-hidden="true" />
+              <span>متابعة التعلم</span>
+            </Link>
+          </Button>
+        )}
       </div>
     </Card>
   );
