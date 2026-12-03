@@ -13,6 +13,7 @@ import {
 import { useCurrentUser } from "@/features/auth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { QueryState } from "@/components/shared/QueryState";
+import { ErrorState } from "@/components/shared/states/ErrorState";
 import { courseQueries } from "../../queries/courses.queries";
 import CourseReviewsSection from "./CourseReviewsSection";
 
@@ -59,6 +60,21 @@ export default function CourseDetailView({ courseId }: Props) {
           }
         >
           {(course) => {
+            if (
+              isAuthenticated &&
+              isValidId &&
+              enrollmentQuery.isError &&
+              enrollmentData === undefined
+            ) {
+              return (
+                <ErrorState
+                  message="تعذر التحقق من حالة التسجيل في الكورس، يرجى المحاولة مرة أخرى."
+                  onRetry={() => void enrollmentQuery.refetch()}
+                  retrying={enrollmentQuery.isFetching}
+                />
+              );
+            }
+
             const isFree = Number(course.price ?? 0) === 0 || Boolean(course.is_public);
             const hasAccess = enrolled || (isFree && isAuthenticated);
 
