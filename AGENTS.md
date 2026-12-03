@@ -226,3 +226,4 @@ Before declaring any task complete, you MUST verify:
 - **Incident & `/retro` Loop**: Whenever a bug or unexpected failure occurs, check `docs/INCIDENT_LOG.md` first; after fixing and adding a regression test, log the root cause in `docs/INCIDENT_LOG.md` and run `/retro` to convert mechanical errors into automated checks.
 - **Milestone Tag Stop-Gate**: When a major change (defined in `docs/TESTING_PROTOCOL.md`) merges to `main`, STOP and ask for approval to create a matching `vX.Y.Z` annotated tag on both repos.
 - **Living Workflow**: Append new rules to `docs/FEATURE_WORKFLOW.md` as they are discovered.
+- **Evidence-Grounded Proposals Only**: Base every suggestion, next step, or recommendation strictly on verified project files (`docs/FEATURE_WORKFLOW.md`, `docs/TESTING_PROTOCOL.md`, `docs/INCIDENT_LOG.md`, `docs/adr/`, `docs/features/`, `docs/specs/`, and source code) — never propose unverified assumptions or invented work groupings.
