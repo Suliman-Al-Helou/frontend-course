@@ -62,12 +62,8 @@ export const studentCourseQueries = {
     queryOptions({
       queryKey: [...studentCourseQueries.all(), "completed-lessons", String(courseId)] as const,
       queryFn: async (): Promise<number[]> => {
-        try {
-          const summary = await getCourseProgressSummary(courseId);
-          return summary.completed_lesson_ids ?? [];
-        } catch {
-          return [];
-        }
+        const summary = await getCourseProgressSummary(courseId);
+        return summary.completed_lesson_ids ?? [];
       },
       staleTime: 1000 * 60 * 5, // 5 minutes cache
     }),
