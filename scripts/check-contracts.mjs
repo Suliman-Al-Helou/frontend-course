@@ -8,10 +8,17 @@ const generatedTypesPath = path.resolve(projectRoot, "src/types/api.generated.ts
 const tmpTypesPath = path.resolve(projectRoot, "src/types/.api.generated.tmp.ts");
 
 if (!fs.existsSync(backendSpecPath)) {
-  console.warn(
-    "[CONTRACT GATE] ⚠️ backendCourse/public/api.json not found. Skipping contract parity check.",
-  );
-  process.exit(0);
+  if (process.env.CI) {
+    console.warn(
+      "[CONTRACT GATE] ⚠️ backendCourse/public/api.json not found in CI. Skipping contract parity check.",
+    );
+    process.exit(0);
+  }
+  console.error("\n=======================================================");
+  console.error("❌ [CONTRACT GATE FAILURE]: ../backendCourse/public/api.json not found!");
+  console.error("👉 Ensure backendCourse exists alongside frontend-course with public/api.json.");
+  console.error("=======================================================\n");
+  process.exit(1);
 }
 
 if (!fs.existsSync(generatedTypesPath)) {
