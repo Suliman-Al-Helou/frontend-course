@@ -3,10 +3,11 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Loader2, CheckCircle2, Lock } from "lucide-react";
+import { ArrowRight, ArrowLeft, Loader2, CheckCircle2, Lock, RefreshCw } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/states/ErrorState";
+import { notify } from "@/components/ui/sonner";
 import { courseQueries } from "@/features/courses";
 import {
   studentCourseQueries,
@@ -23,13 +24,19 @@ export default function LessonPage() {
   const courseId = params.courseId as string;
   const lessonId = params.lessonId as string;
   const numericLessonId = Number(lessonId);
+  const isValidLessonId = Number.isInteger(numericLessonId) && numericLessonId > 0;
 
   // 1. استعلام تفاصيل الكورس والأقسام
   const {
     data: course,
     isLoading: courseLoading,
     isError: courseError,
-  } = useQuery(courseQueries.detail(courseId));
+    isFetching: courseFetching,
+    refetch: refetchCourse,
+  } = useQuery({
+    ...courseQueries.detail(courseId),
+    enabled: Boolean(courseId) && isValidLessonId,
+  });
 
   // 1.1 استعلام بيانات الدرس المحمي ومصدر الفيديو المصرح به
   const {
@@ -37,18 +44,24 @@ export default function LessonPage() {
     isLoading: lessonLoading,
     isError: lessonError,
     error: lessonErrorObj,
+    isFetching: lessonFetching,
+    refetch: refetchLesson,
   } = useQuery({
     ...studentCourseQueries.lesson(numericLessonId),
-    enabled: Boolean(numericLessonId),
+    enabled: isValidLessonId,
   });
 
   // 2. استعلام تقدم الدرس الحالي
-  const { data: progressData } = useQuery(studentCourseQueries.lessonProgress(numericLessonId));
+  const { data: progressData } = useQuery({
+    ...studentCourseQueries.lessonProgress(numericLessonId),
+    enabled: isValidLessonId,
+  });
 
   // 3. استعلام مهمة الدرس الحالي إن وجدت
-  const { data: task, isLoading: taskLoading } = useQuery(
-    studentCourseQueries.lessonTask(numericLessonId),
-  );
+  const { data: task, isLoading: taskLoading } = useQuery({
+    ...studentCourseQueries.lessonTask(numericLessonId),
+    enabled: isValidLessonId,
+  });
 
   // 4. استخراج جميع الدروس وتحديد الدرس الحالي والسابق والتالي
   const allLessons = useMemo(() => course?.sections?.flatMap((s) => s.lessons) ?? [], [course]);
@@ -63,7 +76,7 @@ export default function LessonPage() {
   // 5. استعلام الدروس المكتملة عبر الكاش الموحد
   const { data: cachedCompletedIds = [] } = useQuery({
     ...studentCourseQueries.completedLessons(courseId, allLessonIds),
-    enabled: allLessonIds.length > 0,
+    enabled: isValidLessonId && allLessonIds.length > 0,
   });
 
   const [localCompletedIds, setLocalCompletedIds] = useState<number[]>([]);
@@ -82,22 +95,42 @@ export default function LessonPage() {
   const isVideoDone = isInitiallyCompleted || videoCompleted;
   const isTaskDone = isInitiallyCompleted || taskPassed || !task;
 
-  // تسجيل تلقائي صامت للكورسات المجانية عند دخول الدرس
+  // تسجيل تلقائي للكورسات المجانية عند دخول الدرس مع معالجة الأخطاء وتحديث كاش الاشتراك
   const hasAutoEnrolledRef = useRef(false);
   useEffect(() => {
-    if (!course || hasAutoEnrolledRef.current) return;
+    if (!isValidLessonId || !course || hasAutoEnrolledRef.current) return;
     const isFree = Number(course.price ?? 0) === 0 || Boolean(course.is_public);
     if (isFree && course.id) {
       hasAutoEnrolledRef.current = true;
+      const invalidateEnrollmentCaches = () => {
+        void queryClient.invalidateQueries({
+          queryKey: studentCourseQueries.enrolled().queryKey,
+        });
+        void queryClient.invalidateQueries({
+          queryKey: courseQueries.enrollmentStatus(courseId).queryKey,
+        });
+      };
+
       enrollInCourse(course.id)
         .then(() => {
-          void queryClient.invalidateQueries({
-            queryKey: studentCourseQueries.enrolled().queryKey,
-          });
+          invalidateEnrollmentCaches();
         })
-        .catch(() => {});
+        .catch((err: unknown) => {
+          const axiosErr = err as { response?: { status?: number; data?: { message?: string } } };
+          const status = axiosErr?.response?.status;
+          if (status === 401) return;
+          if (status === 403 || status === 409) {
+            // الطالب مسجل مسبقاً غالباً؛ نحدّث الكاش دون إظهار خطأ يعيق المشاهدة
+            invalidateEnrollmentCaches();
+            return;
+          }
+          const message =
+            axiosErr?.response?.data?.message ||
+            "تعذر تسجيلك تلقائياً في الكورس المجاني. يرجى المحاولة من صفحة الكورس.";
+          notify.error(message);
+        });
     }
-  }, [course, queryClient]);
+  }, [isValidLessonId, course, courseId, queryClient]);
 
   // معالجة إتمام الفيديو وحفظ التقدم في السيرفر والكاش
   const handleVideoComplete = useCallback(async () => {
@@ -157,6 +190,31 @@ export default function LessonPage() {
     });
   }, [numericLessonId, queryClient]);
 
+  const handleRetry = useCallback(() => {
+    if (courseError || !course) {
+      void refetchCourse();
+    }
+    if (lessonError || !lessonDetail) {
+      void refetchLesson();
+    }
+  }, [courseError, course, lessonError, lessonDetail, refetchCourse, refetchLesson]);
+
+  // شاشة التحقق من صحة معرف الدرس في الرابط
+  if (!isValidLessonId) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4" dir="rtl">
+        <ErrorState
+          fullPage
+          message="رابط الدرس غير صالح. يرجى التأكد من رقم الدرس أو العودة لصفحة الكورس."
+        >
+          <Button asChild className="w-full sm:w-auto">
+            <Link href={`/courses/${courseId}`}>العودة للكورس</Link>
+          </Button>
+        </ErrorState>
+      </div>
+    );
+  }
+
   // شاشة التحميل الأولية
   if (courseLoading || lessonLoading) {
     return (
@@ -177,8 +235,10 @@ export default function LessonPage() {
   if (courseError || lessonError || !course || !effectiveLesson) {
     const isForbidden =
       (lessonErrorObj as { response?: { status?: number } })?.response?.status === 403;
+    const canRetry = !isForbidden;
+
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="min-h-screen flex items-center justify-center bg-background px-4" dir="rtl">
         <ErrorState
           fullPage
           message={
@@ -186,8 +246,21 @@ export default function LessonPage() {
               ? "لا تملك صلاحية مشاهدة هذا الدرس. يرجى الاشتراك في الكورس أو التأكد من إكمال الدروس السابقة أولاً."
               : "تعذر العثور على بيانات هذا الدرس. تأكد من صحة الرابط أو عُد لصفحة الكورس."
           }
+          onRetry={canRetry ? handleRetry : undefined}
+          retrying={courseFetching || lessonFetching}
         >
-          <Button asChild>
+          {canRetry && (
+            <Button
+              type="button"
+              className="w-full sm:w-auto"
+              loading={courseFetching || lessonFetching}
+              onClick={handleRetry}
+            >
+              <RefreshCw aria-hidden="true" />
+              إعادة المحاولة
+            </Button>
+          )}
+          <Button asChild variant={canRetry ? "secondary" : "default"} className="w-full sm:w-auto">
             <Link href={`/courses/${courseId}`}>
               {isForbidden ? "العودة لصفحة الكورس للاشتراك" : "العودة للكورس"}
             </Link>
