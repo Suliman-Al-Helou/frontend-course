@@ -37,17 +37,24 @@ export function EnrollCard({
   const learnHref = firstLessonId ? `/courses/${course.id}/lessons/${firstLessonId}` : null;
 
   const handleFreeStartLearning = () => {
-    if (course.id && !isEnrolled && isAuthenticated) {
-      api
-        .post(`/courses/${course.id}/enroll`)
-        .then(() => {
-          onEnrollSuccess?.();
-          void queryClient.invalidateQueries({
-            queryKey: studentCourseQueries.enrolled().queryKey,
-          });
-        })
-        .catch(() => {});
-    }
+    if (!course.id || isEnrolled || !isAuthenticated || isSubmittingRef.current) return;
+
+    isSubmittingRef.current = true;
+    api
+      .post(`/courses/${course.id}/enroll`)
+      .then(() => {
+        onEnrollSuccess?.();
+        void queryClient.invalidateQueries({
+          queryKey: studentCourseQueries.enrolled().queryKey,
+        });
+      })
+      .catch((err: unknown) => {
+        const axiosErr = err as { response?: { data?: { message?: string } } };
+        notify.error(axiosErr.response?.data?.message || "حدث خطأ، حاول مجدداً");
+      })
+      .finally(() => {
+        isSubmittingRef.current = false;
+      });
   };
 
   const handleEnroll = async () => {
@@ -65,9 +72,13 @@ export function EnrollCard({
       await api.post(`/courses/${course.id}/enroll`);
       notify.success("تم إرسال طلب التسجيل — بانتظار موافقة الإدارة");
       onEnrollSuccess?.();
+      void queryClient.invalidateQueries({
+        queryKey: studentCourseQueries.enrolled().queryKey,
+      });
     } catch (err: unknown) {
       const axiosErr = err as { response?: { status?: number; data?: { message?: string } } };
-      if (axiosErr.response?.status === 409) {
+      const status = axiosErr.response?.status;
+      if (status === 403 || status === 409) {
         notify.info("أنت مسجل في هذا الكورس مسبقاً أو طلبك قيد المراجعة");
         onEnrollSuccess?.();
       } else {
