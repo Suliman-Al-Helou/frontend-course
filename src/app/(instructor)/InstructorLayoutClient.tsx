@@ -16,6 +16,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/shared/Themetoggle";
+import { NotificationBell } from "@/features/notifications";
 import { Button } from "@/components/ui/button";
 import { useCurrentUser } from "@/features/auth";
 import { isInstructorNavActive } from "@/features/instructor-portal";
@@ -175,6 +176,7 @@ export default function InstructorLayoutClient({ user, children }: InstructorLay
             </div>
 
             <div className="flex items-center gap-3">
+              <NotificationBell />
               <ThemeToggle />
               <Button
                 variant="ghost"

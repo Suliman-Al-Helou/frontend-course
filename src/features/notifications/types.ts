@@ -1,4 +1,4 @@
-export type NotificationType = "enrollment" | "zoom_meeting" | "lesson" | "system";
+export type NotificationType = "enrollment" | "zoom_meeting" | "lesson" | "review" | "system";
 
 export interface NotificationItem {
   id: string;

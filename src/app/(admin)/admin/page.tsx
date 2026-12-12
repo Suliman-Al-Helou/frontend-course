@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useCurrentUser } from "@/features/auth";
 import ThemeToggle from "@/components/shared/Themetoggle";
+import { NotificationBell } from "@/features/notifications";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -178,6 +179,7 @@ function AdminContent() {
               <p className="text-xs text-muted-foreground hidden sm:block">مرحباً {user?.name}</p>
             </div>
             <div className="flex items-center gap-3">
+              <NotificationBell />
               <div className="lg:hidden">
                 <ThemeToggle />
               </div>

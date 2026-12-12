@@ -28,6 +28,23 @@ export interface paths {
                         "application/json": {
                             /** @constant */
                             status: "ok";
+                            /** @constant */
+                            database: "ok";
+                            timestamp: string | null;
+                        };
+                    };
+                };
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            status: "error";
+                            /** @constant */
+                            database: "down";
+                            timestamp: string | null;
                         };
                     };
                 };
@@ -487,6 +504,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/courses/{course}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["courseReview.index"];
+        put?: never;
+        post: operations["courseReview.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard/stats": {
         parameters: {
             query?: never;
@@ -497,6 +530,38 @@ export interface paths {
         get: operations["dashboard.stats"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/verify/{id}/{hash}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["verification.verify"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/email/verification-notification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["verification.send"];
         delete?: never;
         options?: never;
         head?: never;
@@ -611,7 +676,7 @@ export interface paths {
             cookie?: never;
         };
         /** Ordered FAQ list with long-term caching (24 hours) */
-        get: operations["admin.faq.index_75"];
+        get: operations["admin.faq.index_83"];
         put?: never;
         /** Creates a FAQ */
         post: operations["faq.store"];
@@ -681,7 +746,7 @@ export interface paths {
             cookie?: never;
         };
         /** Lists instructors with course counts, cached for 24 hours for public visitors */
-        get: operations["admin.instructor.index_70"];
+        get: operations["admin.instructor.index_78"];
         put?: never;
         /** Creates an instructor */
         post: operations["instructor.store"];
@@ -699,7 +764,7 @@ export interface paths {
             cookie?: never;
         };
         /** Instructor profile with course summaries */
-        get: operations["admin.instructor.show_72"];
+        get: operations["admin.instructor.show_80"];
         put?: never;
         post?: never;
         delete?: never;
@@ -754,6 +819,23 @@ export interface paths {
         get: operations["instructorCourse.show"];
         /** Updates assigned course educational metadata with silent commercial stripping and audit logging */
         put: operations["instructorCourse.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instructor/courses/{course}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists approved enrolled students for the assigned course with bounded pagination and progress */
+        get: operations["instructorCourse.students"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -951,6 +1033,54 @@ export interface paths {
         put: operations["lesson.updateTask"];
         /** Creates the lesson's task (one per lesson) */
         post: operations["lesson.storeTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notification.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notification.markAllAsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notification.markAsRead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1327,23 +1457,6 @@ export interface components {
             rating: string | 0;
             students_count: string | 0;
         };
-        /** Enrollment */
-        Enrollment: {
-            id: number;
-            user_id: number;
-            course_id: number;
-            status: string;
-            /** Format: date-time */
-            enrolled_at: string;
-            /** Format: date-time */
-            completed_at: string | null;
-            /** Format: date-time */
-            deleted_at: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
         /** EnrollmentResource */
         EnrollmentResource: {
             id: number;
@@ -1497,6 +1610,31 @@ export interface components {
             target_audience?: string[] | null;
             cover_image?: string | null;
         };
+        /** LengthAwarePaginator */
+        LengthAwarePaginator: {
+            current_page: number;
+            data: string[];
+            first_page_url: string | null;
+            from: number | null;
+            last_page_url: string | null;
+            last_page: number;
+            /** @description Generated paginator links. */
+            links: {
+                url: string | null;
+                label: string;
+                active: boolean;
+            }[];
+            next_page_url: string | null;
+            /** @description Base path for paginator generated URLs. */
+            path: string | null;
+            /** @description Number of items shown per page. */
+            per_page: number;
+            prev_page_url: string | null;
+            /** @description Number of the last item in the slice. */
+            to: number | null;
+            /** @description Total number of items being paginated. */
+            total: number;
+        };
         /** LessonRequest */
         LessonRequest: {
             title: string;
@@ -1577,6 +1715,24 @@ export interface components {
             };
             exam_results: unknown[];
             pass_rate: number;
+        };
+        /** StudentEnrollmentResource */
+        StudentEnrollmentResource: {
+            id: number;
+            course_id: number;
+            status: string;
+            /** Format: date-time */
+            enrolled_at: string;
+            /** Format: date-time */
+            created_at: string | null;
+            course: {
+                id: number;
+                title: string;
+                cover_image: string | null;
+                total_duration: number;
+                students_count: number;
+                next_lesson_id: unknown;
+            } | null;
         };
         /** SubmitTaskRequest */
         SubmitTaskRequest: {
@@ -2553,7 +2709,7 @@ export interface operations {
             content: {
                 "application/json": {
                     code: string;
-                    state?: string | null;
+                    state: string;
                 };
             };
         };
@@ -3066,6 +3222,90 @@ export interface operations {
             };
         };
     };
+    "courseReview.index": {
+        parameters: {
+            query?: {
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The course ID */
+                course: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            rating: number;
+                            comment: string | null;
+                            created_at: string | null;
+                            user: {
+                                name: string;
+                            };
+                        }[];
+                        meta: {
+                            average_rating: number;
+                            total_reviews: number;
+                            current_page: number;
+                            last_page: number;
+                        };
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "courseReview.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The course ID */
+                course: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "يجب الاشتراك في الكورس لتقييمه.";
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "dashboard.stats": {
         parameters: {
             query?: never;
@@ -3085,6 +3325,98 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "verification.verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                hash: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "verified";
+                        /** @constant */
+                        message: "تم تأكيد البريد الإلكتروني بنجاح.";
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        message: "رابط التفعيل غير صالح.";
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "verification.send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "sent";
+                        /** @constant */
+                        message: "تم إرسال رابط التفعيل إلى بريدك الإلكتروني.";
+                    } | {
+                        /** @constant */
+                        status: "already_verified";
+                        /** @constant */
+                        message: "البريد الإلكتروني مؤكد بالفعل.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "enrollment.enroll": {
@@ -3199,19 +3531,22 @@ export interface operations {
     };
     "enrollment.myCourses": {
         parameters: {
-            query?: never;
+            query?: {
+                type?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `StudentEnrollmentResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Enrollment"][];
+                    "application/json": components["schemas"]["StudentEnrollmentResource"][];
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -3360,7 +3695,7 @@ export interface operations {
             };
         };
     };
-    "admin.faq.index_75": {
+    "admin.faq.index_83": {
         parameters: {
             query?: never;
             header?: never;
@@ -3510,7 +3845,7 @@ export interface operations {
             };
         };
     };
-    "admin.instructor.index_70": {
+    "admin.instructor.index_78": {
         parameters: {
             query?: never;
             header?: never;
@@ -3562,7 +3897,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "admin.instructor.show_72": {
+    "admin.instructor.show_80": {
         parameters: {
             query?: never;
             header?: never;
@@ -3746,6 +4081,45 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "instructorCourse.students": {
+        parameters: {
+            query?: {
+                per_page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description The course ID */
+                course: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LengthAwarePaginator"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
             /** @description Too many requests */
             429: {
                 headers: {
@@ -4189,13 +4563,23 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
-            /** @description An error */
+            /**
+             * @description An error
+             *
+             *     An error
+             */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example لا يمكن حذف قسم يحتوي على دروس. يرجى حذف أو نقل الدروس أولاً.
+                         */
+                        message: string;
+                    } | {
                         /**
                          * @description Error overview.
                          * @example Cannot delete a section with recorded student progress.
@@ -4603,6 +4987,91 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "notification.index": {
+        parameters: {
+            query?: {
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            title: unknown;
+                            body: unknown;
+                            type: unknown;
+                            action_url: unknown;
+                            read_at: string | null;
+                            created_at: string | null;
+                        }[];
+                        meta: {
+                            unread_count: number;
+                            current_page: number;
+                            last_page: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "notification.markAllAsRead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "ok";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "notification.markAsRead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "ok";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
         };
     };
     "passwordReset.forgotPassword": {
