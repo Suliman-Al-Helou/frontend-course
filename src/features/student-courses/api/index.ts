@@ -13,6 +13,12 @@ import type { components } from "@/types/api.generated";
 
 export type SaveLessonProgressPayload = components["schemas"]["UpdateLessonProgressRequest"];
 
+export interface SaveLessonProgressResponse {
+  watched_percent: number;
+  completed: boolean;
+  task_unlocked?: boolean;
+}
+
 /**
  * جلب تفاصيل درس معين والفيديو المحمي
  */
@@ -50,9 +56,10 @@ export async function enrollInCourse(courseId: number | string): Promise<{ messa
 /**
  * جلب جميع الكورسات المسجل بها الطالب الحالي
  */
-export async function getMyCourses(): Promise<StudentEnrollment[]> {
+export async function getMyCourses(type?: "free" | "paid"): Promise<StudentEnrollment[]> {
   const { data } = await api.get<StudentEnrollment[] | { data: StudentEnrollment[] }>(
     "/my-courses",
+    type ? { params: { type } } : undefined,
   );
   if (Array.isArray(data)) return data;
   if (
@@ -79,8 +86,11 @@ export async function getLessonProgress(lessonId: number | string): Promise<Less
 export async function saveLessonProgress(
   lessonId: number | string,
   payload: SaveLessonProgressPayload,
-): Promise<LessonProgress> {
-  const { data } = await api.post<LessonProgress>(`/lessons/${lessonId}/progress`, payload);
+): Promise<SaveLessonProgressResponse> {
+  const { data } = await api.post<SaveLessonProgressResponse>(
+    `/lessons/${lessonId}/progress`,
+    payload,
+  );
   return data;
 }
 
@@ -92,8 +102,12 @@ export async function getLessonTask(lessonId: number | string): Promise<Task | n
     const { data } = await api.get<Task>(`/lessons/${lessonId}/task`);
     return data ?? null;
   } catch (error) {
-    // TaskController returns 404 when a lesson has no attached task
-    if (axios.isAxiosError(error) && error.response?.status === HttpStatusCode.NotFound) {
+    // TaskController returns 404 when a lesson has no attached task, or 403 when watched < 80%
+    if (
+      axios.isAxiosError(error) &&
+      (error.response?.status === HttpStatusCode.NotFound ||
+        error.response?.status === HttpStatusCode.Forbidden)
+    ) {
       return null;
     }
     throw error;

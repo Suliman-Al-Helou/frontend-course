@@ -23,9 +23,9 @@ export function useEnrolledCourses() {
   const { data: courses = [], isLoading } = useQuery({
     ...studentCourseQueries.enrolled(),
     select: (enrollments) =>
-      enrollments
-        .filter((e) => e.status === "approved" && e.course)
-        .map((e) => ({ id: e.course.id, title: e.course.title })),
+      enrollments.flatMap((e) =>
+        e.status === "approved" && e.course ? [{ id: e.course.id, title: e.course.title }] : [],
+      ),
   });
 
   const urlId = searchParams.get("course");

@@ -39,7 +39,11 @@ export default function DashboardSidebar({ open, onClose }: Props) {
   const { logout, isLoading, user } = useCurrentUser();
 
   if (isLoading) {
-    return <div className="text-gray-400 text-sm animate-pulse">جارٍ التحقق...</div>;
+    return (
+      <div className="text-muted-foreground text-sm animate-pulse motion-reduce:animate-none">
+        جارٍ التحقق...
+      </div>
+    );
   }
 
   return (
@@ -54,25 +58,25 @@ export default function DashboardSidebar({ open, onClose }: Props) {
 
       <aside
         className={`
-        fixed top-0 right-0 z-50 w-64 h-screen bg-card border-l border-border shadow-xl
-        flex flex-col transform transition-transform duration-300
-        lg:translate-x-0 lg:static lg:shadow-none lg:z-auto
+        fixed top-0 start-0 z-50 w-64 h-screen bg-card border-e border-border
+        flex flex-col transform transition-transform duration-300 motion-reduce:transition-none
+        lg:translate-x-0 lg:static lg:z-auto
         ${open ? "translate-x-0" : "translate-x-full lg:translate-x-0"}
       `}
       >
         <div className="flex items-center justify-between p-5 border-b border-border">
           <div className="font-bold text-primary text-lg">
             لوحة
-            <span className="text-primary dark:text-white mr-1">الطالب</span>
+            <span className="text-foreground ms-1">الطالب</span>
           </div>
           <Button
             variant="ghost"
-            size="iconSm"
+            size="icon"
             onClick={onClose}
-            className="lg:hidden"
+            className="lg:hidden min-h-[44px] min-w-[44px]"
             aria-label="إغلاق القائمة الجانبية"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </Button>
         </div>
 
@@ -108,15 +112,15 @@ export default function DashboardSidebar({ open, onClose }: Props) {
                 href={item.href}
                 onClick={onClose}
                 className={`
-                  flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all
+                  flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium transition-colors motion-reduce:transition-none
                   ${
                     active
-                      ? "bg-primary text-white shadow-md shadow-primary/20"
+                      ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }
                 `}
               >
-                <Icon className="w-5 h-5 flex-shrink-0" />
+                <Icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                 {item.label}
               </Link>
             );
@@ -133,7 +137,7 @@ export default function DashboardSidebar({ open, onClose }: Props) {
             onClick={() => logout()}
             className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive gap-3"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4" aria-hidden="true" />
             <span>تسجيل الخروج</span>
           </Button>
         </div>

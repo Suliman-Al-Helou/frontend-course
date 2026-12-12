@@ -65,7 +65,7 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
       <div className="flex">
         {/* Sidebar — fixed (Desktop) */}
         <aside className="hidden lg:block w-64 flex-shrink-0">
-          <div className="fixed right-0 top-0 h-screen w-64 z-30">
+          <div className="fixed start-0 top-0 h-screen w-64 z-30">
             <DashboardSidebar open={true} onClose={() => {}} />
           </div>
         </aside>
@@ -85,8 +85,7 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                 <Button
                   asChild
                   variant="outline"
-                  size="sm"
-                  className="min-h-[36px] gap-1.5 text-xs font-bold text-primary border-primary/30 hover:bg-primary hover:text-primary-foreground"
+                  className="min-h-[44px] gap-1.5 text-xs font-bold text-primary border-primary/30 hover:bg-primary hover:text-primary-foreground"
                 >
                   <Link href="/instructor">
                     <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" />
@@ -98,8 +97,12 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                 <ThemeToggle />
               </div>
               <NotificationBell />
-              <Link href="/dashboard/profile" aria-label="الملف الشخصي">
-                <div className="w-8 h-8 rounded-full bg-white overflow-hidden border border-border">
+              <Link
+                href="/dashboard/profile"
+                aria-label="الملف الشخصي"
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
+              >
+                <div className="w-8 h-8 rounded-full bg-card overflow-hidden border border-border">
                   <Image
                     src="/logo.jpg"
                     alt="logo"
@@ -121,11 +124,14 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
               className="w-full justify-between"
             >
               <span className="flex items-center gap-2">
-                {currentItem && <currentItem.icon className="w-4 h-4 text-primary" />}
+                {currentItem && (
+                  <currentItem.icon className="w-4 h-4 text-primary" aria-hidden="true" />
+                )}
                 {currentItem ? currentItem.label : "لوحة التحكم"}
               </span>
               <ChevronDown
-                className={`w-4 h-4 text-muted-foreground transition-transform ${mobileMenuOpen ? "rotate-180" : ""}`}
+                className={`w-4 h-4 text-muted-foreground transition-transform motion-reduce:transition-none ${mobileMenuOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
               />
             </Button>
 
@@ -136,7 +142,7 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                   className="fixed inset-0 z-40 cursor-default"
                   onClick={() => setMobileMenuOpen(false)}
                 />
-                <div className="absolute top-full right-4 left-4 mt-1 bg-card border border-border rounded-2xl shadow-xl z-50 overflow-hidden">
+                <div className="absolute top-full inset-x-4 mt-1 bg-card border border-border rounded-2xl shadow-sm z-50 overflow-hidden">
                   {user.role === "instructor" && (
                     <Button
                       variant="secondary"
@@ -145,10 +151,10 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                     >
                       <Link href="/instructor" onClick={() => setMobileMenuOpen(false)}>
                         <span className="flex items-center gap-2">
-                          <GraduationCap className="w-4 h-4 text-primary" />
+                          <GraduationCap className="w-4 h-4 text-primary" aria-hidden="true" />
                           <span>العودة لبوابة المدربين</span>
                         </span>
-                        <ArrowLeft className="w-3.5 h-3.5 text-primary" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                       </Link>
                     </Button>
                   )}
@@ -166,9 +172,9 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                         onClick={() => handleNavigate(item.href)}
                         className="w-full justify-start gap-3 h-12 px-4 text-sm font-medium rounded-none border-b border-border/50 last:border-0"
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>{item.label}</span>
-                        {active && <span className="mr-auto text-primary text-xs">✓</span>}
+                        {active && <span className="ms-auto text-primary text-xs">✓</span>}
                       </Button>
                     );
                   })}
@@ -177,7 +183,7 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                     onClick={handleLogout}
                     className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive gap-3 border-t border-border rounded-none mt-1"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
                     <span>تسجيل الخروج</span>
                   </Button>
                 </div>

@@ -15,7 +15,7 @@ export function meetingMinutes(m: ZoomMeeting) {
    المنطق منقول من الملف القديم كما هو بدون تغيير.
 */
 
-/* ── التنسيق (TODO translate: 'ar' ثابتة الآن، لاحقًا من next-intl) ──
+/* ── التنسيق:
    ✏️ EDIT HERE: غيّر الصيغة هون مرة وحدة وبتتغير بكل العروض */
 
 export const monthFormatter = new Intl.DateTimeFormat("ar", { month: "long", year: "numeric" });

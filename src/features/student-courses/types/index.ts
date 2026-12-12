@@ -7,12 +7,22 @@ import type {
   VideoPlaybackPayload,
 } from "@/types";
 
+export type StudentEnrollmentCourse = Partial<Course> & {
+  id: number;
+  title: string;
+  cover_image?: string | null;
+  total_duration?: number | null;
+  students_count?: number;
+  next_lesson_id?: number | null;
+};
+
 export interface StudentEnrollment {
   id: number;
   status: "pending" | "approved" | "rejected" | "suspended";
   course_id: number;
   created_at?: string;
-  course: Course;
+  enrolled_at?: string;
+  course: StudentEnrollmentCourse | null;
 }
 
 export interface StudentTaskAnswer {

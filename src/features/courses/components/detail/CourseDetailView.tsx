@@ -108,7 +108,7 @@ export default function CourseDetailView({ courseId }: Props) {
 
                 <CourseReviewsSection
                   courseId={courseId}
-                  isFree={Boolean(course.is_public)}
+                  isFree={isFree}
                   enrolled={enrolled}
                   isAuthenticated={isAuthenticated}
                 />

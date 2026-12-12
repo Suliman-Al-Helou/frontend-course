@@ -9,7 +9,7 @@ import CourseLevelBadge from "../CourseLevelBadge";
 export interface CourseHeroProps {
   course: CourseDetail;
   isEnrolled?: boolean;
-  enrollmentStatus?: "pending" | "approved" | "rejected" | null;
+  enrollmentStatus?: "pending" | "approved" | "rejected" | "suspended" | null;
   onEnrollSuccess?: () => void;
 }
 
@@ -53,7 +53,7 @@ export function CourseHero({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/courses"
-          className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-6 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-lg p-1 -m-1"
+          className="inline-flex items-center gap-1.5 text-primary-foreground/70 hover:text-primary-foreground text-sm mb-6 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-lg p-1 -m-1"
         >
           <ArrowRight className="w-4 h-4 rtl:rotate-0" aria-hidden="true" />
           <span>الكورسات</span>
@@ -64,32 +64,33 @@ export function CourseHero({
           <div className="lg:col-span-2">
             <CourseLevelBadge level={course.level} className="mb-4" />
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-4 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-primary-foreground mb-4 leading-tight">
               {course.title}
             </h1>
-            <p className="text-white/80 leading-relaxed mb-6">{course.description}</p>
+            <p className="text-primary-foreground/80 leading-relaxed mb-6">{course.description}</p>
 
-            <div className="flex flex-wrap items-center gap-4 text-sm text-white/70">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-primary-foreground/70">
               <span className="flex items-center gap-1.5">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                <Star className="w-4 h-4 fill-warning text-warning" aria-hidden="true" />
                 {course.rating} ({course.reviews} تقييم)
               </span>
               <span className="flex items-center gap-1.5">
-                <Users className="w-4 h-4" />
+                <Users className="w-4 h-4" aria-hidden="true" />
                 {studentsLabel}
               </span>
               <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4" aria-hidden="true" />
                 {hoursLabel}
               </span>
               <span className="flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4" />
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
                 {lessonsLabel}
               </span>
             </div>
 
-            <p className="text-white/60 text-sm mt-3">
-              المدرب: <span className="text-white font-medium">{course.instructor}</span>
+            <p className="text-primary-foreground/60 text-sm mt-3">
+              المدرب:{" "}
+              <span className="text-primary-foreground font-medium">{course.instructor}</span>
             </p>
           </div>
 

@@ -18,9 +18,9 @@ export function useJoinZoomMeeting() {
   const mutation = useMutation({
     mutationFn: ({ meeting }: JoinVariables) => joinZoomMeeting(meeting.id),
     onSuccess: ({ zoom_link }, { meeting, popup }) => {
-      // "joined" only. "attended" is set by the server after code/manual confirmation.
+      // Optimistically mark meeting as attended in the cache.
       queryClient.setQueriesData<ZoomMeeting[]>({ queryKey: studentHomeKeys.zoomAll() }, (old) =>
-        old?.map((m) => (m.id === meeting.id ? { ...m, joined: true } : m)),
+        old?.map((m) => (m.id === meeting.id ? { ...m, attended: true } : m)),
       );
 
       if (popup) {

@@ -16,7 +16,7 @@ export function CourseLevelFilters({ level, onChange }: CourseLevelFiltersProps)
       aria-label="تصفية الكورسات حسب المستوى"
       className="flex items-center justify-center gap-2.5 flex-wrap py-6 px-4 border-b border-border bg-background"
     >
-      <div className="flex items-center gap-1.5 text-muted-foreground ml-2">
+      <div className="flex items-center gap-1.5 text-muted-foreground me-2">
         <Filter className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
         <span className="text-sm font-medium">المستوى:</span>
       </div>

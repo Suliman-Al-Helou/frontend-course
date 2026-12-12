@@ -54,7 +54,7 @@ export function UnifiedPlayerControls({
           onChange={(e) => onSeek(Number(e.target.value))}
           aria-label="شريط تقدم الفيديو"
           style={{
-            background: `linear-gradient(to right, var(--color-primary, #6366f1) ${progressPercent}%, rgba(255,255,255,0.28) ${progressPercent}%)`,
+            background: `linear-gradient(to right, var(--color-primary, #6d5ef0) ${progressPercent}%, rgba(255,255,255,0.28) ${progressPercent}%)`,
           }}
           className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
@@ -67,7 +67,7 @@ export function UnifiedPlayerControls({
             type="button"
             onClick={onTogglePlay}
             aria-label={isPlaying ? "إيقاف مؤقت" : "تشغيل"}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-white/15 transition-colors motion-reduce:transition-none cursor-pointer"
           >
             {isPlaying ? (
               <Pause className="w-5 h-5" aria-hidden="true" />
@@ -82,7 +82,7 @@ export function UnifiedPlayerControls({
               type="button"
               onClick={onToggleMute}
               aria-label={isMuted || volume === 0 ? "إلغاء كتم الصوت" : "كتم الصوت"}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-white/15 transition-colors cursor-pointer"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-white/15 transition-colors motion-reduce:transition-none cursor-pointer"
             >
               {isMuted || volume === 0 ? (
                 <VolumeX className="w-5 h-5" aria-hidden="true" />

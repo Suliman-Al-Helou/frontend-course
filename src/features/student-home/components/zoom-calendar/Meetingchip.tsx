@@ -31,7 +31,7 @@ export function MeetingChip({ meeting, status, onSelect, block = false }: Meetin
       // الألوان وحدها ما بتكفي: الحالة مكتوبة لقارئ الشاشة
       aria-label={`Zoom ${time} — ${meta.label}`}
       className={cn(
-        "relative z-10 flex w-full overflow-hidden rounded-md border text-start font-semibold transition-colors duration-150",
+        "relative z-10 flex w-full overflow-hidden rounded-md border text-start font-semibold transition-colors duration-150 motion-reduce:transition-none",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         // ✏️ EDIT HERE: تباعد وحجم الشريحة (سطر واحد / بلوك)
         block
@@ -44,7 +44,6 @@ export function MeetingChip({ meeting, status, onSelect, block = false }: Meetin
         <Icon className="size-4 shrink-0" aria-hidden />
         <span>{time}</span>
       </span>
-      {/* ✏️ EDIT HERE: نص الرابط (TODO translate) */}
       <span className="truncate">Zoom</span>
     </button>
   );

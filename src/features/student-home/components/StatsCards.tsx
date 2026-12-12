@@ -27,7 +27,10 @@ function StatsCardsSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       {[1, 2, 3, 4].map((i) => (
-        <div key={i} className="h-24 animate-pulse rounded-md border border-border bg-muted" />
+        <div
+          key={i}
+          className="h-28 animate-pulse motion-reduce:animate-none rounded-2xl border border-border bg-muted"
+        />
       ))}
     </div>
   );

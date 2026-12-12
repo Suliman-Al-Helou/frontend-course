@@ -13,9 +13,15 @@ export interface LessonProgress {
 
 export interface Task {
   id: number;
+  task_id?: number;
   questions: Question[];
   pass_percentage: number;
   max_attempts: number;
+  attempts_used?: number;
+  attempts_remaining?: number;
+  cooldown_minutes?: number;
+  cooldown_remaining_minutes?: number;
+  already_passed?: boolean;
 }
 export interface Course {
   id: number;
@@ -92,7 +98,7 @@ export interface LessonDetail extends Lesson {
 }
 
 export interface Question {
-  id: string;
+  id: string | number;
   type: "mcq" | "true_false" | "open";
   text: string;
   options?: string[];

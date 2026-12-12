@@ -87,7 +87,7 @@ export function TimeGrid({ days, meetingsByDay, now, onSelect, onDayClick }: Tim
                 key={dayKey(day)}
                 type="button"
                 onClick={() => onDayClick(day)}
-                className="flex flex-col items-center gap-1 border-s border-border py-2 transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="flex flex-col items-center gap-1 border-s border-border py-2 transition-colors duration-150 motion-reduce:transition-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {content}
               </button>

@@ -59,6 +59,16 @@ describe("getCourseEnrollment", () => {
     expect(result).toEqual({ status: "rejected", isEnrolled: false });
   });
 
+  it("returns suspended and isEnrolled=false when enrollment is suspended", async () => {
+    mockApiGet.mockResolvedValueOnce({
+      data: { enrolled: false, status: "suspended", can_watch: false, can_enroll: false },
+    });
+
+    const result = await getCourseEnrollment(10);
+
+    expect(result).toEqual({ status: "suspended", isEnrolled: false });
+  });
+
   it("returns null status and isEnrolled=false when user has no enrollment", async () => {
     mockApiGet.mockResolvedValueOnce({
       data: { enrolled: false, status: null, can_watch: false, can_enroll: true },

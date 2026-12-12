@@ -74,7 +74,7 @@ export function MiniCalendar({ cursor, meetingsByDay, onPick, onShiftMonth }: Mi
               size="sm"
               variant={selected ? "default" : sameDay(day, today) ? "outline" : "ghost"}
               onClick={() => onPick(day)}
-              className="flex-col gap-1"
+              className="min-h-[44px] flex-col gap-1"
             >
               {day.getDate()}
               <span

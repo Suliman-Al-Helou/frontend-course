@@ -67,12 +67,12 @@ export default function CourseCard({
         // duration: 0.3,
         delay: shouldReduceMotion ? 0 : Math.min(index * 0.05, 0.3),
       }}
-      className="group flex flex-col gap-4 rounded-xl border border-border bg-card p-3.5 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-300"
+      className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-3.5 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-300 motion-reduce:transition-none"
     >
       {/* Cover: داخل البطاقة بحواف مدوّرة */}
       <Link
         href={href}
-        className="block relative h-44 overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="block relative h-48 overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {course.cover_image ? (
           <Image
@@ -80,10 +80,13 @@ export default function CourseCard({
             alt={course.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
           />
         ) : (
-          <BookOpen className="absolute inset-0 m-auto size-10 text-muted-foreground/40" />
+          <BookOpen
+            className="absolute inset-0 m-auto size-10 text-muted-foreground/40"
+            aria-hidden="true"
+          />
         )}
       </Link>
 
@@ -101,7 +104,7 @@ export default function CourseCard({
           <div className="flex flex-col gap-1.5 items-end shrink-0">
             {course.hot && (
               <Badge variant="hot" shape="rounded" size="sm">
-                <Zap className="size-3" />
+                <Zap className="size-3" aria-hidden="true" />
                 الأكثر طلباً
               </Badge>
             )}
@@ -139,12 +142,12 @@ export default function CourseCard({
           {course.is_public && <span className="text-sm text-success font-bold">مجاني</span>}
           {isEnrolled ? (
             <span className="flex items-center gap-1 text-xs font-medium text-success">
-              <Check className="size-3.5" />
+              <Check className="size-3.5" aria-hidden="true" />
               مسجّل
             </span>
           ) : (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Lock className="size-3.5" />
+              <Lock className="size-3.5" aria-hidden="true" />
               يحتاج تسجيل
             </span>
           )}
