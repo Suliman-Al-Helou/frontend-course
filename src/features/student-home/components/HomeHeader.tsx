@@ -21,7 +21,7 @@ export default function HomeHeader() {
   if (isLoading) {
     return (
       <Card className="p-6">
-        <div className="flex items-center gap-4 animate-pulse">
+        <div className="flex items-center gap-4 animate-pulse motion-reduce:animate-none">
           <div className="size-12 rounded-full bg-muted shrink-0" />
           <div className="space-y-2">
             <div className="h-3 w-28 rounded bg-muted" />

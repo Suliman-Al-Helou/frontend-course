@@ -69,7 +69,10 @@ export function MonthView({
                 variant={sameDay(day, today) ? "default" : "ghost"}
                 onClick={() => onOpenDay(day)}
                 aria-label={dateFormatter.format(day)}
-                className={cn("after:absolute after:inset-0", !inMonth && "opacity-50")}
+                className={cn(
+                  "min-h-[44px] min-w-[44px] after:absolute after:inset-0",
+                  !inMonth && "opacity-50",
+                )}
               >
                 {day.getDate()}
               </Button>
@@ -90,9 +93,9 @@ export function MonthView({
                     variant="link"
                     size="sm"
                     onClick={() => onOpenDay(day)}
-                    className="relative z-10"
+                    className="relative z-10 min-h-[44px]"
                   >
-                    {/* TODO translate */}+{list.length - MAX_CHIPS_PER_DAY} لقاءات
+                    +{list.length - MAX_CHIPS_PER_DAY} لقاءات
                   </Button>
                 )}
               </div>

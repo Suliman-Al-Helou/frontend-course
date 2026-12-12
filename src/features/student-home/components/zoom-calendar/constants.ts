@@ -20,7 +20,7 @@ export const HOUR_HEIGHT = 56;
 export const DEFAULT_START_HOUR = 8;
 export const DEFAULT_END_HOUR = 20;
 
-/* ── النصوص (TODO translate: لاحقًا بتروح لـ messages/ar.json عبر useTranslations) ── */
+/* ── النصوص ── */
 
 // الأسبوع يبدأ بالسبت: الترتيب هون لازم يطابق startOfWeek/weekdayName بـ date-utils.ts
 export const WEEK_DAYS = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];

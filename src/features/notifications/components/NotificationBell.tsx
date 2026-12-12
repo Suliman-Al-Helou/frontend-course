@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { notificationKeys, notificationQueries } from "../queries/notifications.queries";
 import { markAllNotificationsAsRead, markNotificationAsRead } from "../api/notificationsApi";
+import { mapApiError } from "@/lib/errors/mapApiError";
+import { notify } from "@/lib/toast";
 import type { NotificationItem } from "../types";
 
 export function NotificationBell() {
@@ -23,12 +25,18 @@ export function NotificationBell() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
+    onError: (error) => {
+      notify.error(mapApiError(error));
+    },
   });
 
   const markAllMutation = useMutation({
     mutationFn: markAllNotificationsAsRead,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    },
+    onError: (error) => {
+      notify.error(mapApiError(error));
     },
   });
 

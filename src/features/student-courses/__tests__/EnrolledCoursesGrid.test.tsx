@@ -1,7 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { StudentEnrollment } from "../types";
+
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return {
+    ...actual,
+    useState: vi.fn((init: unknown) => actual.useState(init)),
+  };
+});
 
 const { mockUseQuery } = vi.hoisted(() => ({
   mockUseQuery: vi.fn(),
@@ -115,6 +123,7 @@ describe("EnrolledCoursesGrid", () => {
     expect(html).toContain("تعذر تحميل الكورسات، يرجى المحاولة مرة أخرى لاحقاً.");
     expect(html).toContain("إعادة المحاولة");
 
+    vi.mocked(useState).mockReturnValueOnce(["all", vi.fn()]);
     const tree = EnrolledCoursesGrid({});
     const errorStates = findElements(tree, (el) => typeof el.props.onRetry === "function");
     expect(errorStates.length).toBe(1);
@@ -213,5 +222,37 @@ describe("EnrolledCoursesGrid", () => {
     expect(html).toContain("معلق ثاني");
     expect(html).toContain("مرفوض");
     expect(html).not.toContain("موقوف");
+  });
+
+  it("renders All / Free / Paid filter buttons for enrolled courses (SUL-13)", () => {
+    mockUseQuery.mockReturnValueOnce({
+      data: [makeEnrollment(1, "approved", "كورس React")],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    const html = renderToStaticMarkup(<EnrolledCoursesGrid />);
+
+    expect(html).toContain('aria-label="تصفية الكورسات حسب النوع"');
+    expect(html).toContain("الكل");
+    expect(html).toContain("مجاني");
+    expect(html).toContain("مدفوع");
+  });
+
+  it("passes selected free/paid type to studentCourseQueries.enrolled", () => {
+    const enrolledSpy = vi.spyOn(studentCourseQueries, "enrolled");
+    vi.mocked(useState).mockReturnValueOnce(["free", vi.fn()]);
+    mockUseQuery.mockReturnValueOnce({
+      data: [],
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+
+    EnrolledCoursesGrid({});
+
+    expect(enrolledSpy).toHaveBeenCalledWith("free");
+    enrolledSpy.mockRestore();
   });
 });

@@ -4,11 +4,12 @@ import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft, Loader2, CheckCircle2, Lock, RefreshCw } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/states/ErrorState";
 import { notify } from "@/components/ui/sonner";
 import { courseQueries } from "@/features/courses";
+import { studentHomeQueries } from "@/features/student-home";
 import {
   studentCourseQueries,
   saveLessonProgress,
@@ -61,6 +62,7 @@ export default function LessonPage() {
   const { data: task, isLoading: taskLoading } = useQuery({
     ...studentCourseQueries.lessonTask(numericLessonId),
     enabled: isValidLessonId,
+    retry: false,
   });
 
   // 4. استخراج جميع الدروس وتحديد الدرس الحالي والسابق والتالي
@@ -97,51 +99,69 @@ export default function LessonPage() {
 
   // تسجيل تلقائي للكورسات المجانية عند دخول الدرس مع معالجة الأخطاء وتحديث كاش الاشتراك
   const hasAutoEnrolledRef = useRef(false);
+  const invalidateEnrollmentCaches = useCallback(() => {
+    void queryClient.invalidateQueries({
+      queryKey: studentCourseQueries.enrolled().queryKey,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: courseQueries.enrollmentStatus(courseId).queryKey,
+    });
+  }, [courseId, queryClient]);
+
+  const { mutate: triggerAutoEnroll } = useMutation({
+    mutationFn: (targetCourseId: number) => enrollInCourse(targetCourseId),
+    onSuccess: () => {
+      invalidateEnrollmentCaches();
+    },
+    onError: (err: unknown) => {
+      const axiosErr = err as { response?: { status?: number; data?: { message?: string } } };
+      const status = axiosErr?.response?.status;
+      if (status === 401) return;
+      if (status === 403 || status === 409) {
+        // الطالب مسجل مسبقاً غالباً؛ نحدّث الكاش دون إظهار خطأ يعيق المشاهدة
+        invalidateEnrollmentCaches();
+        return;
+      }
+      const message =
+        axiosErr?.response?.data?.message ||
+        "تعذر تسجيلك تلقائياً في الكورس المجاني. يرجى المحاولة من صفحة الكورس.";
+      notify.error(message);
+    },
+  });
+
   useEffect(() => {
     if (!isValidLessonId || !course || hasAutoEnrolledRef.current) return;
     const isFree = Number(course.price ?? 0) === 0 || Boolean(course.is_public);
     if (isFree && course.id) {
       hasAutoEnrolledRef.current = true;
-      const invalidateEnrollmentCaches = () => {
-        void queryClient.invalidateQueries({
-          queryKey: studentCourseQueries.enrolled().queryKey,
-        });
-        void queryClient.invalidateQueries({
-          queryKey: courseQueries.enrollmentStatus(courseId).queryKey,
-        });
-      };
-
-      enrollInCourse(course.id)
-        .then(() => {
-          invalidateEnrollmentCaches();
-        })
-        .catch((err: unknown) => {
-          const axiosErr = err as { response?: { status?: number; data?: { message?: string } } };
-          const status = axiosErr?.response?.status;
-          if (status === 401) return;
-          if (status === 403 || status === 409) {
-            // الطالب مسجل مسبقاً غالباً؛ نحدّث الكاش دون إظهار خطأ يعيق المشاهدة
-            invalidateEnrollmentCaches();
-            return;
-          }
-          const message =
-            axiosErr?.response?.data?.message ||
-            "تعذر تسجيلك تلقائياً في الكورس المجاني. يرجى المحاولة من صفحة الكورس.";
-          notify.error(message);
-        });
+      triggerAutoEnroll(course.id);
     }
-  }, [isValidLessonId, course, courseId, queryClient]);
+  }, [isValidLessonId, course, triggerAutoEnroll]);
+
+  const invalidateProgressDependentCaches = useCallback(() => {
+    void queryClient.invalidateQueries({
+      queryKey: studentCourseQueries.inProgressLessons().queryKey,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: studentCourseQueries.lessonTask(numericLessonId).queryKey,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: studentCourseQueries.courseSummary(courseId).queryKey,
+    });
+    void queryClient.invalidateQueries({
+      queryKey: studentHomeQueries.stats().queryKey,
+    });
+  }, [courseId, numericLessonId, queryClient]);
 
   // معالجة إتمام الفيديو وحفظ التقدم في السيرفر والكاش
   const handleVideoComplete = useCallback(async () => {
-    setVideoCompleted(true);
-
     try {
       await saveLessonProgress(numericLessonId, {
         watched_percent: 100,
         last_position: 0,
       });
 
+      setVideoCompleted(true);
       setLocalCompletedIds((prev) =>
         prev.includes(numericLessonId) ? prev : [...prev, numericLessonId],
       );
@@ -159,10 +179,11 @@ export default function LessonPage() {
       void queryClient.invalidateQueries({
         queryKey: studentCourseQueries.enrolled().queryKey,
       });
+      invalidateProgressDependentCaches();
     } catch {
       // حفظ صامت في حالة عدم توفر الاتصال
     }
-  }, [numericLessonId, courseId, queryClient]);
+  }, [numericLessonId, courseId, queryClient, invalidateProgressDependentCaches]);
 
   const hasInvalidatedEnrolledOnProgressRef = useRef(false);
   const handleVideoProgress = useCallback(
@@ -178,10 +199,11 @@ export default function LessonPage() {
               queryKey: studentCourseQueries.enrolled().queryKey,
             });
           }
+          invalidateProgressDependentCaches();
         })
         .catch(() => {});
     },
-    [numericLessonId, queryClient],
+    [numericLessonId, queryClient, invalidateProgressDependentCaches],
   );
 
   const handleTokenExpired = useCallback(() => {
@@ -215,16 +237,34 @@ export default function LessonPage() {
     );
   }
 
-  // شاشة التحميل الأولية
+  // شاشة التحميل الأولية (هيكل مطابق للتخطيط لمنع اهتزاز الشاشة)
   if (courseLoading || lessonLoading) {
     return (
       <div
         role="status"
         aria-label="جارٍ تحميل بيانات الدرس"
-        className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground"
+        className="min-h-screen bg-background text-foreground"
+        dir="rtl"
       >
-        <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" aria-hidden="true" />
-        <span className="text-sm text-muted-foreground">جارٍ تحميل محتوى الدرس...</span>
+        <div className="border-b border-border px-4 py-3">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div className="h-6 w-48 rounded-lg bg-muted animate-pulse motion-reduce:animate-none" />
+            <div className="flex items-center gap-2">
+              <div className="h-11 w-24 rounded-lg bg-muted animate-pulse motion-reduce:animate-none" />
+              <div className="h-11 w-24 rounded-lg bg-muted animate-pulse motion-reduce:animate-none" />
+            </div>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6">
+          <div className="flex-1 min-w-0 space-y-6">
+            <div className="space-y-2">
+              <div className="h-7 w-2/3 rounded-lg bg-muted animate-pulse motion-reduce:animate-none" />
+              <div className="h-4 w-32 rounded-md bg-muted animate-pulse motion-reduce:animate-none" />
+            </div>
+            <div className="w-full aspect-video rounded-2xl bg-muted animate-pulse motion-reduce:animate-none" />
+          </div>
+          <div className="w-full lg:w-80 h-96 rounded-2xl bg-muted animate-pulse motion-reduce:animate-none" />
+        </div>
       </div>
     );
   }
@@ -285,7 +325,7 @@ export default function LessonPage() {
 
           <nav aria-label="التنقل بين الدروس" className="flex items-center gap-2">
             {prevLesson && (
-              <Button variant="outline" size="sm" asChild className="gap-1.5">
+              <Button variant="outline" size="sm" asChild className="gap-1.5 min-h-[44px]">
                 <Link href={`/courses/${courseId}/lessons/${prevLesson.id}`}>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>السابق</span>
@@ -295,7 +335,7 @@ export default function LessonPage() {
 
             {nextLesson &&
               (isVideoDone && isTaskDone ? (
-                <Button size="sm" asChild className="gap-1.5">
+                <Button size="sm" asChild className="gap-1.5 min-h-[44px]">
                   <Link href={`/courses/${courseId}/lessons/${nextLesson.id}`}>
                     <span>التالي</span>
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -308,7 +348,7 @@ export default function LessonPage() {
                   size="sm"
                   disabled
                   title="أكمل مشاهدة الدرس واجتز مهمته لفتح الدرس التالي"
-                  className="gap-1.5 text-xs sm:text-sm font-semibold cursor-not-allowed opacity-60"
+                  className="gap-1.5 min-h-[44px] text-xs sm:text-sm font-semibold cursor-not-allowed opacity-60"
                   aria-label="الدرس التالي مغلق حتى إكمال الدرس الحالي"
                 >
                   <span>التالي</span>
@@ -338,6 +378,7 @@ export default function LessonPage() {
             lessonId={numericLessonId}
             playback={lessonDetail?.playback ?? currentLesson?.playback ?? null}
             videoId={lessonDetail?.video_id || currentLesson?.video_id || ""}
+            initialPosition={progressData?.last_position ?? 0}
             onProgress={handleVideoProgress}
             onComplete={handleVideoComplete}
             onTokenExpired={handleTokenExpired}

@@ -24,7 +24,12 @@ import type { View } from "./types";
 import { useNow } from "./useNow";
 
 function CalendarSkeleton() {
-  return <div className="h-64 animate-pulse bg-muted" aria-hidden />;
+  return (
+    <div
+      className="h-64 animate-pulse motion-reduce:animate-none rounded-2xl bg-muted"
+      aria-hidden
+    />
+  );
 }
 
 export default function ZoomCalendar() {

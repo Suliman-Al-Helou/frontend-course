@@ -45,7 +45,7 @@ function VideosContent() {
 
   if (loadingCourses)
     return (
-      <div className="animate-pulse space-y-3">
+      <div className="animate-pulse motion-reduce:animate-none space-y-3">
         <div className="bg-card rounded-2xl h-12 border border-border" />
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="bg-card rounded-2xl h-16 border border-border" />
@@ -63,7 +63,10 @@ function VideosContent() {
       {loadingLessons ? (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="bg-card rounded-2xl h-20 border border-border animate-pulse" />
+            <div
+              key={i}
+              className="bg-card rounded-2xl h-20 border border-border animate-pulse motion-reduce:animate-none"
+            />
           ))}
         </div>
       ) : lessons.length === 0 ? (
@@ -82,20 +85,18 @@ function VideosContent() {
             return (
               <Card
                 key={lesson.id}
-                className="rounded-2xl p-4 flex items-center justify-between gap-4 hover:border-primary/50 transition-colors"
+                className="rounded-2xl p-4 flex items-center justify-between gap-4 hover:border-primary/50 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isCompleted
-                        ? "bg-emerald-500/10 text-emerald-500"
-                        : "bg-muted text-muted-foreground"
+                      isCompleted ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
                     }`}
                   >
                     {isCompleted ? (
-                      <CheckCircle className="w-5 h-5" />
+                      <CheckCircle className="w-5 h-5" aria-hidden="true" />
                     ) : (
-                      <Video className="w-5 h-5" />
+                      <Video className="w-5 h-5" aria-hidden="true" />
                     )}
                   </div>
                   <div className="min-w-0">
@@ -111,7 +112,7 @@ function VideosContent() {
                     asChild
                     size="sm"
                     variant={isCompleted ? "outline" : "default"}
-                    className="font-semibold shadow-xs"
+                    className="font-semibold shadow-xs min-h-[44px]"
                   >
                     <Link href={`/courses/${lesson.course?.id}/lessons/${lesson.id}`}>
                       {isCompleted ? "مراجعة" : "مشاهدة"}
@@ -131,7 +132,7 @@ export default function VideosPage() {
   return (
     <Suspense
       fallback={
-        <div className="animate-pulse space-y-3">
+        <div className="animate-pulse motion-reduce:animate-none space-y-3">
           <div className="bg-card rounded-2xl h-12 border border-border" />
           {[1, 2, 3].map((i) => (
             <div key={i} className="bg-card rounded-2xl h-16 border border-border" />

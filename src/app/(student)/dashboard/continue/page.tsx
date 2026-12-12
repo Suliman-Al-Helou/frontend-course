@@ -30,7 +30,7 @@ export default function ContinuePage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-card border border-border rounded-2xl h-20 p-4 animate-pulse flex items-center gap-4"
+              className="bg-card border border-border rounded-2xl h-20 p-4 animate-pulse motion-reduce:animate-none flex items-center gap-4"
             >
               <div className="w-12 h-12 rounded-xl bg-muted shrink-0" />
               <div className="flex-1 space-y-2">
@@ -80,7 +80,7 @@ export default function ContinuePage() {
             title="لا توجد دروس قيد المتابعة حالياً"
             description="لقد أكملت جميع الدروس التي بدأتها! يمكنك استكشاف كورساتك والبدء في درس جديد."
           >
-            <Button asChild className="px-6">
+            <Button asChild className="px-6 min-h-[44px]">
               <Link href="/dashboard/courses">
                 <BookOpen className="w-4 h-4 me-2" aria-hidden="true" />
                 <span>الذهاب إلى كورساتي</span>
@@ -116,7 +116,7 @@ export default function ContinuePage() {
               href={`/courses/${lesson.course.id}/lessons/${lesson.id}`}
               className="min-h-[44px] flex items-center gap-4 p-4 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-              <div className="w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center shrink-0 transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary/20 flex items-center justify-center shrink-0 transition-colors motion-reduce:transition-none">
                 <Play className="w-5 h-5 text-primary fill-current" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">

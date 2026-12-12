@@ -24,7 +24,7 @@ export interface StudentHomeResponse {
 }
 
 // Mirrors ZoomMeetingController@index.
-// `joined` = clicked "join"; `attended` = attendance CONFIRMED (code or manual).
+// `attended` = attendance confirmed; `joined` kept optional for backwards compatibility.
 export interface ZoomMeeting {
   id: number;
   course_id: number;
@@ -34,9 +34,8 @@ export interface ZoomMeeting {
   starts_at: string; // ISO (UTC)
   ends_at: string; // ISO (UTC)
   can_join: boolean;
-  joined: boolean;
   attended: boolean;
-  code_open: boolean;
+  joined?: boolean;
 }
 
 export interface JoinZoomResponse {

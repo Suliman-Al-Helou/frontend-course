@@ -464,4 +464,33 @@ describe("CourseDetailView", () => {
     expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(getTextContent(container)).toContain("سجّل وابدأ الآن");
   });
+
+  it("passes computed isFree (price=0, is_public=false) to CourseReviewsSection so authenticated users can review", async () => {
+    const freeByPriceCourse = {
+      ...samplePaidCourse,
+      price: 0,
+      is_public: false,
+    };
+    mockApiGet.mockImplementation((url: string) => {
+      if (url === "/courses/42") {
+        return Promise.resolve({ data: freeByPriceCourse });
+      }
+      if (url === "/courses/42/enrollment") {
+        return Promise.resolve({ data: { enrolled: false, status: null } });
+      }
+      if (url === "/courses/42/reviews") {
+        return Promise.resolve({
+          data: {
+            data: [],
+            meta: { average_rating: 0, total_reviews: 0, current_page: 1, last_page: 1 },
+          },
+        });
+      }
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    await renderView("42");
+
+    expect(getTextContent(container)).toContain("أضف أو حدّث تقييمك");
+  });
 });

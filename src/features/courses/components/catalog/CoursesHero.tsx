@@ -20,11 +20,11 @@ export function CoursesHero({ search, onSearch, totalCourses = 60 }: CoursesHero
         transition={{ duration: 0.5 }}
         className="max-w-4xl mx-auto"
       >
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-main mb-4 tracking-tight">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary-foreground mb-4 tracking-tight">
           اختر مسارك التقني
         </h1>
 
-        <p className="text-main/80 text-lg mb-10 max-w-xl mx-auto">
+        <p className="text-primary-foreground/80 text-lg mb-10 max-w-xl mx-auto">
           +{totalCourses} كورس تقني عربي لكل المستويات
         </p>
 

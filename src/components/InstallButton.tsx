@@ -120,7 +120,7 @@ export default function InstallButton() {
 
         <Button
           variant="ghost"
-          size="iconSm"
+          size="icon"
           onClick={handleDismiss}
           aria-label="إغلاق إشعار تثبيت التطبيق"
           className="text-muted-foreground hover:text-foreground"
@@ -148,12 +148,12 @@ export default function InstallButton() {
               </h3>
               <Button
                 variant="ghost"
-                size="iconSm"
+                size="icon"
                 onClick={() => setShowGuide(false)}
                 aria-label="إغلاق النافذة"
                 className="text-muted-foreground hover:text-foreground"
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />
               </Button>
             </div>
 

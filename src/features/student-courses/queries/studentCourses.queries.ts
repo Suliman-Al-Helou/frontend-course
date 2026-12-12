@@ -26,10 +26,12 @@ export const studentCourseQueries = {
     }),
 
   // قائمة الكورسات المسجل بها الطالب
-  enrolled: () =>
+  enrolled: (type?: "free" | "paid") =>
     queryOptions({
-      queryKey: [...studentCourseQueries.all(), "enrolled"] as const,
-      queryFn: getMyCourses,
+      queryKey: type
+        ? ([...studentCourseQueries.all(), "enrolled", type] as const)
+        : ([...studentCourseQueries.all(), "enrolled"] as const),
+      queryFn: () => getMyCourses(type),
       staleTime: 1000 * 60 * 5, // 5 minutes fresh in cache
     }),
 

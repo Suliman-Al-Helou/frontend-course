@@ -5,7 +5,7 @@ type RawCourseEnrollmentResponse =
   paths["/courses/{course}/enrollment"]["get"]["responses"][200]["content"]["application/json"];
 
 export interface CourseEnrollmentStatus {
-  status: "pending" | "approved" | "rejected" | null;
+  status: "pending" | "approved" | "rejected" | "suspended" | null;
   isEnrolled: boolean;
 }
 
@@ -14,7 +14,7 @@ export async function getCourseEnrollment(
 ): Promise<CourseEnrollmentStatus> {
   const res = await api.get<
     RawCourseEnrollmentResponse & {
-      status?: "pending" | "approved" | "rejected";
+      status?: "pending" | "approved" | "rejected" | "suspended";
       enrolled?: boolean;
     }
   >(`/courses/${courseId}/enrollment`);
@@ -22,6 +22,7 @@ export async function getCourseEnrollment(
     | "pending"
     | "approved"
     | "rejected"
+    | "suspended"
     | null;
   return {
     status,

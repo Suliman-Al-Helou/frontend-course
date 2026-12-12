@@ -63,6 +63,24 @@ vi.mock("@tanstack/react-query", async () => {
     useQueryClient: () => ({
       invalidateQueries: mockInvalidateQueries,
     }),
+    useMutation: <TData, TError, TVariables>(options: {
+      mutationFn: (vars: TVariables) => Promise<TData>;
+      onSuccess?: (data: TData, vars: TVariables) => void;
+      onError?: (err: TError, vars: TVariables) => void;
+      onSettled?: () => void;
+    }) => ({
+      isPending: false,
+      mutate: async (vars: TVariables) => {
+        try {
+          const data = await options.mutationFn(vars);
+          options.onSuccess?.(data, vars);
+        } catch (err) {
+          options.onError?.(err as TError, vars);
+        } finally {
+          options.onSettled?.();
+        }
+      },
+    }),
   };
 });
 
@@ -105,6 +123,8 @@ vi.mock("@/components/ui/button", () => ({
 }));
 
 import { studentCourseQueries } from "@/features/student-courses";
+import { studentHomeQueries } from "@/features/student-home/queries/studentHome.queries";
+import { courseQueries } from "../../../queries/courses.queries";
 import { EnrollCard } from "../EnrollCard";
 
 type ReactNodeElement = React.ReactElement<{
@@ -250,6 +270,12 @@ describe("EnrollCard (Track B Red-Proof)", () => {
 
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: studentCourseQueries.enrolled().queryKey,
+    });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: courseQueries.enrollmentStatus(10).queryKey,
+    });
+    expect(mockInvalidateQueries).toHaveBeenCalledWith({
+      queryKey: studentHomeQueries.stats().queryKey,
     });
   });
 });

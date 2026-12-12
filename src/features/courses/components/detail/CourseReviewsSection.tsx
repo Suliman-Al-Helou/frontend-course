@@ -61,7 +61,7 @@ export default function CourseReviewsSection({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-xl sm:text-2xl font-bold text-foreground">تقييمات الطلاب</h2>
         <div className="flex items-center gap-2 text-sm">
-          <Star className="size-5 fill-amber-400 text-amber-400" aria-hidden="true" />
+          <Star className="size-5 fill-warning text-warning" aria-hidden="true" />
           <span className="font-bold text-foreground">{averageRating || "—"}</span>
           <span className="text-muted-foreground">({totalReviews} تقييم)</span>
         </div>
@@ -86,8 +86,9 @@ export default function CourseReviewsSection({
                   className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg hover:bg-muted transition-colors"
                 >
                   <Star
+                    aria-hidden="true"
                     className={`size-5 ${
-                      star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40"
+                      star <= rating ? "fill-warning text-warning" : "text-muted-foreground/40"
                     }`}
                   />
                 </button>
@@ -98,6 +99,7 @@ export default function CourseReviewsSection({
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
+            aria-label="تعليق التقييم (اختياري)"
             placeholder="شاركنا رأيك في الكورس (اختياري)..."
             maxLength={1000}
             rows={3}
@@ -105,7 +107,7 @@ export default function CourseReviewsSection({
           />
 
           <div className="flex justify-end">
-            <Button type="submit" disabled={mutation.isPending} size="sm">
+            <Button type="submit" disabled={mutation.isPending} size="sm" className="min-h-[44px]">
               {mutation.isPending ? "جاري الحفظ..." : "إرسال التقييم"}
             </Button>
           </div>
@@ -113,7 +115,18 @@ export default function CourseReviewsSection({
       )}
 
       {isPending ? (
-        <p className="text-sm text-muted-foreground">جاري تحميل التقييمات...</p>
+        <div role="status" aria-label="جاري تحميل التقييمات" className="grid gap-4 sm:grid-cols-2">
+          {[1, 2].map((i) => (
+            <div
+              key={i}
+              className="h-24 rounded-2xl border border-border bg-card/70 p-4 animate-pulse motion-reduce:animate-none space-y-2"
+            >
+              <div className="h-4 w-1/3 rounded bg-muted" />
+              <div className="h-3 w-2/3 rounded bg-muted" />
+            </div>
+          ))}
+          <span className="sr-only">جاري تحميل التقييمات...</span>
+        </div>
       ) : reviews.length === 0 ? (
         <p className="text-sm text-muted-foreground">لا توجد تقييمات لهذا الكورس بعد.</p>
       ) : (
@@ -132,10 +145,9 @@ export default function CourseReviewsSection({
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
+                      aria-hidden="true"
                       className={`size-3.5 ${
-                        i < review.rating
-                          ? "fill-amber-400 text-amber-400"
-                          : "text-muted-foreground/30"
+                        i < review.rating ? "fill-warning text-warning" : "text-muted-foreground/30"
                       }`}
                     />
                   ))}

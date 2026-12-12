@@ -1,18 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from "vite-plus/test";
 import { AxiosError, AxiosHeaders } from "axios";
 
-const { mockedGet } = vi.hoisted(() => ({
+const { mockedGet, mockedPost } = vi.hoisted(() => ({
   mockedGet: vi.fn(),
+  mockedPost: vi.fn(),
 }));
 
 vi.mock("@/lib/api", () => ({
   default: {
     get: mockedGet,
-    post: vi.fn(),
+    post: mockedPost,
   },
 }));
 
-import { getLessonProgress, getLessonTask } from "../api";
+import { getLessonProgress, getLessonTask, getMyCourses, saveLessonProgress } from "../api";
 import { studentCourseQueries } from "../queries/studentCourses.queries";
 
 function makeAxiosError(status?: number, message = "Request failed"): AxiosError {
@@ -53,6 +54,20 @@ describe("studentCourseQueries factory", () => {
   it("generates correct query key for completed lessons", () => {
     const query = studentCourseQueries.completedLessons("10");
     expect(query.queryKey).toEqual(["student-courses", "completed-lessons", "10"]);
+  });
+
+  it("generates correct query keys for enrolled courses with optional type filter", () => {
+    expect(studentCourseQueries.enrolled().queryKey).toEqual(["student-courses", "enrolled"]);
+    expect(studentCourseQueries.enrolled("free").queryKey).toEqual([
+      "student-courses",
+      "enrolled",
+      "free",
+    ]);
+    expect(studentCourseQueries.enrolled("paid").queryKey).toEqual([
+      "student-courses",
+      "enrolled",
+      "paid",
+    ]);
   });
 });
 
@@ -110,16 +125,17 @@ describe("getLessonTask 404 vs real error handling", () => {
     await expect(getLessonTask(42)).resolves.toEqual(task);
   });
 
-  it("returns null on expected 404 when lesson has no task", async () => {
+  it("returns null on expected 404 or 403 when lesson has no task or is locked", async () => {
     mockedGet.mockRejectedValueOnce(makeAxiosError(404, "لا توجد مهمة لهذا الدرس"));
+    await expect(getLessonTask(42)).resolves.toBeNull();
 
+    mockedGet.mockRejectedValueOnce(makeAxiosError(403, "يجب مشاهدة 80% من الفيديو أولاً"));
     await expect(getLessonTask(42)).resolves.toBeNull();
   });
 
   it.each([
     ["network error", undefined],
     ["401 unauthorized", 401],
-    ["403 forbidden", 403],
     ["500 server error", 500],
   ])("propagates %s instead of returning null", async (_label, status) => {
     const err = makeAxiosError(status);
@@ -174,5 +190,33 @@ describe("studentCourseQueries.completedLessons error propagation", () => {
     mockedGet.mockRejectedValueOnce(err);
 
     await expect(runCompletedLessons(10)).rejects.toBe(err);
+  });
+});
+
+describe("getMyCourses type filter & saveLessonProgress contract", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("calls /my-courses without params when type is omitted and with params when type is provided", async () => {
+    mockedGet.mockResolvedValueOnce({ data: [] });
+    await getMyCourses();
+    expect(mockedGet).toHaveBeenCalledWith("/my-courses", undefined);
+
+    mockedGet.mockResolvedValueOnce({ data: [] });
+    await getMyCourses("free");
+    expect(mockedGet).toHaveBeenCalledWith("/my-courses", { params: { type: "free" } });
+
+    mockedGet.mockResolvedValueOnce({ data: [] });
+    await getMyCourses("paid");
+    expect(mockedGet).toHaveBeenCalledWith("/my-courses", { params: { type: "paid" } });
+  });
+
+  it("returns SaveLessonProgressResponse with task_unlocked from saveLessonProgress", async () => {
+    const response = { watched_percent: 85, completed: true, task_unlocked: true };
+    mockedPost.mockResolvedValueOnce({ data: response });
+
+    const result = await saveLessonProgress(42, { watched_percent: 85, last_position: 120 });
+    expect(result).toEqual(response);
   });
 });
