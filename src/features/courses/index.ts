@@ -35,7 +35,9 @@ export type CourseDetail = Omit<Course, "sections" | "requirements" | "target_au
 /* ─── API & Queries ─────────────────────────────────────── */
 export * from "./api/getCourses";
 export * from "./api/getCourseDetail";
+export * from "./api/courseReviewsApi";
 export * from "./queries/courses.queries";
+export * from "./queries/courseReviews.queries";
 export * from "./hooks/useCourseDetail";
 
 /* ─── UI Components (Phase 1: Public Courses) ───────────── */
@@ -57,3 +59,4 @@ export * from "./components/detail/EnrollCard";
 export * from "./components/detail/CourseCurriculum";
 export * from "./components/detail/CourseOutcomes";
 export * from "./components/detail/CourseBottomCta";
+export { default as CourseReviewsSection } from "./components/detail/CourseReviewsSection";

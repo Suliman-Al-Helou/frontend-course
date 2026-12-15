@@ -1441,7 +1441,7 @@ export interface components {
             target_audience: unknown[];
             what_you_learn: unknown[];
             rating: number;
-            students_count: string | number;
+            students_count: number;
             instructor?: {
                 id: number;
                 name: string;
@@ -1740,7 +1740,16 @@ export interface components {
         };
         /** TaskRequest */
         TaskRequest: {
-            questions: string[];
+            questions: {
+                id?: string;
+                /** @enum {string} */
+                type: "mcq" | "true_false" | "open";
+                question?: string | null;
+                text?: string | null;
+                options?: string[];
+                correct_answer?: string;
+                explanation?: string | null;
+            }[];
             pass_percentage: number;
             max_attempts: number;
         };
@@ -1751,6 +1760,7 @@ export interface components {
             questions: unknown[];
             pass_percentage: number;
             max_attempts: number;
+            attempts_count: number;
         };
         /** UpdateCourseRequest */
         UpdateCourseRequest: {
@@ -1821,7 +1831,16 @@ export interface components {
         };
         /** UpdateTaskRequest */
         UpdateTaskRequest: {
-            questions: string[];
+            questions: {
+                id?: string;
+                /** @enum {string} */
+                type: "mcq" | "true_false" | "open";
+                question?: string | null;
+                text?: string | null;
+                options?: string[];
+                correct_answer?: string;
+                explanation?: string | null;
+            }[];
             pass_percentage?: number;
             max_attempts?: number;
         };
@@ -4665,6 +4684,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
@@ -4707,6 +4727,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
             /** @description Too many requests */
