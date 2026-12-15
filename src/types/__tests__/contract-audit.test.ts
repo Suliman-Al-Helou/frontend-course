@@ -228,6 +228,7 @@ describe("Full-Stack Contract Alignment & Schema Audit", () => {
         questions: [mockQuestion],
         pass_percentage: 70,
         max_attempts: 3,
+        attempts_count: 0,
       };
 
       expect(mockServerTask.id).toBe(7);
