@@ -21,19 +21,30 @@ export default function CoursesSection() {
     <section
       id="courses"
       aria-labelledby="courses-section-title"
-      className="scroll-mt-20 bg-background py-20 md:py-24"
+      className="scroll-mt-20 border-t border-border/60 bg-background py-20 md:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto mb-12 max-w-2xl text-center space-y-2">
-          <h2
-            id="courses-section-title"
-            className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+        <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <h2
+              id="courses-section-title"
+              className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl"
+            >
+              دورات برمجية تطبيقية بالعربية
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              ابدأ من الصفر وتعلّم مهارات هندسية حقيقية مع مدربين ذوي خبرة ميدانية.
+            </p>
+          </div>
+          <Button
+            href="/courses"
+            variant="outline"
+            size="sm"
+            className="w-fit gap-2 border-border/80 font-medium"
           >
-            دورات برمجية تطبيقية بالعربية
-          </h2>
-          <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
-            ابدأ من الصفر وتعلّم مهارات هندسية حقيقية مع مدربين ذوي خبرة ميدانية.
-          </p>
+            عرض جميع الكورسات
+            <ArrowLeft className="size-4 rtl:rotate-0" aria-hidden="true" />
+          </Button>
         </div>
 
         <div className="grid gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">

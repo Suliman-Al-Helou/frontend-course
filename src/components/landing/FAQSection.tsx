@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ChevronDown, Mail, Send, Check } from "lucide-react";
+import { Mail, Send, Check } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -69,7 +68,6 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
   const { data: serverFaqs = [] } = useQuery(faqQueries.list());
   const { form, sent, loading, error, updateField, handleSubmit } = useContactForm(initial);
   const isSubmittingRef = useRef(false);
-  const shouldReduceMotion = useReducedMotion();
 
   const handleSafeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,23 +85,18 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
       ? serverFaqs.slice(0, 7).map((f) => ({ q: f.question, a: f.answer }))
       : STATIC_FAQS;
 
-  const handleToggle = (index: number) => {
-    // فتح سؤال يغلق السؤال المفتوح حالياً لمنع تمدد الطول والـ scroll
-    setOpenIndex((prev) => (prev === index ? null : index));
-  };
-
   return (
     <section
       id="faq"
       className={
         isDashboard
           ? "relative w-full py-4 sm:py-6"
-          : "relative flex min-h-screen flex-col justify-center scroll-mt-20 border-t border-border bg-background py-16 md:py-24"
+          : "relative flex flex-col justify-center scroll-mt-20 border-t border-border/60 bg-background py-20 md:py-28"
       }
     >
       <div
         className={`relative z-10 mx-auto w-full ${
-          isDashboard ? "max-w-5xl px-0" : "max-w-6xl px-4 sm:px-6 lg:px-8"
+          isDashboard ? "max-w-5xl px-0" : "max-w-7xl px-4 sm:px-6 lg:px-8"
         }`}
       >
         {/* شبكة متوازنة بمسافة واسعة: الشق الأيمن (الأسئلة الشائعة) والشق الأيسر (تواصل معنا) */}

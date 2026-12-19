@@ -3,48 +3,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f4f7fb47;
-  --foreground: #11192c;
-  --card: #ffffff;
-  --card-foreground: #11192c;
-  --popover: #ffffff;
-  --popover-foreground: #11192c;
-  --muted: #f2f4f8;
-  --muted-foreground: #546178;
-  --border: #dfe4ec;
-  --primary: #6d5ef0;
-  --primary-foreground: #ffffff;
+  --background: oklch(0.985 0.001 286);
+  --foreground: oklch(0.17 0.005 286);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.005 286);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.005 286);
+  --primary: oklch(0.485 0.291 264.121);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.955 0.002 286);
+  --secondary-foreground: oklch(0.17 0.005 286);
+  --muted: oklch(0.96 0.002 286);
+  --muted-foreground: oklch(0.48 0.012 286);
+  --accent: oklch(0.955 0.002 286);
+  --accent-foreground: oklch(0.17 0.005 286);
+  --border: oklch(0.915 0.003 286);
+  --input: oklch(0.89 0.003 286);
+  --ring: oklch(0.55 0.22 264);
+
   --success: #1d8778;
   --warning: #dc8f09;
   --destructive: #dc2828;
-  --ring: #6d5ef0;
-
   --destructive-foreground: #ffffff;
-  --primary-hover: #5d4fe0;
+  --primary-hover: oklch(0.44 0.27 264.121);
 
   --login-signup-background: #0c0f18;
 }
 
 .dark {
   --login-signup-background: #0c0f18;
-  --background: #0c0f18;
-  --foreground: #eff2f5;
-  --card: #10141e;
-  --card-foreground: #eff2f5;
-  --popover: #141926;
-  --popover-foreground: #eff2f5;
-  --muted: #161b27;
-  --muted-foreground: #98a3b3;
-  --border: #222939;
-  --primary: #8b7cf6;
-  --primary-foreground: #0c0f18;
+  --background: oklch(0.115 0.002 286);
+  --foreground: oklch(0.975 0.002 286);
+  --card: oklch(0.158 0.003 286);
+  --card-foreground: oklch(0.975 0.002 286);
+  --popover: oklch(0.18 0.004 286);
+  --popover-foreground: oklch(0.975 0.002 286);
+  --primary: oklch(0.485 0.291 264.121);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.21 0.004 286);
+  --secondary-foreground: oklch(0.975 0.002 286);
+  --muted: oklch(0.19 0.004 286);
+  --muted-foreground: oklch(0.68 0.008 286);
+  --accent: oklch(0.21 0.004 286);
+  --accent-foreground: oklch(0.975 0.002 286);
+  --border: oklch(0.24 0.004 286);
+  --input: oklch(0.27 0.004 286);
+  --ring: oklch(0.62 0.21 264);
+
   --success: #2eb8a5;
   --warning: #f6a823;
   --destructive: #e64d4d;
-  --ring: #8b7cf6;
-
   --destructive-foreground: #0b111e;
-  --primary-hover: #7a6aee;
+  --primary-hover: oklch(0.54 0.26 264.121);
 }
 
 @theme inline {
@@ -56,16 +66,21 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
-  --color-ring: var(--ring);
-
   --color-destructive-foreground: var(--destructive-foreground);
   --color-primary-hover: var(--primary-hover);
 
@@ -99,5 +114,328 @@
   .mask-fade-center {
     mask-image: radial-gradient(ellipse at center, black 50%, transparent 80%);
     -webkit-mask-image: radial-gradient(ellipse at center, black 50%, transparent 80%);
+  }
+}
+
+/* BiDi helper for mixed Arabic + English code/identifiers */
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+ * Active 21st.dev animations (#g3-top)
+ * ═══════════════════════════════════════════════════════════════════ */
+
+/* 1. Active .g-reveal (data-in="false" -> "true"): exact 16px glide, 0.8s */
+.g-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.g-reveal[data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* 2. Active .g3-pb-1..7 progressive blur sticky header (7 masked layers) */
+.g3-glass-bar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.g3-pb {
+  position: absolute;
+  inset: 0;
+}
+
+.g3-pb-1 {
+  backdrop-filter: blur(0.5px);
+  mask-image: linear-gradient(#0000 62.5%, #000 75% 87.5%, #0000);
+}
+.g3-pb-2 {
+  backdrop-filter: blur(1px);
+  mask-image: linear-gradient(#0000 50%, #000 62.5% 75%, #0000 87.5%);
+}
+.g3-pb-3 {
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(#0000 37.5%, #000 50% 62.5%, #0000 75%);
+}
+.g3-pb-4 {
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(#0000 25%, #000 37.5% 50%, #0000 62.5%);
+}
+.g3-pb-5 {
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(#0000 12.5%, #000 25% 37.5%, #0000 50%);
+}
+.g3-pb-6 {
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(#0000, #000 12.5% 25%, #0000 37.5%);
+}
+.g3-pb-7 {
+  backdrop-filter: blur(28px);
+  mask-image: linear-gradient(#000 0 12.5%, #0000 25%);
+}
+
+/* 3. Active .g-drift infinite marquee rows behind closing CTA banner */
+@keyframes g-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.g-drift {
+  animation: g-drift var(--d, 90s) linear infinite;
+}
+
+.g-drift[data-dir="r"] {
+  animation-direction: reverse;
+}
+
+/* 4. Active .g-swap blurred tab/content switch */
+@keyframes g-swap {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.g-swap {
+  animation: g-swap 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* 5. Active .g-step-fill progress bar for carousels */
+@keyframes g-step-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.g-step-fill {
+  transform-origin: right center;
+  animation: g-step-fill linear both;
+}
+
+/* 6. Active .g3-img-in blur-to-sharp media reveal */
+@keyframes g3-img-in {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.035);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.g3-img-in {
+  animation: g3-img-in 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 7. Sibling card blur focus (no opacity dimming) */
+@media (hover: hover) {
+  .fx-focus:has(.fx-tile:hover) .fx-tile:not(:hover),
+  .fx-focus:has(.fx-tile:focus-visible) .fx-tile:not(:focus-visible) {
+    filter: blur(3.5px);
+  }
+  .fx-focus .fx-tile {
+    transition:
+      filter 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.26s ease;
+  }
+}
+
+/* 8. Subtle 3D tilt card matching homepage pointer tracking */
+.fx-tilt {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+  will-change: transform;
+}
+
+/* 9. Exact live hero auto-play cursor & dock animations */
+.g5-ap-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  transition:
+    transform 0.72s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.28s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+@keyframes g5-ap-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.g5-ap-ring {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--primary);
+  animation: g5-ap-ring 0.42s ease-out forwards;
+}
+
+@keyframes g5p-bounce {
+  40% {
+    transform: translateY(-14px);
+  }
+}
+
+.g5p-bounce {
+  animation: g5p-bounce 0.52s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes g5cc-peek {
+  0% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.g5cc-peek {
+  animation: g5cc-peek 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes g5-ap-in {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.g5-ap-in {
+  animation: g5-ap-in 0.32s ease both;
+}
+
+/* 10. Live Zoom card animations (Ken Burns + audio equalizer + floating reaction) */
+@keyframes fh-ken-burns {
+  0%,
+  100% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.fh-ken-burns {
+  animation: fh-ken-burns 14s ease-in-out infinite;
+}
+
+@keyframes fh-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.fh-eq-bar {
+  transform-origin: bottom center;
+  animation: fh-eq 0.9s ease-in-out infinite;
+}
+
+@keyframes fh-float-hand {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-34px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-54px) scale(0.92);
+  }
+}
+
+.fh-float-hand {
+  animation: fh-float-hand 1.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .g-swap,
+  .g-step-fill,
+  .g-drift,
+  .g3-img-in,
+  .g5-ap-ring,
+  .g5p-bounce,
+  .g5cc-peek,
+  .g5-ap-in,
+  .fh-ken-burns,
+  .fh-eq-bar,
+  .fh-float-hand {
+    animation: none !important;
+  }
+  .g5-ap-cursor {
+    display: none !important;
+  }
+  .g-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .fx-tilt {
+    transform: none !important;
+    transition: none !important;
   }
 }

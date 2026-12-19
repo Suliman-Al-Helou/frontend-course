@@ -2,17 +2,38 @@
 name: Future House Academy
 description: المنصة العربية المتخصصة في تعليم هندسة البرمجيات والتقنية الحديثة
 colors:
-  primary: "#6d5ef0"
-  primary-hover: "#5d4fe0"
-  primary-foreground: "#ffffff"
-  background: "#0c0f18"
-  foreground: "#eff2f5"
-  card: "#10141e"
-  card-foreground: "#eff2f5"
-  muted: "#161b27"
-  muted-foreground: "#98a3b3"
-  border: "#222939"
-  ring: "#8b7cf6"
+  primary: "oklch(0.485 0.291 264.121)"
+  primary-foreground: "oklch(1 0 0)"
+  background-light: "oklch(0.985 0.001 286)"
+  foreground-light: "oklch(0.17 0.005 286)"
+  card-light: "oklch(1 0 0)"
+  card-foreground-light: "oklch(0.17 0.005 286)"
+  popover-light: "oklch(1 0 0)"
+  popover-foreground-light: "oklch(0.17 0.005 286)"
+  secondary-light: "oklch(0.955 0.002 286)"
+  secondary-foreground-light: "oklch(0.17 0.005 286)"
+  muted-light: "oklch(0.96 0.002 286)"
+  muted-foreground-light: "oklch(0.48 0.012 286)"
+  accent-light: "oklch(0.955 0.002 286)"
+  accent-foreground-light: "oklch(0.17 0.005 286)"
+  border-light: "oklch(0.915 0.003 286)"
+  input-light: "oklch(0.89 0.003 286)"
+  ring-light: "oklch(0.55 0.22 264)"
+  background-dark: "oklch(0.115 0.002 286)"
+  foreground-dark: "oklch(0.975 0.002 286)"
+  card-dark: "oklch(0.158 0.003 286)"
+  card-foreground-dark: "oklch(0.975 0.002 286)"
+  popover-dark: "oklch(0.18 0.004 286)"
+  popover-foreground-dark: "oklch(0.975 0.002 286)"
+  secondary-dark: "oklch(0.21 0.004 286)"
+  secondary-foreground-dark: "oklch(0.975 0.002 286)"
+  muted-dark: "oklch(0.19 0.004 286)"
+  muted-foreground-dark: "oklch(0.68 0.008 286)"
+  accent-dark: "oklch(0.21 0.004 286)"
+  accent-foreground-dark: "oklch(0.975 0.002 286)"
+  border-dark: "oklch(0.24 0.004 286)"
+  input-dark: "oklch(0.27 0.004 286)"
+  ring-dark: "oklch(0.62 0.21 264)"
   success: "#1d8778"
   warning: "#dc8f09"
   destructive: "#dc2828"
@@ -66,16 +87,16 @@ components:
     padding: "0 24px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
+    opacity: "0.9"
   input-field:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.foreground}"
+    backgroundColor: "{colors.background-light}"
+    textColor: "{colors.foreground-light}"
     rounded: "{rounded.lg}"
     padding: "0 16px"
     height: "44px"
   card-surface:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.card-foreground}"
+    backgroundColor: "{colors.card-light}"
+    textColor: "{colors.card-foreground-light}"
     rounded: "{rounded.xl}"
     padding: "24px"
 ---
@@ -86,43 +107,61 @@ components:
 
 **Creative North Star: "The Modern Developer Sanctuary" (محراب المبرمج الحديث)**
 
-منظومة بصرية هندسية صُممت لتقديم تجربة تعليمية برمجية رفيعة المستوى. تستلهم هويتها من واجهات بيئات التطوير المتكاملة (IDE Aesthetics) والأدوات الاحترافية للمطورين: سكون داكن مريح للعينين، إيقاع منتظم للمسافات، ونغمات أرجوانية وزرقاء (Electric Indigo & Cyber Blue) تُشير إلى التفاعل والإنجاز دون تشويش بصري.
+منظومة بصرية هندسية صُممت لتقديم تجربة تعليمية برمجية رفيعة المستوى. تعتمد واجهة الهبوط الجديدة على **نظام ألوان OKLCH مستوحى من 21st.dev** يبدأ بالوضع الفاتح المحايد (Light-first Neutrals) مع وضع مظلم عالي التباين وجُزر عرض داكنة دائماً (`.g3-island`)، ويتوسطه لون **Electric Royal Blue** (`oklch(0.485 0.291 264.121)`) للدلالة على التفاعل والإنجاز دون تشويش بصري.
 
 يرتكز النظام على توفير بيئة خالية من التشتيت (Zero Visual Clutter) تتيح للطالب الاستغراق في كتابة الأكواد وفهم المفاهيم المعمارية المعقدة لساعات طويلة دون إجهاد بصري، مع الحفاظ على لغة عربية تقنية واثقة وأصيلة.
 
 **Key Characteristics:**
 
-- **IDE Atmosphere:** خلفيات عميقة مستوحاة من شاشات الأكواد الليلية مع تباين طبقي ناعم.
+- **Light-First Neutrality + Dark Showcase Islands:** خلفية فاتحة هادئة (`--background: 0.985 0.001 286`) وبطاقات بيضاء نقية (`--card: 1 0 0`)، مع وضع مظلم متوازن وجُزر عرض داكنة مستقلة (`.g3-island`).
 - **RTL-First Engineering:** خصائص هندسية منطقية (`ps/pe`, `start/end`) تحترم تدفق القراءة العربي وتدعم حقول الأكواد والبريد اللاتينية بسلاسة.
-- **Purposeful Color Economy:** استخدام مقنن للألوان؛ اللون الأرجواني الأساسي يخدم المهام التفاعلية فقط ولا يستهلك الواجهة كخلفيات زخرفية مبتذلة.
+- **Purposeful Color Economy:** استخدام مقنن للألوان؛ اللون الأزرق الملكي الأساسي يخدم المهام التفاعلية فقط ولا يستهلك الواجهة كخلفيات زخرفية مبتذلة.
 
 ---
 
 ## Colors
 
-لوحة ألوان متزنة تجمع بين درجات الرمادي الداكن المطفأ (Obsidian) ونغمات النيلي الفضائي، مصممة لتحقيق تباين WCAG AA في جميع الحالات.
+لوحة ألوان بصيغة **OKLCH** مستوحاة من 21st.dev (بدرجة صفاء باردة خفيفة حول زاوية `286` للأسطح المحايدة وزاوية `264` للون الأساسي)، مصممة لتحقيق تباين WCAG AA في الوضعين الفاتح والمظلم.
+
+> **ملاحظة انتقال (Changelog):** تم اعتماد لوحة **Electric Royal Blue** (`oklch(0.485 0.291 264.121)`) بنظام ألوان OKLCH الفاتح أولاً (Light-first) بديلاً عن اللوحة البنفسجية السابقة ذات التوجه الداكن أولاً، وتُطبق هذه القيم الآن مباشرة داخل `src/app/globals.css`. للرجوع إلى المرجع السابق، يُشار إلى الوسم **`v1.0-pre-21st-ui`**.
 
 ### Primary
 
-- **Electric Indigo** (`#6d5ef0` بالوضع الفاتح / `#8b7cf6` بالوضع المظلم): اللون الأساسي للأزرار الرئيسية، وحلقات التركيز (Focus Rings)، والروابط النشطة.
-- **Deep Hover Indigo** (`#5d4fe0` / `#7a6aee`): حالة التحويم (Hover State) لعناصر التفاعل الأولية.
+- **Electric Royal Blue** (`--primary`: `oklch(0.485 0.291 264.121)` — موحد في الوضعين الفاتح والمظلم): اللون الأساسي للأزرار الرئيسية، وحلقات التركيز، ومؤشرات النقر التفاعلية.
+- **Electric Royal Blue Hover** (`--primary-hover`: `oklch(0.44 0.27 264.121)` بالوضع الفاتح / `oklch(0.54 0.26 264.121)` بالوضع المظلم): حالة التحويم للأزرار الأساسية.
+- **Pure White** (`--primary-foreground`: `oklch(1 0 0)`): نص أبيض نقي فوق خلفيات `primary`.
+- **Royal Glow** (`--ring`: `oklch(0.55 0.22 264)` بالوضع الفاتح / `oklch(0.62 0.21 264)` بالوضع المظلم): حلقة التركيز التفاعلية (`focus-visible`).
 
 ### Secondary & Brand Accents
 
 - **Cyber Blue Mid** (`#2563eb` / `hsl(var(--blue-mid))`): لون العلامة التجارية التكميلي المستخدم في بطاقات الأكواد وشارات الـ Terminal.
 - **Glacier Blue Light** (`#60a5fa` / `hsl(var(--blue-light))`): تدرج مكمل لأيقونات الهوية وشعارات المسارات.
 
-### Neutral
+### Named Color Tokens & Neutral Surfaces (OKLCH)
 
-- **Obsidian Canvas** (`#ffffff` بالوضع الفاتح / `#0c0f18` بالوضع المظلم): خلفية التطبيق الكلية.
-- **Elevated Slate** (`#ffffff` / `#10141e`): أسطح البطاقات والحاويات العائمة.
-- **Subtle Stroke** (`#dfe4ec` / `#222939`): حدود الفواصل وإطارات الحقول بوزن 1px.
-- **High-Contrast Text** (`#11192c` / `#eff2f5`): نصوص العناوين والمحتوى الأساسي.
-- **Muted Steel** (`#546178` / `#98a3b3`): النصوص التوضيحية والتسميات الثانوية.
+| التوكن                                           | الوضع الفاتح (`:root` — افتراضي)                       | الوضع المظلم (`.dark` / `.g3-island`)                  | الاستخدام                            |
+| ------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------- |
+| `--background`                                   | **Canvas Mist** — `oklch(0.985 0.001 286)`             | **Obsidian Night** — `oklch(0.115 0.002 286)`          | خلفية الصفحة الكلية                 |
+| `--foreground`                                   | **Ink Charcoal** — `oklch(0.17 0.005 286)`             | **Starlight White** — `oklch(0.975 0.002 286)`         | النصوص والعناوين الأساسية            |
+| `--card`                                         | **Pure Surface** — `oklch(1 0 0)`                      | **Slate Surface** — `oklch(0.158 0.003 286)`           | أسطح البطاقات والحاويات             |
+| `--card-foreground`                              | **Ink Charcoal** — `oklch(0.17 0.005 286)`             | **Starlight White** — `oklch(0.975 0.002 286)`         | نصوص البطاقات                       |
+| `--popover`                                      | **Floating Surface** — `oklch(1 0 0)`                  | **Elevated Slate** — `oklch(0.18 0.004 286)`           | القوائم المنبثقة                    |
+| `--popover-foreground`                           | **Ink Charcoal** — `oklch(0.17 0.005 286)`             | **Starlight White** — `oklch(0.975 0.002 286)`         | نصوص القوائم المنبثقة               |
+| `--primary`                                      | **Electric Royal Blue** — `oklch(0.485 0.291 264.121)` | **Electric Royal Blue** — `oklch(0.485 0.291 264.121)` | اللون الأساسي التفاعلي               |
+| `--primary-foreground`                           | **Pure White** — `oklch(1 0 0)`                        | **Pure White** — `oklch(1 0 0)`                        | النص فوق `primary`                  |
+| `--secondary` / `--accent`                       | **Soft Mist** — `oklch(0.955 0.002 286)`               | **Carbon Surface** — `oklch(0.21 0.004 286)`           | الأسطح التفاعلية الثانوية            |
+| `--secondary-foreground` / `--accent-foreground` | **Ink Charcoal** — `oklch(0.17 0.005 286)`             | **Starlight White** — `oklch(0.975 0.002 286)`         | نصوص الأسطح الثانوية                 |
+| `--muted`                                        | **Quiet Cloud** — `oklch(0.96 0.002 286)`              | **Midnight Well** — `oklch(0.19 0.004 286)`            | الخلفيات الهادئة                    |
+| `--muted-foreground`                             | **Muted Slate** — `oklch(0.48 0.012 286)`              | **Silver Fog** — `oklch(0.68 0.008 286)`               | النصوص التوضيحية والتسميات الثانوية |
+| `--border`                                       | **Hairline Frost** — `oklch(0.915 0.003 286)`          | **Graphite Line** — `oklch(0.24 0.004 286)`            | حدود الفواصل بوزن `1px`             |
+| `--input`                                        | **Input Stone** — `oklch(0.89 0.003 286)`              | **Steel Field** — `oklch(0.27 0.004 286)`              | إطارات حقول الإدخال                  |
+| `--ring`                                         | **Royal Glow** — `oklch(0.55 0.22 264)`                | **Royal Glow** — `oklch(0.62 0.21 264)`                | حلقة التركيز التفاعلية              |
 
 ### Named Rules
 
-**The 10% Indigo Rule.** اللون الأساسي (`primary`) لا يغطي أكثر من 10% من مساحة أي شاشة معروضة؛ تفرده وندرته هي مصدر جاذبيته وقوته التوجيهية لنظر الطالب.
+**The 10% Primary Rule.** اللون الأساسي (`--primary`) لا يغطي أكثر من 10% من مساحة أي شاشة معروضة؛ تفرده وندرته هي مصدر جاذبيته وقوته التوجيهية لنظر الطالب.
+
+**Always-Dark Showcase Islands.** استخدم الكلاس `.g3-island` لعزل أقسام العرض الداكنة داخل الصفحة الفاتحة دون تغيير `color-scheme` لباقي الصفحة.
 
 ---
 
@@ -203,6 +242,39 @@ components:
 ### Cards & Surfaces
 
 - **Style:** خلفية `bg-card`، حدود `border border-border`، وزوايا `rounded-2xl` بتبطين داخلي `p-6` أو `p-8`.
+
+---
+
+## Motion System (21st.dev-Inspired)
+
+حركات خفيفة ووظيفية مستوحاة من نمط الحركة النشط في 21st.dev (`_reference/21st-dev/src/index.css`) مع احترام اتجاه القراءة العربي (`RTL`).
+
+### Active Motion Classes & Tokens
+
+| الكلاس            | التوقيت ومنحنى الحركة                  | السلوك والغرض                                                                                                                  |
+| ---------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `.g-reveal`      | `0.8s cubic-bezier(0.2, 0.7, 0.2, 1)`  | ظهور تدريجي بانزلاق `translateY(16px)` عند تحول `data-in="false"` إلى `data-in="true"`.                                         |
+| `.g3-pb-1..7`    | ثابت (7 طبقات متدرجة)                  | ضبابية متدرجة للشريط العلوي اللاصق (Progressive Blur) بـ 7 أقنعة `mask-image` من `0.5px` حتى `28px`.                            |
+| `.g-drift`       | `var(--d, 90s) linear infinite`        | حركة شريط لا نهائية (Marquee) للخلفية؛ يدعم `data-dir="r"` لعكس الاتجاه.                                                         |
+| `.g-swap`        | `0.35s cubic-bezier(0.2, 0.7, 0.2, 1)` | تبديل ناعم للمحتوى أو التبويبات مع `blur(4px)` و `translateY(6px)`.                                                            |
+| `.g-step-fill`   | `linear both`                          | شريط تقدم `scaleX(0 → 1)` لبطاقات العرض المتتابعة (`transform-origin: right center` لـ RTL).                                   |
+| `.g5-ap-cursor`  | `0.72s cubic-bezier(0.65, 0, 0.35, 1)` | حركة مؤشر العرض التلقائي (Auto-play cursor) فوق واجهة الـ Hero.                                                                |
+| `.g5-ap-ring`    | `0.42s ease-out forwards`              | حلقة نقر تتوسع (`scale 0.4 → 1.65`) بلون `--primary` مع تلاشي الشفافية.                                                         |
+| `.g5p-bounce`    | `0.52s cubic-bezier(0.3, 1.6, 0.5, 1)` | قفزة خفيفة `translateY(-14px)` لتنبيهات التفاعل والأزرار المميزة.                                                               |
+| `.g5cc-peek`     | `0.36s cubic-bezier(0.3, 1.5, 0.5, 1)` | إطلالة ظهور `translateY(8px)` مع شفافية لعناصر الشريط أو التسميات السفلية.                                                      |
+| `.fh-eq-bar`     | `0.9s ease-in-out infinite`            | مؤشر معادل صوتي (`scaleY(0.35 → 1)`) في بطاقة البث المباشر (`transform-origin: bottom center`).                                |
+| `.fh-float-hand` | `1.35s cubic-bezier(0.2, 0.8, 0.2, 1)` | حركة رفع اليد/التفاعل العائم من `translateY(8px)` حتى `translateY(-54px)` مع تلاشي تدريجي.                                      |
+| `.fx-focus`      | `filter 0.28s` / `transform 0.26s`     | تمويه البطاقات المجاورة بـ `blur(3.5px)` عند التحويم أو التركيز على `.fx-tile` (تحت `@media (hover: hover)`) دون خفض الشفافية. |
+
+### Reduced Motion Requirement (`prefers-reduced-motion: reduce`)
+
+يجب تعطيل جميع الحركات والانتقالات تلقائياً عند تفعيل تفضيل تقليل الحركة في النظام:
+
+- إيقاف `scroll-behavior` (`auto`) وتعطيل `animation` و `transition` عبر جميع العناصر (`*`, `::before`, `::after`).
+- تعطيل جميع الكلاسات النشطة (`.g-swap`, `.g-step-fill`, `.g-drift`, `.g5-ap-ring`, `.g5p-bounce`, `.g5cc-peek`, `.fh-eq-bar`, `.fh-float-hand` وغيرها).
+- إخفاء `.g5-ap-cursor` بالكامل (`display: none !important`).
+- إظهار عناصر `.g-reveal` فوراً (`opacity: 1 !important; transform: none !important`).
+- إلغاء الإمالة ثلاثية الأبعاد `.fx-tilt` (`transform: none !important`).
 
 ---
 

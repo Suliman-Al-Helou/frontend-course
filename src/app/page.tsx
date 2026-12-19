@@ -1,7 +1,6 @@
 // باقي الصفحة تحمّل lazy لأنها تحت الـ fold
 import Navbar from "@/components/landing/Navbar";
 import HeroSection from "@/components/landing/HeroSection";
-import CoursesSection from "@/components/landing/CoursesSection";
 import FeaturesSection from "@/components/landing/FeaturesSection";
 import TestimonialsSection from "@/components/landing/TestimonialsSection";
 import FAQSection from "@/components/landing/FAQSection";
@@ -19,7 +18,6 @@ export default function HomePage() {
       <Navbar />
       <main>
         <HeroSection />
-        <CoursesSection />
         <FeaturesSection />
         <TestimonialsSection />
         <CTASection />
