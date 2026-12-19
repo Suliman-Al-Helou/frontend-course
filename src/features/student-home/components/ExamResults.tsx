@@ -32,7 +32,10 @@ function ExamRow({ exam }: { exam: ExamResult }) {
           </p>
         </div>
       </div>
-      <Badge variant={exam.passed ? "success" : "destructive"} className="ms-2 shrink-0">
+      <Badge
+        variant={exam.passed ? "success" : "destructive"}
+        className="ms-2 shrink-0 font-mono tabular-nums"
+      >
         {exam.score}%
       </Badge>
     </li>
@@ -43,7 +46,7 @@ function ExamResultsSkeleton() {
   return (
     <div className="divide-y divide-border">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="h-16 animate-pulse bg-muted" />
+        <div key={i} className="h-16 animate-pulse motion-reduce:animate-none bg-muted" />
       ))}
     </div>
   );

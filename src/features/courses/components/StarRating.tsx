@@ -14,7 +14,7 @@ export default function StarRating({ rating }: { rating: number }) {
           <Star
             key={s}
             className={`w-3.5 h-3.5 ${
-              s <= Math.round(rating) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"
+              s <= Math.round(rating) ? "fill-warning text-warning" : "text-muted-foreground/30"
             }`}
           />
         ))}

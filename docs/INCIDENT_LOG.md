@@ -62,6 +62,16 @@
 - **Mechanical Guardrail**: Proposed Pre-Commit Branch Confirmation (`docs/TESTING_PROTOCOL.md`) and History-Changing Git Stop-Gate (`docs/FEATURE_WORKFLOW.md`).
 - **Retro Completed**: No
 
+### INC-002: Student User Story Regressions (Playback Resume, Task Error Swallow, Contract Drift & RTL/A11y)
+- **Date**: 2026-12-12
+- **Area / Repo**: `frontend-course`
+- **Symptom**: Video playback ignored `last_position`, YouTube pause/seek and `beforeunload` skipped progress flush, Next-lesson button risked a `403` race before `saveLessonProgress` resolved, `InlineTask` swallowed errors and lacked a `useRef` lock, `CourseDetailView` gated free-course reviews on `is_public`, `ZoomMeeting`/`Task`/`StudentEnrollment` types drifted from backend responses, and multiple student views had `< 44px` touch targets or physical RTL classes.
+- **Root Cause**: Missing prop forwarding (`initialPosition`), synchronous optimistic UI unlock before async persistence, raw `api.post` / `catch {}` instead of `useMutation` + `useRef` locks, unguarded `useQuery` on `403`-gated tasks, and missing automated tests for edge/RTL/contract cases.
+- **Resolution & Reference**: Fixed across 4 parallel tracks on `fix/student-user-story-audit` (`0a48d41`) per `SUL-10`, `SUL-11`, `SUL-13`, `course-reviews.md`, and `DESIGN.md`.
+- **Regression Test**: `npx vitest run` (43 test files / 298 tests passing, including `VideoPlayer.edge.test.tsx`, `LessonPage.test.tsx`, `TaskSection.test.tsx`, `TasksPage.test.tsx`, `EnrolledCoursesGrid.test.tsx`, `CourseDetailView.test.tsx`, `EnrollCard.test.tsx`, `student-audit-fixes.test.tsx`).
+- **Mechanical Guardrail**: Automated Vitest boundary & DOM/ARIA tests + `scripts/check-contracts.mjs` (`npm run sync:types`) + `vp check` pre-commit hook.
+- **Retro Completed**: No
+
 ---
 
 ## Open

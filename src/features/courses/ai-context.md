@@ -23,9 +23,11 @@ This feature encapsulates the **Public Courses Domain** exclusively. It is desig
 src/features/courses/
 ├── api/
 │   ├── getCourses.ts          # Pure Axios gateway call to GET /courses
-│   └── getCourseDetail.ts     # Pure Axios gateway call to GET /courses/{id} + toCourseDetail transform
+│   ├── getCourseDetail.ts     # Pure Axios gateway call to GET /courses/{id} + toCourseDetail transform
+│   └── courseReviewsApi.ts    # Pure Axios gateway calls for GET/POST /courses/{id}/reviews
 ├── queries/
-│   └── courses.queries.ts     # TanStack Query v5 queryOptions factory (list / detail)
+│   ├── courses.queries.ts     # TanStack Query v5 queryOptions factory (list / detail)
+│   └── courseReviews.queries.ts # TanStack Query v5 infiniteQueryOptions factory (per_page=6)
 ├── hooks/
 │   └── useCourseDetail.ts     # Wrapper around courseQueries.detail(id)
 ├── utils/                     # Pure helpers & route calculators
@@ -43,6 +45,7 @@ src/features/courses/
 │   │   ├── EnrollCard.tsx        # Decomposed checkout & enrollment card with lock
 │   │   ├── CourseCurriculum.tsx  # Accessible accordion syllabus with preview links
 │   │   ├── CourseOutcomes.tsx    # Learning outcomes, requirements & target audience
+│   │   ├── CourseReviewsSection.tsx # Rating summary, breakdown, infinite Load More & my_review form
 │   │   └── CourseBottomCta.tsx   # Floating/bottom registration CTA
 │   ├── CourseCard.tsx         # Course card with cover, level badge, rating, CTA
 │   ├── CourseCardSkeleton.tsx # Accessible skeleton with motion-reduce support
@@ -59,6 +62,8 @@ src/features/courses/
 - `GET /courses/{id}` → `Course & { sections?: unknown[] }`: Returns course syllabus, sections, lessons.
 - `GET /courses/{id}/enrollment` → `{ status: "pending" | "approved" | "rejected" }`: Current user enrollment status.
 - `POST /courses/{id}/enroll` → Sends course enrollment request to backend.
+- `GET /courses/{id}/reviews?page={n}&per_page={6..20}` → Paginated course reviews with `meta.average_rating`, `meta.total_reviews`, `meta.rating_breakdown`, and optional `meta.my_review`.
+- `POST /courses/{id}/reviews` → Creates or updates the authenticated user's review (`rating: 1..5`, optional `comment`).
 
 ---
 

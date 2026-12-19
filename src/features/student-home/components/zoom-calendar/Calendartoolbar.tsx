@@ -46,7 +46,6 @@ export function CalendarToolbar({
         <Button type="button" variant="secondary" size="icon" onClick={onPrev} aria-label="السابق">
           <ChevronRight aria-hidden />
         </Button>
-        {/* ✏️ EDIT HERE: نص زر العودة لليوم (TODO translate) */}
         <Button type="button" variant="secondary" onClick={onToday}>
           اليوم
         </Button>

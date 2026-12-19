@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, Suspense } from "react";
+import { useState, useMemo, useRef, Suspense } from "react";
 import {
   ClipboardList,
   ChevronDown,
@@ -11,11 +11,13 @@ import {
   ChevronLeft,
   Loader2,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { notify } from "@/components/ui/sonner";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { courseQueries } from "@/features/courses";
+import { studentHomeQueries } from "@/features/student-home";
 import {
   studentCourseQueries,
   submitLessonTask,
@@ -33,32 +35,27 @@ function TasksContent() {
     enabled: Boolean(selectedId),
   });
 
-  const { data: summary, isLoading: loadingSummary } = useQuery({
-    ...studentCourseQueries.courseSummary(String(selectedId)),
-    enabled: Boolean(selectedId),
-  });
+  const loading = Boolean(selectedId) && loadingCourse;
 
-  const loading = Boolean(selectedId) && (loadingCourse || loadingSummary);
-
-  const completedLessons = useMemo(() => {
+  const courseLessons = useMemo(() => {
     if (!course?.sections) return [];
-    const completedSet = new Set(summary?.completed_lesson_ids ?? []);
     return course.sections.flatMap((section) =>
-      (section.lessons ?? [])
-        .filter((lesson) => completedSet.has(lesson.id))
-        .map((lesson) => ({
-          ...lesson,
-          course: { id: course.id, title: course.title },
-          section: { id: section.id, title: section.title },
-        })),
+      (section.lessons ?? []).map((lesson) => ({
+        ...lesson,
+        course: { id: course.id, title: course.title },
+        section: { id: section.id, title: section.title },
+      })),
     );
-  }, [course, summary]);
+  }, [course]);
 
   if (loadingCourses) {
     return (
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-card rounded-2xl h-16 border border-border animate-pulse" />
+          <div
+            key={i}
+            className="bg-card rounded-2xl h-16 border border-border animate-pulse motion-reduce:animate-none"
+          />
         ))}
       </div>
     );
@@ -79,20 +76,23 @@ function TasksContent() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-card rounded-2xl h-16 border border-border animate-pulse" />
+            <div
+              key={i}
+              className="bg-card rounded-2xl h-16 border border-border animate-pulse motion-reduce:animate-none"
+            />
           ))}
         </div>
-      ) : completedLessons.length === 0 ? (
+      ) : courseLessons.length === 0 ? (
         <Card className="rounded-2xl border-border">
           <EmptyState
             icon={ClipboardList}
             title="لا توجد مهام متاحة بعد"
-            description="شاهد وأكمل دروسك أولاً لتفعيل المهام والواجبات المرتبطة بها."
+            description="تظهر هنا المهام والواجبات المرتبطة بدروس الكورسات المسجل بها."
           />
         </Card>
       ) : (
         <div className="space-y-3">
-          {completedLessons.map((lesson) => (
+          {courseLessons.map((lesson) => (
             <TaskAccordionItem
               key={lesson.id}
               lesson={lesson}
@@ -121,7 +121,11 @@ function TaskAccordionItem({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const { data: task, isLoading: loadingTask } = useQuery({
+  const {
+    data: task,
+    isLoading: loadingTask,
+    isError: isTaskError,
+  } = useQuery({
     ...studentCourseQueries.lessonTask(lesson.id),
     enabled: isOpen,
   });
@@ -131,12 +135,12 @@ function TaskAccordionItem({
       <Button
         variant="ghost"
         onClick={onToggle}
-        className="w-full h-auto p-4 flex items-center justify-between gap-4 text-right rounded-none hover:bg-muted/30 font-normal"
+        className="w-full h-auto p-4 flex items-center justify-between gap-4 text-start rounded-none hover:bg-muted/30 font-normal"
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-4 min-w-0 flex-1">
           <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <ClipboardList className="w-5 h-5 text-primary" />
+            <ClipboardList className="w-5 h-5 text-primary" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium text-foreground truncate">{lesson.title}</p>
@@ -146,9 +150,9 @@ function TaskAccordionItem({
           </div>
         </div>
         {isOpen ? (
-          <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+          <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
         )}
       </Button>
 
@@ -156,15 +160,22 @@ function TaskAccordionItem({
         <div className="border-t border-border p-4">
           {loadingTask ? (
             <div className="flex items-center gap-3 py-6 justify-center text-muted-foreground">
-              <Loader2 className="w-5 h-5 animate-spin text-primary" />
+              <Loader2
+                className="w-5 h-5 animate-spin motion-reduce:animate-none text-primary"
+                aria-hidden="true"
+              />
               <span className="text-sm">جارٍ تحميل المهمة...</span>
+            </div>
+          ) : isTaskError ? (
+            <div role="alert" className="py-6 text-center text-destructive text-sm">
+              تعذر تحميل المهمة أو أن الدرس مقفل حالياً.
             </div>
           ) : !task ? (
             <div className="py-6 text-center text-muted-foreground text-sm">
               لا توجد مهمة تطبيقية مرفقة بهذا الدرس.
             </div>
           ) : (
-            <InlineTask task={task} lessonId={lesson.id} />
+            <InlineTask task={task} lessonId={lesson.id} courseId={lesson.course.id} />
           )}
         </div>
       )}
@@ -173,30 +184,67 @@ function TaskAccordionItem({
 }
 
 /* ── Inline Task Component ── */
-function InlineTask({ task, lessonId }: { task: Task; lessonId: number }) {
+function InlineTask({
+  task,
+  lessonId,
+  courseId,
+}: {
+  task: Task;
+  lessonId: number;
+  courseId: number;
+}) {
+  const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<TaskResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [_attempts, setAttempts] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const isSubmittingRef = useRef<boolean>(false);
 
   const questions = task.questions ?? [];
-  const allAnswered = questions.length > 0 && questions.every((q) => answers[String(q.id)]);
+  const allAnswered =
+    questions.length > 0 && questions.every((q) => Boolean(answers[String(q.id)]?.trim()));
 
-  const handleSubmit = async () => {
-    if (!allAnswered || loading) return;
-    try {
-      setLoading(true);
-      const res = await submitLessonTask(lessonId, answers);
+  const submitMutation = useMutation({
+    mutationFn: (payload: Record<string, string>) => submitLessonTask(lessonId, payload),
+    onSuccess: async (res) => {
+      setSubmitError(null);
       setResult(res);
-      setAttempts((prev) => prev + 1);
-    } catch {
-    } finally {
-      setLoading(false);
-    }
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: studentCourseQueries.lessonTask(lessonId).queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: studentCourseQueries.completedLessons(courseId).queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: studentCourseQueries.courseSummary(courseId).queryKey,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: studentHomeQueries.stats().queryKey,
+        }),
+      ]);
+    },
+    onError: (err: unknown) => {
+      const apiErr = err as { response?: { data?: { message?: string } } };
+      const message =
+        apiErr?.response?.data?.message || "تعذر إرسال إجابات المهمة، يرجى المحاولة مرة أخرى.";
+      setSubmitError(message);
+      notify.error(message);
+    },
+    onSettled: () => {
+      isSubmittingRef.current = false;
+    },
+  });
+
+  const handleSubmit = () => {
+    if (isSubmittingRef.current || submitMutation.isPending || !allAnswered) return;
+    isSubmittingRef.current = true;
+    setSubmitError(null);
+    submitMutation.mutate(answers);
   };
 
   const handleRetry = () => {
     setResult(null);
+    setSubmitError(null);
     setAnswers({});
   };
 
@@ -206,23 +254,25 @@ function InlineTask({ task, lessonId }: { task: Task; lessonId: number }) {
     return (
       <div className="space-y-4">
         <div
+          role="alert"
+          aria-live="polite"
           className={`rounded-xl p-4 flex items-center gap-3 ${
             result.passed
-              ? "bg-green-500/10 border border-green-500/20"
-              : "bg-red-500/10 border border-red-500/20"
+              ? "bg-success/10 border border-success/30 text-success"
+              : "bg-destructive/10 border border-destructive/30 text-destructive"
           }`}
         >
           {result.passed ? (
-            <CheckCircle2 className="w-8 h-8 text-green-500 flex-shrink-0" />
+            <CheckCircle2 className="w-8 h-8 text-success flex-shrink-0" aria-hidden="true" />
           ) : (
-            <XCircle className="w-8 h-8 text-red-400 flex-shrink-0" />
+            <XCircle className="w-8 h-8 text-destructive flex-shrink-0" aria-hidden="true" />
           )}
           <div>
-            <p className={`font-bold ${result.passed ? "text-green-500" : "text-red-400"}`}>
+            <p className={`font-bold ${result.passed ? "text-success" : "text-destructive"}`}>
               {result.passed ? "أحسنت! اجتزت المهمة 🎉" : "لم تجتز المهمة"}
             </p>
             <p className="text-sm text-muted-foreground mt-0.5">
-              نتيجتك: <span className="font-bold">{result.score}%</span> — المطلوب:{" "}
+              نتيجتك: <span className="font-bold text-foreground">{result.score}%</span> — المطلوب:{" "}
               {task.pass_percentage ?? 70}%
             </p>
           </div>
@@ -237,8 +287,8 @@ function InlineTask({ task, lessonId }: { task: Task; lessonId: number }) {
                 key={q.id}
                 className={`rounded-xl p-3 border text-sm ${
                   fb?.correct
-                    ? "border-green-500/20 bg-green-500/5"
-                    : "border-red-500/20 bg-red-500/5"
+                    ? "border-success/30 bg-success/5"
+                    : "border-destructive/30 bg-destructive/5"
                 }`}
               >
                 <p className="font-medium text-foreground">
@@ -248,14 +298,14 @@ function InlineTask({ task, lessonId }: { task: Task; lessonId: number }) {
                   إجابتك:{" "}
                   <span
                     className={
-                      fb?.correct ? "text-green-500 font-medium" : "text-red-400 font-medium"
+                      fb?.correct ? "text-success font-medium" : "text-destructive font-medium"
                     }
                   >
                     {answers[String(q.id)] || "—"}
                   </span>
                 </p>
                 {!fb?.correct && fb?.correct_answer && (
-                  <p className="text-xs text-green-500 mt-0.5 font-medium">
+                  <p className="text-xs text-success mt-0.5 font-medium">
                     الإجابة الصحيحة: {fb.correct_answer}
                   </p>
                 )}
@@ -271,7 +321,7 @@ function InlineTask({ task, lessonId }: { task: Task; lessonId: number }) {
 
         {!result.passed && hasAttemptsRemaining && (
           <Button type="button" variant="outline" onClick={handleRetry} className="w-full gap-2">
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
             <span>حاول مرة أخرى ({result.attempts_remaining} محاولة متبقية)</span>
           </Button>
         )}
@@ -284,79 +334,94 @@ function InlineTask({ task, lessonId }: { task: Task; lessonId: number }) {
       <p className="text-sm text-muted-foreground">
         أجب على جميع الأسئلة — المطلوب {task.pass_percentage ?? 70}% للنجاح
       </p>
-      {questions.map((q, i) => (
-        <div key={q.id} className="space-y-2">
-          <p className="text-sm font-medium text-foreground">
-            {i + 1}. {q.text || (q as Record<string, any>).question}
-          </p>
-          {q.type === "mcq" && q.options && (
-            <div className="space-y-2">
-              {q.options.map((opt: string) => (
-                <label
-                  key={opt}
-                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
-                    answers[String(q.id)] === opt
-                      ? "border-primary bg-primary/5 text-primary"
-                      : "border-border hover:bg-muted"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={String(q.id)}
-                    value={opt}
-                    checked={answers[String(q.id)] === opt}
-                    onChange={() => setAnswers((prev) => ({ ...prev, [String(q.id)]: opt }))}
-                    className="accent-primary"
-                  />
-                  <span className="text-sm">{opt}</span>
-                </label>
-              ))}
-            </div>
-          )}
-          {q.type === "true_false" && (
-            <div className="flex gap-2">
-              {["صح", "خطأ"].map((opt) => (
-                <label
-                  key={opt}
-                  className={`flex-1 flex items-center justify-center p-3 rounded-xl border cursor-pointer transition-colors ${
-                    answers[String(q.id)] === opt
-                      ? "border-primary bg-primary/5 text-primary font-medium"
-                      : "border-border hover:bg-muted"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name={String(q.id)}
-                    value={opt}
-                    checked={answers[String(q.id)] === opt}
-                    onChange={() => setAnswers((prev) => ({ ...prev, [String(q.id)]: opt }))}
-                    className="hidden"
-                  />
-                  <span className="text-sm">{opt}</span>
-                </label>
-              ))}
-            </div>
-          )}
-          {q.type === "open" && (
-            <textarea
-              rows={3}
-              value={answers[String(q.id)] ?? ""}
-              onChange={(e) => setAnswers((prev) => ({ ...prev, [String(q.id)]: e.target.value }))}
-              placeholder="اكتب إجابتك هنا..."
-              className="w-full p-3 rounded-xl border border-border bg-background text-foreground text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition"
-            />
-          )}
+      {submitError && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="rounded-xl p-3 border border-destructive/30 bg-destructive/10 text-destructive text-sm"
+        >
+          {submitError}
         </div>
-      ))}
+      )}
+      {questions.map((q, i) => {
+        const questionText = q.text || (q as Record<string, any>).question || `السؤال ${i + 1}`;
+        return (
+          <div key={q.id} className="space-y-2">
+            <p className="text-sm font-medium text-foreground">
+              {i + 1}. {questionText}
+            </p>
+            {q.type === "mcq" && q.options && (
+              <div className="space-y-2">
+                {q.options.map((opt: string) => (
+                  <label
+                    key={opt}
+                    className={`min-h-[44px] flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-primary/40 ${
+                      answers[String(q.id)] === opt
+                        ? "border-primary bg-primary/5 text-primary"
+                        : "border-border hover:bg-muted"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={String(q.id)}
+                      value={opt}
+                      checked={answers[String(q.id)] === opt}
+                      onChange={() => setAnswers((prev) => ({ ...prev, [String(q.id)]: opt }))}
+                      className="accent-primary"
+                    />
+                    <span className="text-sm">{opt}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {q.type === "true_false" && (
+              <div className="flex gap-2">
+                {["صح", "خطأ"].map((opt) => (
+                  <label
+                    key={opt}
+                    className={`min-h-[44px] flex-1 flex items-center justify-center p-3 rounded-xl border cursor-pointer transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-primary/40 ${
+                      answers[String(q.id)] === opt
+                        ? "border-primary bg-primary/5 text-primary font-medium"
+                        : "border-border hover:bg-muted"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={String(q.id)}
+                      value={opt}
+                      checked={answers[String(q.id)] === opt}
+                      onChange={() => setAnswers((prev) => ({ ...prev, [String(q.id)]: opt }))}
+                      className="sr-only"
+                    />
+                    <span className="text-sm">{opt}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {q.type === "open" && (
+              <textarea
+                rows={3}
+                value={answers[String(q.id)] ?? ""}
+                onChange={(e) =>
+                  setAnswers((prev) => ({ ...prev, [String(q.id)]: e.target.value }))
+                }
+                aria-label={questionText}
+                placeholder="اكتب إجابتك هنا..."
+                className="w-full min-h-[44px] p-3 rounded-xl border border-border bg-background text-foreground text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors motion-reduce:transition-none"
+              />
+            )}
+          </div>
+        );
+      })}
       <Button
         type="button"
         onClick={handleSubmit}
-        disabled={!allAnswered || loading}
-        loading={loading}
+        disabled={!allAnswered || submitMutation.isPending}
+        loading={submitMutation.isPending}
         className="w-full gap-2 font-medium"
       >
-        <span>{loading ? "جاري التصحيح..." : "تسليم المهمة"}</span>
-        {!loading && <ChevronLeft className="w-4 h-4" />}
+        <span>{submitMutation.isPending ? "جاري التصحيح..." : "تسليم المهمة"}</span>
+        {!submitMutation.isPending && <ChevronLeft className="w-4 h-4" aria-hidden="true" />}
       </Button>
     </div>
   );
@@ -368,7 +433,10 @@ export default function TasksPage() {
       fallback={
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-card rounded-2xl h-16 border border-border animate-pulse" />
+            <div
+              key={i}
+              className="bg-card rounded-2xl h-16 border border-border animate-pulse motion-reduce:animate-none"
+            />
           ))}
         </div>
       }

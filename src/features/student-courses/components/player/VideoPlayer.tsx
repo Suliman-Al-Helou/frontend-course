@@ -38,6 +38,7 @@ export interface VideoPlayerProps {
   lessonId?: string | number;
   playback?: VideoPlaybackPayload | null;
   videoId?: string;
+  initialPosition?: number;
   onProgress?: (percent: number, position: number) => void;
   onComplete?: () => void;
   onTokenExpired?: () => void;
@@ -48,6 +49,7 @@ export function VideoPlayer({
   lessonId,
   playback,
   videoId,
+  initialPosition = 0,
   onProgress,
   onComplete,
   onTokenExpired,
@@ -66,6 +68,12 @@ export function VideoPlayer({
   const lastReportedTimeRef = useRef<number>(0);
   const attemptedErrorRecoveryRef = useRef<number>(0);
   const renewalAttemptedRef = useRef<boolean>(false);
+  const initialSeekAppliedRef = useRef<boolean>(false);
+  const durationRef = useRef<number>(0);
+  const onProgressRef = useRef(onProgress);
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+  }, [onProgress]);
   const onTokenExpiredRef = useRef(onTokenExpired);
   useEffect(() => {
     onTokenExpiredRef.current = onTokenExpired;
@@ -134,6 +142,8 @@ export function VideoPlayer({
     savedTimeRef.current = 0;
     attemptedErrorRecoveryRef.current = 0;
     renewalAttemptedRef.current = false;
+    initialSeekAppliedRef.current = false;
+    durationRef.current = 0;
     setIsTokenRenewalRequired(false);
   }, [targetIdentity]);
 
@@ -278,8 +288,41 @@ export function VideoPlayer({
     const percent = Math.round((video.currentTime / video.duration) * 100);
     watchedMaxRef.current = Math.max(watchedMaxRef.current, percent);
     lastReportedTimeRef.current = Date.now();
-    onProgress?.(watchedMaxRef.current, Math.round(video.currentTime));
-  }, [onProgress]);
+    onProgressRef.current?.(watchedMaxRef.current, Math.round(video.currentTime));
+  }, []);
+
+  const flushYouTubeProgress = useCallback((overrideTime?: number) => {
+    const player = playerRef.current;
+    if (!player) return;
+    const rawDuration = player.getDuration?.();
+    const d =
+      typeof rawDuration === "number" && Number.isFinite(rawDuration) && rawDuration > 0
+        ? rawDuration
+        : durationRef.current;
+    if (!d) return;
+    const rawTime = overrideTime !== undefined ? overrideTime : player.getCurrentTime?.();
+    const t = typeof rawTime === "number" && Number.isFinite(rawTime) ? rawTime : 0;
+    const percent = Math.round((t / d) * 100);
+    watchedMaxRef.current = Math.max(watchedMaxRef.current, percent);
+    lastReportedTimeRef.current = Date.now();
+    onProgressRef.current?.(watchedMaxRef.current, Math.round(t));
+  }, []);
+
+  useEffect(() => {
+    const handlePageUnload = () => {
+      if (activeTarget?.provider === "youtube") {
+        flushYouTubeProgress();
+      } else if (activeTarget?.provider === "hls") {
+        flushHlsProgress();
+      }
+    };
+    window.addEventListener("beforeunload", handlePageUnload);
+    window.addEventListener("pagehide", handlePageUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handlePageUnload);
+      window.removeEventListener("pagehide", handlePageUnload);
+    };
+  }, [activeTarget?.provider, flushHlsProgress, flushYouTubeProgress]);
 
   const handleHlsEnded = () => {
     const video = videoRef.current;
@@ -308,14 +351,37 @@ export function VideoPlayer({
     setIsTokenRenewalRequired(false);
     if (videoRef.current) {
       if (Number.isFinite(videoRef.current.duration)) {
+        durationRef.current = videoRef.current.duration;
         setDuration(videoRef.current.duration);
       }
       if (savedTimeRef.current > 0) {
         videoRef.current.currentTime = savedTimeRef.current;
         savedTimeRef.current = 0;
+        initialSeekAppliedRef.current = true;
+      } else if (initialPosition > 0 && !initialSeekAppliedRef.current) {
+        videoRef.current.currentTime = initialPosition;
+        setCurrentTime(initialPosition);
+        initialSeekAppliedRef.current = true;
       }
     }
   };
+
+  useEffect(() => {
+    if (initialPosition <= 0 || initialSeekAppliedRef.current || savedTimeRef.current > 0) return;
+    if (activeTarget?.provider === "youtube" && playerRef.current) {
+      playerRef.current.seekTo?.(initialPosition, true);
+      setCurrentTime(initialPosition);
+      initialSeekAppliedRef.current = true;
+    } else if (
+      activeTarget?.provider === "hls" &&
+      videoRef.current &&
+      (videoRef.current.readyState >= 1 || durationRef.current > 0)
+    ) {
+      videoRef.current.currentTime = initialPosition;
+      setCurrentTime(initialPosition);
+      initialSeekAppliedRef.current = true;
+    }
+  }, [initialPosition, activeTarget?.provider]);
 
   const resetHideTimer = useCallback(() => {
     setControlsVisible(true);
@@ -376,15 +442,17 @@ export function VideoPlayer({
 
   const handleSeek = useCallback(
     (seconds: number) => {
+      initialSeekAppliedRef.current = true;
       setCurrentTime(seconds);
       if (activeTarget?.provider === "youtube") {
         playerRef.current?.seekTo?.(seconds, true);
+        flushYouTubeProgress(seconds);
       } else if (videoRef.current) {
         videoRef.current.currentTime = seconds;
       }
       resetHideTimer();
     },
-    [activeTarget?.provider, resetHideTimer],
+    [activeTarget?.provider, flushYouTubeProgress, resetHideTimer],
   );
 
   const handleVolumeChange = useCallback(
@@ -473,7 +541,7 @@ export function VideoPlayer({
       onMouseLeave={() => {
         if (isPlaying) setControlsVisible(false);
       }}
-      className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl border border-border"
+      className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-sm border border-border"
     >
       {activeTarget.provider === "youtube" ? (
         <>
@@ -490,7 +558,15 @@ export function VideoPlayer({
             onReady={(e) => {
               playerRef.current = e.target;
               const d = e.target.getDuration?.();
-              if (typeof d === "number" && Number.isFinite(d) && d > 0) setDuration(d);
+              if (typeof d === "number" && Number.isFinite(d) && d > 0) {
+                durationRef.current = d;
+                setDuration(d);
+              }
+              if (initialPosition > 0 && !initialSeekAppliedRef.current) {
+                e.target.seekTo?.(initialPosition, true);
+                setCurrentTime(initialPosition);
+                initialSeekAppliedRef.current = true;
+              }
             }}
             onPlay={() => {
               setIsPlaying(true);
@@ -499,6 +575,7 @@ export function VideoPlayer({
             onPause={() => {
               setIsPlaying(false);
               stopTracking();
+              flushYouTubeProgress();
             }}
             onEnd={() => {
               setIsPlaying(false);
@@ -594,7 +671,7 @@ export function VideoPlayer({
           <button
             type="button"
             onClick={handleManualTokenRenewal}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity motion-reduce:transition-none cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             <span>تحديث رابط التشغيل</span>

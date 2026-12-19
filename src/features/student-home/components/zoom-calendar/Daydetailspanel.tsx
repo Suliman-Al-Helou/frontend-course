@@ -45,7 +45,6 @@ export function DayDetailsPanel({
       />
 
       <div>
-        {/* ✏️ EDIT HERE: عناوين اللوحة (TODO translate) */}
         <h4 className="mb-3 text-sm font-semibold text-foreground">لقاءات هذا اليوم</h4>
 
         {dayMeetings.length === 0 ? (

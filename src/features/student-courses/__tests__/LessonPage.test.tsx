@@ -217,6 +217,7 @@ const mocks = vi.hoisted(() => ({
   notifyInfo: vi.fn(),
   notifySuccess: vi.fn(),
   errorStateProps: [] as Array<Record<string, unknown>>,
+  videoPlayerProps: null as Record<string, unknown> | null,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -285,7 +286,10 @@ vi.mock("@/features/student-courses", async () => {
     studentCourseQueries,
     enrollInCourse: (...args: unknown[]) => mocks.enrollInCourse(...args),
     saveLessonProgress: (...args: unknown[]) => mocks.saveLessonProgress(...args),
-    VideoPlayer: () => React.createElement("div", { "data-testid": "video-player" }, "VideoPlayer"),
+    VideoPlayer: (props: Record<string, unknown>) => {
+      mocks.videoPlayerProps = props;
+      return React.createElement("div", { "data-testid": "video-player" }, "VideoPlayer");
+    },
     LessonSidebar: () =>
       React.createElement("aside", { "data-testid": "lesson-sidebar" }, "LessonSidebar"),
     TaskSection: () => React.createElement("div", { "data-testid": "task-section" }, "TaskSection"),
@@ -295,6 +299,7 @@ vi.mock("@/features/student-courses", async () => {
 import LessonPage from "@/app/(student)/courses/[courseId]/lessons/[lessonId]/page";
 import { courseQueries } from "@/features/courses/queries/courses.queries";
 import { studentCourseQueries } from "@/features/student-courses/queries/studentCourses.queries";
+import { studentHomeQueries } from "@/features/student-home";
 
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -365,6 +370,7 @@ describe("LessonPage (Track B: Auto-enroll, Cache Invalidation, Retry & Invalid 
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.errorStateProps.length = 0;
+    mocks.videoPlayerProps = null;
     mocks.params = { courseId: "10", lessonId: "20" };
 
     mocks.getCourseById.mockResolvedValue(sampleCourse);
@@ -541,5 +547,180 @@ describe("LessonPage (Track B: Auto-enroll, Cache Invalidation, Retry & Invalid 
       .querySelectorAll("button")
       .find((b) => getTextContent(b).includes("إعادة المحاولة"));
     expect(retryBtn).toBeUndefined();
+  });
+
+  it("passes progressData.last_position as initialPosition to VideoPlayer", async () => {
+    mocks.getLessonProgress.mockResolvedValueOnce({
+      watched_percent: 45,
+      completed: false,
+      last_position: 135,
+    });
+
+    await renderPage();
+
+    expect(mocks.videoPlayerProps).not.toBeNull();
+    expect(mocks.videoPlayerProps?.initialPosition).toBe(135);
+  });
+
+  it("awaits saveLessonProgress before unlocking Next lesson button on video completion", async () => {
+    mocks.getCourseById.mockResolvedValueOnce({
+      ...sampleCourse,
+      sections: [
+        {
+          id: 1,
+          title: "المقدمة",
+          order: 1,
+          lessons: [
+            sampleCourse.sections[0].lessons[0],
+            {
+              id: 21,
+              title: "الدرس الثاني",
+              duration: "5:00",
+              is_preview: false,
+              video_id: "vid-21",
+              order: 2,
+              is_published: true,
+            },
+          ],
+        },
+      ],
+    });
+
+    let resolveSave!: (val: unknown) => void;
+    mocks.saveLessonProgress.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveSave = resolve;
+        }),
+    );
+
+    await renderPage();
+
+    // Initially locked
+    const getNextLink = () =>
+      container.querySelectorAll("a").find((a) => getTextContent(a).includes("التالي"));
+    expect(getNextLink()).toBeUndefined();
+
+    // Trigger onComplete — must NOT unlock while saveLessonProgress is still pending
+    const onComplete = mocks.videoPlayerProps?.onComplete as () => Promise<void>;
+    let completePromise: Promise<void>;
+    await act(async () => {
+      completePromise = onComplete();
+      await flushPromises();
+    });
+
+    expect(mocks.saveLessonProgress).toHaveBeenCalledTimes(1);
+    expect(getNextLink()).toBeUndefined();
+
+    // Now resolve saveLessonProgress -> Next link unlocks
+    await act(async () => {
+      resolveSave({ watched_percent: 100, completed: true, task_unlocked: true });
+      await completePromise!;
+      await flushPromises();
+    });
+
+    expect(getNextLink()?.getAttribute("href")).toBe("/courses/10/lessons/21");
+  });
+
+  it("invalidates inProgressLessons, lessonTask, courseSummary, and studentHomeQueries.stats on complete and progress", async () => {
+    mocks.saveLessonProgress.mockResolvedValue({
+      watched_percent: 100,
+      completed: true,
+      task_unlocked: true,
+    });
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    await renderPage();
+    invalidateSpy.mockClear();
+
+    const onProgress = mocks.videoPlayerProps?.onProgress as (p: number, pos: number) => void;
+    await act(async () => {
+      onProgress(85, 120);
+      await flushPromises();
+    });
+
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.inProgressLessons().queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.lessonTask(20).queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.courseSummary("10").queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentHomeQueries.stats().queryKey,
+    });
+
+    invalidateSpy.mockClear();
+
+    const onComplete = mocks.videoPlayerProps?.onComplete as () => Promise<void>;
+    await act(async () => {
+      await onComplete();
+      await flushPromises();
+    });
+
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.inProgressLessons().queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.lessonTask(20).queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.courseSummary("10").queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentHomeQueries.stats().queryKey,
+    });
+  });
+
+  it("renders prev/next lesson navigation buttons with at least 44px touch target", async () => {
+    mocks.params = { courseId: "10", lessonId: "21" };
+    mocks.getCourseById.mockResolvedValueOnce({
+      ...sampleCourse,
+      sections: [
+        {
+          id: 1,
+          title: "المقدمة",
+          order: 1,
+          lessons: [
+            sampleCourse.sections[0].lessons[0],
+            {
+              id: 21,
+              title: "الدرس الثاني",
+              duration: "5:00",
+              is_preview: false,
+              video_id: "vid-21",
+              order: 2,
+              is_published: true,
+            },
+            {
+              id: 22,
+              title: "الدرس الثالث",
+              duration: "5:00",
+              is_preview: false,
+              video_id: "vid-22",
+              order: 3,
+              is_published: true,
+            },
+          ],
+        },
+      ],
+    });
+    mocks.getLesson.mockResolvedValueOnce({ ...sampleLesson, id: 21 });
+
+    await renderPage();
+
+    const prevLink = container
+      .querySelectorAll("a")
+      .find((a) => getTextContent(a).includes("السابق"));
+    const nextLockedBtn = container
+      .querySelectorAll("button")
+      .find((b) => getTextContent(b).includes("التالي"));
+
+    const prevClass = prevLink?.getAttribute("class") || prevLink?.className || "";
+    const nextClass = nextLockedBtn?.getAttribute("class") || nextLockedBtn?.className || "";
+    expect(prevClass).toContain("min-h-[44px]");
+    expect(nextClass).toContain("min-h-[44px]");
   });
 });

@@ -70,7 +70,6 @@ export function MeetingDetails({
           </div>
         </div>
 
-        {/* ✏️ EDIT HERE: رسائل الحالة (TODO translate) */}
         {meeting.attended && (
           <div className="flex items-center gap-2 rounded-md border border-success/40 bg-success/15 px-3 py-2 text-sm font-semibold text-success">
             <CheckCircle2 className="size-4 shrink-0" aria-hidden />
@@ -89,12 +88,12 @@ export function MeetingDetails({
           <Button
             type="button"
             className="w-full"
-            variant={meeting.joined ? "outlineSuccess" : "default"}
+            variant={meeting.attended || meeting.joined ? "outlineSuccess" : "default"}
             loading={joining}
             onClick={() => onJoin(meeting)}
           >
             {!joining && <Video aria-hidden />}
-            {meeting.joined ? "الدخول مرة أخرى" : "دخول إلى لقاء Zoom"}{" "}
+            {meeting.attended || meeting.joined ? "الدخول مرة أخرى" : "دخول إلى لقاء Zoom"}{" "}
           </Button>
         ) : (
           status === "upcoming" && (

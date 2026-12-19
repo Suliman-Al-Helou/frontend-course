@@ -77,7 +77,7 @@ export function EnrolledCourseCard({ enrollment }: EnrolledCourseCardProps) {
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-              <BookOpen className="w-12 h-12 stroke-[1.5] opacity-40" />
+              <BookOpen className="w-12 h-12 stroke-[1.5] opacity-40" aria-hidden="true" />
             </div>
           )}
 

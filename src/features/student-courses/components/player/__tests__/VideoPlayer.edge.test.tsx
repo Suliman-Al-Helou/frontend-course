@@ -237,9 +237,31 @@ vi.mock("hls.js", () => ({
   default: hlsControl.MockHls,
 }));
 
+const youtubeControl = vi.hoisted(() => ({
+  latestProps: null as Record<string, unknown> | null,
+}));
+
+const controlsControl = vi.hoisted(() => ({
+  latestProps: null as Record<string, unknown> | null,
+}));
+
+vi.mock("../UnifiedPlayerControls", async () => {
+  const actual = await vi.importActual<typeof import("../UnifiedPlayerControls")>(
+    "../UnifiedPlayerControls",
+  );
+  return {
+    ...actual,
+    UnifiedPlayerControls: (props: React.ComponentProps<typeof actual.UnifiedPlayerControls>) => {
+      controlsControl.latestProps = props as unknown as Record<string, unknown>;
+      return actual.UnifiedPlayerControls(props);
+    },
+  };
+});
+
 vi.mock("next/dynamic", () => ({
   default: () =>
-    function MockYouTube() {
+    function MockYouTube(props: Record<string, unknown>) {
+      youtubeControl.latestProps = props;
       return React.createElement("div", { "data-testid": "mock-youtube" });
     },
 }));
@@ -257,6 +279,8 @@ describe("VideoPlayer Edge Cases (TDD)", () => {
   let container: FakeElement;
   let root: Root;
 
+  const windowListeners = new Map<string, Set<(e: FakeEvent) => void>>();
+
   beforeAll(() => {
     (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
       true;
@@ -268,6 +292,20 @@ describe("VideoPlayer Edge Cases (TDD)", () => {
       HTMLElement: FakeElement,
       Element: FakeElement,
       Node: FakeNode,
+      addEventListener: (type: string, listener: (e: FakeEvent) => void) => {
+        if (!windowListeners.has(type)) windowListeners.set(type, new Set());
+        windowListeners.get(type)!.add(listener);
+      },
+      removeEventListener: (type: string, listener: (e: FakeEvent) => void) => {
+        windowListeners.get(type)?.delete(listener);
+      },
+      dispatchEvent: (event: FakeEvent) => {
+        const set = windowListeners.get(event.type);
+        if (set) {
+          for (const fn of set) fn(event);
+        }
+        return true;
+      },
     };
     (doc as unknown as { defaultView: typeof fakeWindow }).defaultView = fakeWindow;
     (globalThis as unknown as { document: FakeDocument }).document = doc;
@@ -282,6 +320,9 @@ describe("VideoPlayer Edge Cases (TDD)", () => {
 
   beforeEach(() => {
     hlsControl.instances.length = 0;
+    youtubeControl.latestProps = null;
+    controlsControl.latestProps = null;
+    windowListeners.clear();
     vi.clearAllMocks();
     container = doc.createElement("div");
     doc.body.appendChild(container);
@@ -626,5 +667,144 @@ describe("VideoPlayer Edge Cases (TDD)", () => {
     });
 
     expect(onTokenExpired).toHaveBeenCalledTimes(1);
+  });
+
+  it("seeks to initialPosition on HLS loadedmetadata once without overriding user seeks", async () => {
+    await act(async () => {
+      root.render(
+        <VideoPlayer
+          lessonId={40}
+          playback={makeHlsPlayback("https://cdn.test/40/playlist.m3u8")}
+          initialPosition={75}
+        />,
+      );
+    });
+    await act(async () => {
+      await flushPromises();
+    });
+
+    const video = container.querySelector("video")!;
+    video.duration = 200;
+    video.currentTime = 0;
+
+    await act(async () => {
+      video.dispatchEvent(new FakeEvent("loadedmetadata", { bubbles: true }));
+    });
+    expect(video.currentTime).toBe(75);
+
+    // User seeks to 120 -> subsequent loadedmetadata (e.g. buffer reload) must not reset to 75
+    video.currentTime = 120;
+    await act(async () => {
+      video.dispatchEvent(new FakeEvent("loadedmetadata", { bubbles: true }));
+    });
+    expect(video.currentTime).toBe(120);
+  });
+
+  it("seeks to initialPosition on YouTube onReady when initialPosition > 0", async () => {
+    const seekTo = vi.fn();
+    await act(async () => {
+      root.render(
+        <VideoPlayer
+          lessonId={41}
+          playback={{ provider: "youtube", source: "yt-41", expires_at: null }}
+          initialPosition={90}
+        />,
+      );
+    });
+    await act(async () => {
+      await flushPromises();
+    });
+
+    const onReady = youtubeControl.latestProps?.onReady as (e: { target: unknown }) => void;
+    expect(onReady).toBeTypeOf("function");
+
+    await act(async () => {
+      onReady({
+        target: {
+          getDuration: () => 300,
+          getCurrentTime: () => 0,
+          seekTo,
+        },
+      });
+    });
+
+    expect(seekTo).toHaveBeenCalledWith(90, true);
+  });
+
+  it("flushes HLS progress on beforeunload and pagehide", async () => {
+    const onProgress = vi.fn();
+    await act(async () => {
+      root.render(
+        <VideoPlayer
+          lessonId={42}
+          playback={makeHlsPlayback("https://cdn.test/42/playlist.m3u8")}
+          onProgress={onProgress}
+        />,
+      );
+    });
+    await act(async () => {
+      await flushPromises();
+    });
+
+    const video = container.querySelector("video")!;
+    video.duration = 200;
+    video.currentTime = 50;
+
+    await act(async () => {
+      window.dispatchEvent(new FakeEvent("beforeunload") as unknown as Event);
+    });
+    expect(onProgress).toHaveBeenCalledWith(25, 50);
+
+    onProgress.mockClear();
+    video.currentTime = 80;
+    await act(async () => {
+      window.dispatchEvent(new FakeEvent("pagehide") as unknown as Event);
+    });
+    expect(onProgress).toHaveBeenCalledWith(40, 80);
+  });
+
+  it("flushes YouTube progress on onPause and handleSeek", async () => {
+    const onProgress = vi.fn();
+    const seekTo = vi.fn();
+    await act(async () => {
+      root.render(
+        <VideoPlayer
+          lessonId={43}
+          playback={{ provider: "youtube", source: "yt-43", expires_at: null }}
+          onProgress={onProgress}
+        />,
+      );
+    });
+    await act(async () => {
+      await flushPromises();
+    });
+
+    const onReady = youtubeControl.latestProps?.onReady as (e: { target: unknown }) => void;
+    const onPause = youtubeControl.latestProps?.onPause as () => void;
+
+    await act(async () => {
+      onReady({
+        target: {
+          getDuration: () => 200,
+          getCurrentTime: () => 60,
+          seekTo,
+        },
+      });
+    });
+
+    await act(async () => {
+      onPause();
+    });
+    expect(onProgress).toHaveBeenCalledWith(30, 60);
+
+    onProgress.mockClear();
+    const onSeek = controlsControl.latestProps?.onSeek as (seconds: number) => void;
+    expect(onSeek).toBeTypeOf("function");
+
+    await act(async () => {
+      onSeek(120);
+    });
+    expect(seekTo).toHaveBeenCalledWith(120, true);
+    expect(onProgress).toHaveBeenCalledWith(60, 120);
   });
 });
