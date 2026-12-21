@@ -4,7 +4,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 vi.hoisted(() => {
   const noop = () => {};
   const doc = {
-    createElement: () => ({ setAttribute: noop, style: {} }),
+    createElement: () => ({ setAttribute: noop, appendChild: noop, style: {} }),
+    createTextNode: () => ({}),
+    getElementsByTagName: () => [{ appendChild: noop }],
+    documentElement: { dataset: {}, removeAttribute: noop },
     location: { href: "http://localhost/" },
     oninput: null,
     onchange: null,
@@ -14,6 +17,12 @@ vi.hoisted(() => {
   (globalThis as Record<string, unknown>).window = {
     document: doc,
     location: { href: "http://localhost/" },
+    localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
+  };
+  (globalThis as Record<string, unknown>).localStorage = {
+    getItem: () => null,
+    setItem: noop,
+    removeItem: noop,
   };
 });
 

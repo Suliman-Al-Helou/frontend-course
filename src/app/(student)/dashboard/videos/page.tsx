@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Video, CheckCircle } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, Play, Video } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -45,17 +46,31 @@ function VideosContent() {
 
   if (loadingCourses)
     return (
-      <div className="animate-pulse motion-reduce:animate-none space-y-3">
-        <div className="bg-card rounded-2xl h-12 border border-border" />
+      <div className="space-y-3 animate-pulse motion-reduce:animate-none">
+        <div className="h-12 rounded-[22px] border border-border bg-card" />
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="bg-card rounded-2xl h-16 border border-border" />
+          <div key={i} className="h-20 rounded-[22px] border border-border bg-card" />
         ))}
       </div>
     );
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-foreground mb-6">الفيديوهات</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">الفيديوهات</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            استعرض جميع دروس الكورس وتابع مشاهدتك من حيث توقفت
+          </p>
+        </div>
+        <Link
+          href="/courses"
+          className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          تصفّح الكورسات
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
 
       {/* Course Dropdown */}
       <CourseFilterDropdown courses={courses} selectedId={selectedId} onSelect={selectCourse} />
@@ -65,12 +80,12 @@ function VideosContent() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="bg-card rounded-2xl h-20 border border-border animate-pulse motion-reduce:animate-none"
+              className="h-20 animate-pulse rounded-[22px] border border-border bg-card motion-reduce:animate-none"
             />
           ))}
         </div>
       ) : lessons.length === 0 ? (
-        <Card className="rounded-2xl border-border">
+        <Card className="rounded-[24px] border-border shadow-none">
           <EmptyState
             icon={Video}
             title="لا توجد دروس متاحة حالياً"
@@ -78,50 +93,77 @@ function VideosContent() {
           />
         </Card>
       ) : (
-        <div className="space-y-3">
-          {lessons.map((lesson) => {
-            const isCompleted = lesson.isCompleted;
+        <div className="overflow-hidden rounded-[24px] border border-border bg-card shadow-none">
+          <ul className="divide-y divide-border">
+            {lessons.map((lesson, idx) => {
+              const isCompleted = lesson.isCompleted;
+              const cover = lesson.course?.cover_image;
 
-            return (
-              <Card
-                key={lesson.id}
-                className="rounded-2xl p-4 flex items-center justify-between gap-4 hover:border-primary/50 transition-colors motion-reduce:transition-none"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isCompleted ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle className="w-5 h-5" aria-hidden="true" />
-                    ) : (
-                      <Video className="w-5 h-5" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground truncate">
-                      {lesson.section?.title}
-                    </p>
-                    <p className="text-sm font-semibold text-foreground truncate">{lesson.title}</p>
-                  </div>
-                </div>
+              return (
+                <li
+                  key={lesson.id}
+                  className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    {/* Course cover thumbnail with completed badge */}
+                    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-gradient-to-br from-slate-800 via-primary/40 to-sky-900/60">
+                      {cover ? (
+                        <Image
+                          src={cover}
+                          alt={lesson.course?.title || lesson.title}
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center text-white/80">
+                          <BookOpen className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                      )}
+                      {isCompleted && (
+                        <span
+                          className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm"
+                          aria-label="درس مكتمل"
+                        >
+                          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                      )}
+                    </div>
 
-                <div className="flex items-center gap-4 shrink-0">
-                  <Button
-                    asChild
-                    size="sm"
-                    variant={isCompleted ? "outline" : "default"}
-                    className="font-semibold shadow-xs min-h-[44px]"
-                  >
-                    <Link href={`/courses/${lesson.course?.id}/lessons/${lesson.id}`}>
-                      {isCompleted ? "مراجعة" : "مشاهدة"}
-                    </Link>
-                  </Button>
-                </div>
-              </Card>
-            );
-          })}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
+                          درس {idx + 1}
+                        </span>
+                        <p className="truncate text-sm font-semibold text-foreground sm:text-[15px]">
+                          {lesson.title}
+                        </p>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {lesson.section?.title}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant={isCompleted ? "outline" : "default"}
+                      className="h-9 rounded-[10px] px-4 text-xs font-semibold shadow-none"
+                    >
+                      <Link href={`/courses/${lesson.course?.id}/lessons/${lesson.id}`}>
+                        {!isCompleted && (
+                          <Play className="me-1 h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        )}
+                        {isCompleted ? "مراجعة" : "مشاهدة"}
+                      </Link>
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </div>
@@ -132,10 +174,10 @@ export default function VideosPage() {
   return (
     <Suspense
       fallback={
-        <div className="animate-pulse motion-reduce:animate-none space-y-3">
-          <div className="bg-card rounded-2xl h-12 border border-border" />
+        <div className="space-y-3 animate-pulse motion-reduce:animate-none">
+          <div className="h-12 rounded-[22px] border border-border bg-card" />
           {[1, 2, 3].map((i) => (
-            <div key={i} className="bg-card rounded-2xl h-16 border border-border" />
+            <div key={i} className="h-20 rounded-[22px] border border-border bg-card" />
           ))}
         </div>
       }

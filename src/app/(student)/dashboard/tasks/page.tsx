@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, useMemo, useRef, Suspense } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import {
+  ArrowLeft,
+  BookOpen,
   ClipboardList,
   ChevronDown,
   ChevronUp,
@@ -12,12 +16,14 @@ import {
   Loader2,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { notify } from "@/components/ui/sonner";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { courseQueries } from "@/features/courses";
-import { studentHomeQueries } from "@/features/student-home";
+import { studentHomeQueries, useExamResults } from "@/features/student-home";
+import type { ExamResult } from "@/features/student-home/types";
 import {
   studentCourseQueries,
   submitLessonTask,
@@ -35,6 +41,18 @@ function TasksContent() {
     enabled: Boolean(selectedId),
   });
 
+  const { data: examData } = useExamResults();
+
+  const latestAttemptByLessonId = useMemo(() => {
+    const map = new Map<number, ExamResult>();
+    for (const row of examData?.results ?? []) {
+      if (row.lesson_id && !map.has(row.lesson_id)) {
+        map.set(row.lesson_id, row);
+      }
+    }
+    return map;
+  }, [examData]);
+
   const loading = Boolean(selectedId) && loadingCourse;
 
   const courseLessons = useMemo(() => {
@@ -42,7 +60,7 @@ function TasksContent() {
     return course.sections.flatMap((section) =>
       (section.lessons ?? []).map((lesson) => ({
         ...lesson,
-        course: { id: course.id, title: course.title },
+        course: { id: course.id, title: course.title, cover_image: course.cover_image },
         section: { id: section.id, title: section.title },
       })),
     );
@@ -54,7 +72,7 @@ function TasksContent() {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="bg-card rounded-2xl h-16 border border-border animate-pulse motion-reduce:animate-none"
+            className="h-24 animate-pulse rounded-[22px] border border-border bg-card motion-reduce:animate-none"
           />
         ))}
       </div>
@@ -62,8 +80,22 @@ function TasksContent() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-foreground mb-6">المهام التطبيقية</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">المهام التطبيقية</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            أنجز المهام المرتبطة بدروسك وراجع نتائجك وما تبقّى من الأسئلة
+          </p>
+        </div>
+        <Link
+          href="/courses"
+          className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          تصفّح الكورسات
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
 
       {/* Course Dropdown */}
       <CourseFilterDropdown
@@ -78,12 +110,12 @@ function TasksContent() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-card rounded-2xl h-16 border border-border animate-pulse motion-reduce:animate-none"
+              className="h-24 animate-pulse rounded-[22px] border border-border bg-card motion-reduce:animate-none"
             />
           ))}
         </div>
       ) : courseLessons.length === 0 ? (
-        <Card className="rounded-2xl border-border">
+        <Card className="rounded-[24px] border-border shadow-none">
           <EmptyState
             icon={ClipboardList}
             title="لا توجد مهام متاحة بعد"
@@ -91,11 +123,13 @@ function TasksContent() {
           />
         </Card>
       ) : (
-        <div className="space-y-3">
-          {courseLessons.map((lesson) => (
+        <div className="grid gap-4 md:grid-cols-2">
+          {courseLessons.map((lesson, idx) => (
             <TaskAccordionItem
               key={lesson.id}
               lesson={lesson}
+              lessonNumber={idx + 1}
+              latestAttempt={latestAttemptByLessonId.get(lesson.id)}
               isOpen={openLessonId === lesson.id}
               onToggle={() => setOpenLessonId(openLessonId === lesson.id ? null : lesson.id)}
             />
@@ -106,18 +140,22 @@ function TasksContent() {
   );
 }
 
-/* ── Accordion Item with On-Demand Task Loading ── */
+/* ── Card Item with On-Demand Task Loading & Direct Review Link ── */
 function TaskAccordionItem({
   lesson,
+  lessonNumber,
+  latestAttempt,
   isOpen,
   onToggle,
 }: {
   lesson: {
     id: number;
     title: string;
-    course: { id: number; title: string };
+    course: { id: number; title: string; cover_image?: string | null };
     section: { id: number; title: string };
   };
+  lessonNumber: number;
+  latestAttempt?: ExamResult;
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -130,52 +168,123 @@ function TaskAccordionItem({
     enabled: isOpen,
   });
 
+  const cover = lesson.course.cover_image;
+  const reviewHref = latestAttempt ? `/dashboard/exams/${latestAttempt.attempt_id}` : null;
+
   return (
-    <Card className="rounded-2xl overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full h-auto p-4 flex items-center justify-between gap-4 text-start rounded-none hover:bg-muted/30 font-normal"
-        aria-expanded={isOpen}
-      >
-        <div className="flex items-center gap-4 min-w-0 flex-1">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-            <ClipboardList className="w-5 h-5 text-primary" aria-hidden="true" />
+    <Card
+      className={`overflow-hidden rounded-[22px] border border-border/80 bg-card shadow-none transition-colors hover:border-primary/35 ${
+        isOpen ? "md:col-span-2" : ""
+      }`}
+    >
+      <div className="flex flex-col gap-4 p-4 sm:p-5">
+        <div className="flex items-start gap-3.5">
+          {/* Course cover thumbnail */}
+          <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-border bg-gradient-to-br from-slate-800 via-primary/40 to-sky-900/60">
+            {cover ? (
+              <Image
+                src={cover}
+                alt={lesson.course.title}
+                fill
+                sizes="80px"
+                className="object-cover"
+              />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center text-white/80">
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+              </span>
+            )}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-medium text-foreground truncate">{lesson.title}</p>
-            <p className="text-xs text-muted-foreground">
-              {lesson.course.title} • {lesson.section.title}
-            </p>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
+                درس {latestAttempt?.lesson_number || lessonNumber}
+              </span>
+              {latestAttempt ? (
+                <Badge
+                  variant={latestAttempt.passed ? "success" : "destructive"}
+                  className="rounded-full px-2 py-0.5 font-mono text-[10.5px] tabular-nums"
+                >
+                  {latestAttempt.passed ? "تم الإنجاز" : "لم يُجتز"} · {latestAttempt.score}%
+                </Badge>
+              ) : (
+                <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
+                  لم تُنجز بعد
+                </span>
+              )}
+            </div>
+            <h2 className="mt-1.5 truncate text-sm font-semibold text-foreground sm:text-[15px]">
+              {lesson.title}
+            </h2>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">{lesson.section.title}</p>
           </div>
         </div>
-        {isOpen ? (
-          <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" aria-hidden="true" />
-        )}
-      </Button>
+
+        {/* Action row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
+          {reviewHref ? (
+            <Link
+              href={reviewHref}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {latestAttempt?.passed ? "مراجعة النتيجة" : "مراجعة الأخطاء"}
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          ) : (
+            <Link
+              href={`/courses/${lesson.course.id}/lessons/${lesson.id}`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              الانتقال للدرس
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={isOpen}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span>{isOpen ? "إخفاء المهمة" : latestAttempt ? "إعادة المحاولة" : "عرض المهمة"}</span>
+            {isOpen ? (
+              <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
 
       {isOpen && (
-        <div className="border-t border-border p-4">
+        <div className="border-t border-border p-4 sm:p-5">
           {loadingTask ? (
-            <div className="flex items-center gap-3 py-6 justify-center text-muted-foreground">
+            <div className="flex items-center justify-center gap-3 py-6 text-muted-foreground">
               <Loader2
-                className="w-5 h-5 animate-spin motion-reduce:animate-none text-primary"
+                className="h-5 w-5 animate-spin text-primary motion-reduce:animate-none"
                 aria-hidden="true"
               />
               <span className="text-sm">جارٍ تحميل المهمة...</span>
             </div>
           ) : isTaskError ? (
-            <div role="alert" className="py-6 text-center text-destructive text-sm">
+            <div
+              role="alert"
+              className="rounded-[12px] border border-rose-500/35 bg-rose-500/[0.05] px-4 py-3 text-center text-sm text-rose-500"
+            >
               تعذر تحميل المهمة أو أن الدرس مقفل حالياً.
             </div>
           ) : !task ? (
-            <div className="py-6 text-center text-muted-foreground text-sm">
+            <div className="py-6 text-center text-sm text-muted-foreground">
               لا توجد مهمة تطبيقية مرفقة بهذا الدرس.
             </div>
           ) : (
-            <InlineTask task={task} lessonId={lesson.id} courseId={lesson.course.id} />
+            <InlineTask
+              task={task}
+              lessonId={lesson.id}
+              courseId={lesson.course.id}
+              reviewHref={reviewHref}
+            />
           )}
         </div>
       )}
@@ -188,10 +297,12 @@ function InlineTask({
   task,
   lessonId,
   courseId,
+  reviewHref,
 }: {
   task: Task;
   lessonId: number;
   courseId: number;
+  reviewHref?: string | null;
 }) {
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -319,12 +430,28 @@ function InlineTask({
           })}
         </div>
 
-        {!result.passed && hasAttemptsRemaining && (
-          <Button type="button" variant="outline" onClick={handleRetry} className="w-full gap-2">
-            <RefreshCw className="w-4 h-4" aria-hidden="true" />
-            <span>حاول مرة أخرى ({result.attempts_remaining} محاولة متبقية)</span>
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2.5">
+          {reviewHref && (
+            <Link
+              href={reviewHref}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              عرض صفحة مراجعة المهمة
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          )}
+          {!result.passed && hasAttemptsRemaining && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleRetry}
+              className="flex-1 gap-2 rounded-[10px]"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+              <span>حاول مرة أخرى ({result.attempts_remaining} محاولة متبقية)</span>
+            </Button>
+          )}
+        </div>
       </div>
     );
   }

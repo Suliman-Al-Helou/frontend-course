@@ -110,12 +110,14 @@ export default function ZoomCalendar() {
       <div>
         <div className="flex items-center gap-2">
           <CalendarDays className="size-4 text-primary" aria-hidden />
-          <h2 className="text-xl font-semibold text-foreground">{LABELS.zoom.title}</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">
+            {LABELS.zoom.title}
+          </h2>
         </div>
         <p className="mt-1 text-sm text-muted-foreground">{LABELS.zoom.subtitle}</p>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden rounded-[24px] border border-border bg-card shadow-none">
         {/* Toolbar stays outside QueryState so the user can navigate away from a failed month. */}
         <CalendarToolbar
           title={title}

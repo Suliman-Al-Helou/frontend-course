@@ -37,11 +37,11 @@ export function MonthView({
   return (
     <>
       {/* أسماء الأيام */}
-      <div className="grid grid-cols-7 border-b border-border bg-muted/30">
+      <div className="grid grid-cols-7 border-b border-border bg-muted/20">
         {WEEK_DAYS.map((day) => (
           <div
             key={day}
-            className="px-1 py-3 text-center text-xs font-semibold text-muted-foreground"
+            className="px-1 py-3 text-center text-xs font-medium text-muted-foreground"
           >
             {day}
           </div>
@@ -58,8 +58,8 @@ export function MonthView({
             <div
               key={dayKey(day)}
               className={cn(
-                "relative min-h-16 border-b border-s border-border p-2",
-                inMonth ? "bg-background" : "bg-muted/10",
+                "relative min-h-20 border-b border-s border-border/70 p-2 transition-colors hover:bg-muted/30 sm:min-h-24",
+                inMonth ? "bg-card" : "bg-muted/10",
               )}
             >
               {/* الزر يغطي الخلية كلها (after) فيفتح عرض اليوم */}
