@@ -430,18 +430,23 @@ export default function HeroSection() {
             <div className="relative overflow-hidden rounded-[24px] border border-foreground/[0.08] bg-card/75 p-2.5 shadow-[0_32px_90px_-24px_rgba(15,23,42,0.16)] backdrop-blur-xl sm:rounded-[30px] sm:p-5 dark:border-white/[0.08] dark:bg-card/55 dark:shadow-[0_40px_100px_-20px_rgba(0,0,0,0.85)]">
               {/* Interactive Preview Modal overlay */}
               <div
-                onClick={handleClosePreviewModal}
                 className={`absolute inset-0 z-40 hidden items-start justify-center bg-black/55 px-6 pt-16 backdrop-blur-[2px] transition-opacity duration-300 md:flex ${
                   modalOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
                 }`}
                 aria-hidden={!modalOpen}
               >
+                <button
+                  type="button"
+                  aria-label="إغلاق المعاينة"
+                  onClick={handleClosePreviewModal}
+                  tabIndex={modalOpen ? 0 : -1}
+                  className="absolute inset-0 cursor-default"
+                />
                 <div
-                  onClick={(e) => e.stopPropagation()}
                   role="dialog"
                   aria-modal="true"
                   aria-label={`معاينة ${featuredCourse.title}`}
-                  className={`w-full max-w-[660px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl transition-all duration-300 ${
+                  className={`relative z-10 w-full max-w-[660px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl transition-all duration-300 ${
                     modalOpen ? "translate-y-0 scale-100" : "translate-y-4 scale-[0.97]"
                   }`}
                 >

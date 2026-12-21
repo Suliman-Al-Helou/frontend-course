@@ -77,13 +77,18 @@ export function SilkHeroBackground({
 
       ctx.beginPath();
       const step = 40;
+      let isFirstPoint = true;
       for (let x = -width * 0.4; x <= width * 1.4; x += step) {
         const y =
           baseY +
           Math.sin(x * freq + t + phase) * amp +
           Math.cos(x * freq * 0.52 - t * 0.65 + phase) * (amp * 0.45);
-        if (x === -width * 0.4) ctx.moveTo(x, y - thickness * 0.5);
-        else ctx.lineTo(x, y - thickness * 0.5);
+        if (isFirstPoint) {
+          ctx.moveTo(x, y - thickness * 0.5);
+          isFirstPoint = false;
+        } else {
+          ctx.lineTo(x, y - thickness * 0.5);
+        }
       }
       for (let x = width * 1.4; x >= -width * 0.4; x -= step) {
         const fold = Math.sin(x * freq * 0.8 + t * 0.8 + phase) * 0.25 + 1;
@@ -174,8 +179,9 @@ export function SilkHeroBackground({
   return (
     <canvas
       ref={canvasRef}
+      role="presentation"
+      tabIndex={-1}
       className={`pointer-events-none block h-full w-full ${className}`}
-      aria-hidden="true"
     />
   );
 }

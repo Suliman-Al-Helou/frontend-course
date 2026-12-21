@@ -14,7 +14,7 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
           </div>
           <div className="relative z-10 rounded-lg border border-amber-300/15 bg-black/55 p-2 font-mono text-[8px] leading-relaxed text-amber-100/90 backdrop-blur-sm">
             <p className="text-amber-400">const data = await fetch(url);</p>
-            <p className="text-zinc-400">// Promises &amp; Async/Await</p>
+            <p className="text-zinc-400">{"// Promises & Async/Await"}</p>
           </div>
         </div>
       );

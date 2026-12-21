@@ -4,12 +4,29 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Terminal } from "lucide-react";
 
+type TokenTone = "keyword" | "component" | "prop" | "string" | "muted" | "plain";
+type TokenInput = string | [string, TokenTone];
+
 interface CodeLine {
-  tokens: Array<{
-    text: string;
-    tone?: "keyword" | "component" | "prop" | "string" | "muted" | "plain";
-  }>;
+  tokens: Array<{ text: string; tone?: TokenTone }>;
 }
+
+const toCodeLine = (items: TokenInput[]): CodeLine => ({
+  tokens: items.map((item) =>
+    typeof item === "string" ? { text: item } : { text: item[0], tone: item[1] },
+  ),
+});
+
+const impLine = (symbol: string, pkg: string): CodeLine =>
+  toCodeLine([
+    ["import", "keyword"],
+    ` { ${symbol} } `,
+    ["from", "keyword"],
+    [` '${pkg}'`, "string"],
+    ";",
+  ]);
+
+const blankLine: CodeLine = { tokens: [] };
 
 interface LifecycleStagePreset {
   id: string;
@@ -39,49 +56,19 @@ const LIFECYCLE_STAGES: LifecycleStagePreset[] = [
     glowPrimary: "rgba(109, 94, 240, 0.42)",
     glowSecondary: "rgba(139, 124, 246, 0.28)",
     code: [
-      {
-        tokens: [
-          { text: "import", tone: "keyword" },
-          { text: " { enrollInTrack } " },
-          { text: "from", tone: "keyword" },
-          { text: " '@/features/courses'", tone: "string" },
-          { text: ";" },
-        ],
-      },
-      { tokens: [] },
-      {
-        tokens: [
-          { text: "export async function ", tone: "keyword" },
-          { text: "startLearningJourney", tone: "component" },
-          { text: "(studentId: string) {" },
-        ],
-      },
-      {
-        tokens: [{ text: "  return ", tone: "keyword" }, { text: "enrollInTrack({" }],
-      },
-      {
-        tokens: [{ text: "    " }, { text: "studentId", tone: "prop" }, { text: "," }],
-      },
-      {
-        tokens: [
-          { text: "    " },
-          { text: "track", tone: "prop" },
-          { text: ": " },
-          { text: '"nextjs-16-architecture"', tone: "string" },
-          { text: "," },
-        ],
-      },
-      {
-        tokens: [
-          { text: "    " },
-          { text: "starterAccess", tone: "prop" },
-          { text: ": " },
-          { text: '"free"', tone: "string" },
-          { text: "," },
-        ],
-      },
-      { tokens: [{ text: "  });" }] },
-      { tokens: [{ text: "}" }] },
+      impLine("enrollInTrack", "@/features/courses"),
+      blankLine,
+      toCodeLine([
+        ["export async function ", "keyword"],
+        ["startLearningJourney", "component"],
+        "(studentId: string) {",
+      ]),
+      toCodeLine([["  return ", "keyword"], "enrollInTrack({"]),
+      toCodeLine(["    ", ["studentId", "prop"], ","]),
+      toCodeLine(["    ", ["track", "prop"], ": ", ['"nextjs-16-architecture"', "string"], ","]),
+      toCodeLine(["    ", ["starterAccess", "prop"], ": ", ['"free"', "string"], ","]),
+      toCodeLine(["  });"]),
+      toCodeLine(["}"]),
     ],
   },
   {
@@ -95,47 +82,17 @@ const LIFECYCLE_STAGES: LifecycleStagePreset[] = [
     glowPrimary: "rgba(37, 99, 235, 0.42)",
     glowSecondary: "rgba(96, 165, 250, 0.28)",
     code: [
-      {
-        tokens: [
-          { text: "import", tone: "keyword" },
-          { text: " { VideoPlayer } " },
-          { text: "from", tone: "keyword" },
-          { text: " '@/features/student-courses'", tone: "string" },
-          { text: ";" },
-        ],
-      },
-      { tokens: [] },
-      {
-        tokens: [
-          { text: "export function ", tone: "keyword" },
-          { text: "LessonPlayerStage", tone: "component" },
-          { text: "() {" },
-        ],
-      },
-      { tokens: [{ text: "  return (" }] },
-      {
-        tokens: [{ text: "    <" }, { text: "VideoPlayer", tone: "component" }],
-      },
-      {
-        tokens: [{ text: "      " }, { text: "autoResume", tone: "prop" }, { text: "={true}" }],
-      },
-      {
-        tokens: [
-          { text: "      " },
-          { text: "progressThrottleMs", tone: "prop" },
-          { text: "={5000}" },
-        ],
-      },
-      {
-        tokens: [
-          { text: "      " },
-          { text: "forensicWatermark", tone: "prop" },
-          { text: "={true}" },
-        ],
-      },
-      { tokens: [{ text: "    />" }] },
-      { tokens: [{ text: "  );" }] },
-      { tokens: [{ text: "}" }] },
+      impLine("VideoPlayer", "@/features/student-courses"),
+      blankLine,
+      toCodeLine([["export function ", "keyword"], ["LessonPlayerStage", "component"], "() {"]),
+      toCodeLine(["  return ("]),
+      toCodeLine(["    <", ["VideoPlayer", "component"]]),
+      toCodeLine(["      ", ["autoResume", "prop"], "={true}"]),
+      toCodeLine(["      ", ["progressThrottleMs", "prop"], "={5000}"]),
+      toCodeLine(["      ", ["forensicWatermark", "prop"], "={true}"]),
+      toCodeLine(["    />"]),
+      toCodeLine(["  );"]),
+      toCodeLine(["}"]),
     ],
   },
   {
@@ -149,40 +106,19 @@ const LIFECYCLE_STAGES: LifecycleStagePreset[] = [
     glowPrimary: "rgba(29, 135, 120, 0.40)",
     glowSecondary: "rgba(46, 184, 165, 0.26)",
     code: [
-      {
-        tokens: [
-          { text: "import", tone: "keyword" },
-          { text: " { submitTaskGate } " },
-          { text: "from", tone: "keyword" },
-          { text: " '@/features/student-courses'", tone: "string" },
-          { text: ";" },
-        ],
-      },
-      { tokens: [] },
-      {
-        tokens: [
-          { text: "const ", tone: "keyword" },
-          { text: "gate = await " },
-          { text: "submitTaskGate", tone: "component" },
-          { text: "({" },
-        ],
-      },
-      {
-        tokens: [{ text: "  " }, { text: "lessonId", tone: "prop" }, { text: ": 4," }],
-      },
-      {
-        tokens: [{ text: "  " }, { text: "passedTests", tone: "prop" }, { text: ": true," }],
-      },
-      { tokens: [{ text: "});" }] },
-      { tokens: [] },
-      {
-        tokens: [
-          { text: "if", tone: "keyword" },
-          { text: " (gate.unlockedNext) " },
-          { text: "advanceCurriculum", tone: "prop" },
-          { text: "(gate.nextLessonId);" },
-        ],
-      },
+      impLine("submitTaskGate", "@/features/student-courses"),
+      blankLine,
+      toCodeLine([["const ", "keyword"], "gate = await ", ["submitTaskGate", "component"], "({"]),
+      toCodeLine(["  ", ["lessonId", "prop"], ": 4,"]),
+      toCodeLine(["  ", ["passedTests", "prop"], ": true,"]),
+      toCodeLine(["});"]),
+      blankLine,
+      toCodeLine([
+        ["if", "keyword"],
+        " (gate.unlockedNext) ",
+        ["advanceCurriculum", "prop"],
+        "(gate.nextLessonId);",
+      ]),
     ],
   },
   {
@@ -196,45 +132,17 @@ const LIFECYCLE_STAGES: LifecycleStagePreset[] = [
     glowPrimary: "rgba(220, 143, 9, 0.36)",
     glowSecondary: "rgba(246, 168, 35, 0.24)",
     code: [
-      {
-        tokens: [
-          { text: "import", tone: "keyword" },
-          { text: " { scheduleReview } " },
-          { text: "from", tone: "keyword" },
-          { text: " '@/features/mentorship'", tone: "string" },
-          { text: ";" },
-        ],
-      },
-      { tokens: [] },
-      {
-        tokens: [
-          { text: "export const ", tone: "keyword" },
-          { text: "reviewSession", tone: "component" },
-          { text: " = scheduleReview({" },
-        ],
-      },
-      {
-        tokens: [
-          { text: "  " },
-          { text: "format", tone: "prop" },
-          { text: ": " },
-          { text: '"live-zoom"', tone: "string" },
-          { text: "," },
-        ],
-      },
-      {
-        tokens: [
-          { text: "  " },
-          { text: "focus", tone: "prop" },
-          { text: ": " },
-          { text: '"architecture-and-pr-review"', tone: "string" },
-          { text: "," },
-        ],
-      },
-      {
-        tokens: [{ text: "  " }, { text: "mentorFeedback", tone: "prop" }, { text: ": true," }],
-      },
-      { tokens: [{ text: "});" }] },
+      impLine("scheduleReview", "@/features/mentorship"),
+      blankLine,
+      toCodeLine([
+        ["export const ", "keyword"],
+        ["reviewSession", "component"],
+        " = scheduleReview({",
+      ]),
+      toCodeLine(["  ", ["format", "prop"], ": ", ['"live-zoom"', "string"], ","]),
+      toCodeLine(["  ", ["focus", "prop"], ": ", ['"architecture-and-pr-review"', "string"], ","]),
+      toCodeLine(["  ", ["mentorFeedback", "prop"], ": true,"]),
+      toCodeLine(["});"]),
     ],
   },
   {
@@ -248,34 +156,18 @@ const LIFECYCLE_STAGES: LifecycleStagePreset[] = [
     glowPrimary: "rgba(168, 85, 247, 0.40)",
     glowSecondary: "rgba(236, 72, 153, 0.24)",
     code: [
-      {
-        tokens: [
-          { text: "import", tone: "keyword" },
-          { text: " { issueCertificate } " },
-          { text: "from", tone: "keyword" },
-          { text: " '@/features/certificates'", tone: "string" },
-          { text: ";" },
-        ],
-      },
-      { tokens: [] },
-      {
-        tokens: [
-          { text: "const ", tone: "keyword" },
-          { text: "credential = await " },
-          { text: "issueCertificate", tone: "component" },
-          { text: "({" },
-        ],
-      },
-      {
-        tokens: [{ text: "  " }, { text: "completedProjects", tone: "prop" }, { text: ": 4," }],
-      },
-      {
-        tokens: [{ text: "  " }, { text: "allGatesPassed", tone: "prop" }, { text: ": true," }],
-      },
-      {
-        tokens: [{ text: "  " }, { text: "linkedinShareable", tone: "prop" }, { text: ": true," }],
-      },
-      { tokens: [{ text: "});" }] },
+      impLine("issueCertificate", "@/features/certificates"),
+      blankLine,
+      toCodeLine([
+        ["const ", "keyword"],
+        "credential = await ",
+        ["issueCertificate", "component"],
+        "({",
+      ]),
+      toCodeLine(["  ", ["completedProjects", "prop"], ": 4,"]),
+      toCodeLine(["  ", ["allGatesPassed", "prop"], ": true,"]),
+      toCodeLine(["  ", ["linkedinShareable", "prop"], ": true,"]),
+      toCodeLine(["});"]),
     ],
   },
 ];

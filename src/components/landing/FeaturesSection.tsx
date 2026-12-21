@@ -1335,7 +1335,6 @@ export default function FeaturesSection() {
                     {adding ? (
                       <form onSubmit={addTask} className="mt-3 flex gap-1.5">
                         <input
-                          autoFocus
                           value={newTask}
                           onChange={(e) => setNewTask(e.target.value)}
                           placeholder="أضف درساً أو مهمة مذاكرة…"
