@@ -307,6 +307,18 @@ vi.mock("@/features/courses", async (importOriginal) => {
   };
 });
 
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: {
+    href: string;
+    children: React.ReactNode;
+    [key: string]: unknown;
+  }) => React.createElement("a", { href, ...props }, children),
+}));
+
 import TasksPage from "@/app/(student)/dashboard/tasks/page";
 import { studentCourseQueries } from "../queries/studentCourses.queries";
 import { studentHomeQueries } from "@/features/student-home";
@@ -454,10 +466,9 @@ describe("TasksPage & InlineTask", () => {
 
     const accordionBtn = container
       .querySelectorAll("button")
-      .find((b) => b.textContent.includes("الدرس غير المكتمل مع مهمة"));
+      .find((b) => b.textContent.includes("عرض المهمة"));
     expect(accordionBtn).toBeDefined();
-    expect(accordionBtn!.className).toContain("text-start");
-    expect(accordionBtn!.className).not.toContain("text-right");
+    expect(accordionBtn!.getAttribute("aria-expanded")).toBe("false");
 
     await act(async () => {
       accordionBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
@@ -532,7 +543,7 @@ describe("TasksPage & InlineTask", () => {
 
     const accordionBtn = container
       .querySelectorAll("button")
-      .find((b) => b.textContent.includes("الدرس غير المكتمل مع مهمة"));
+      .find((b) => b.textContent.includes("عرض المهمة"));
     await act(async () => {
       accordionBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
     });

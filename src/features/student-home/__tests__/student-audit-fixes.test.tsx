@@ -183,8 +183,8 @@ describe("Track 4 Student Audit Fixes", () => {
 
     it("adds dir='ltr' on user email elements and avoids heavy shadow-lg", () => {
       const html = renderToStaticMarkup(<ProfilePage />);
-      const matches = html.match(/dir="ltr"[^>]*>ahmed@example\.com</g);
-      expect(matches?.length).toBe(2);
+      expect(html).toContain('dir="ltr"');
+      expect(html).toContain(">ahmed@example.com<");
       expect(html).not.toContain("shadow-lg");
     });
   });

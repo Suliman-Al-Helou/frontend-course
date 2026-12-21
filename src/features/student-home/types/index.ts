@@ -10,11 +10,39 @@ export interface DashboardStats {
 }
 
 export interface ExamResult {
+  attempt_id: number;
+  lesson_id: number;
+  course_id: number;
+  lesson_number: number;
   lesson: string;
   course: string;
   score: number;
   passed: boolean;
   date: string; // formatted server-side as "Y/n/j"
+}
+
+export interface TaskAttemptQuestion {
+  id: number | string;
+  question: string;
+  options: string[];
+  student_answer: string | number | null;
+  is_correct: boolean;
+  correct_answer?: string | number; // included ONLY when passed === true
+}
+
+export interface TaskAttemptDetail {
+  id: number;
+  task_id: number;
+  lesson_id: number;
+  course_id: number;
+  lesson_number: number;
+  lesson_title: string;
+  course_title: string;
+  course_cover_image: string | null;
+  score: number;
+  passed: boolean;
+  date: string;
+  questions: TaskAttemptQuestion[];
 }
 
 export interface StudentHomeResponse {

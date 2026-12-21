@@ -1,12 +1,9 @@
 import { useMemo } from "react";
-import { LABELS } from "../../constants/labels";
 import type { ZoomMeeting } from "../../types";
 import { DayDetailsPanel } from "./Daydetailspanel";
-import { Legend } from "./Legend";
 import { MonthView } from "./Monthview";
 import { TimeGrid } from "./Timegrid";
-import { getAttendanceStats } from "./attendance-stats";
-import { addDays, addMonths, dayKey, sameDay } from "./date-utils";
+import { addMonths, dayKey } from "./date-utils";
 import type { View } from "./types";
 
 interface Props {
@@ -36,7 +33,6 @@ export function ZoomCalendarContent({
   calendarDays,
   weekDays,
   now,
-  title,
   selectedMeetingId,
   joiningId,
   onJoin,
@@ -57,49 +53,10 @@ export function ZoomCalendarContent({
     return map;
   }, [meetings]);
 
-  const periodMeetings = useMemo(
-    () =>
-      meetings.filter((m) => {
-        const d = new Date(m.starts_at);
-        if (view === "month") {
-          return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
-        }
-        if (view === "week") return d >= weekDays[0] && d < addDays(weekDays[6], 1);
-        return sameDay(d, cursor);
-      }),
-    [meetings, view, month, weekDays, cursor],
-  );
-
-  const stats = useMemo(() => getAttendanceStats(periodMeetings, now), [periodMeetings, now]);
   const dayMeetings = meetingsByDay.get(dayKey(cursor)) ?? [];
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border p-4">
-        <div>
-          <p className="text-xs text-muted-foreground">
-            {LABELS.zoom.attendanceRate} · {title}
-          </p>
-          <p className="text-2xl font-semibold text-foreground">
-            {stats.percent === null ? "—" : `${stats.percent}%`}
-          </p>
-        </div>
-        <div className="min-w-40 flex-1">
-          {/* Native <progress>: dynamic width without an inline style. */}
-          <progress
-            value={stats.percent ?? 0}
-            max={100}
-            aria-label={LABELS.zoom.attendanceRate}
-            className="h-2 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-success [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-success"
-          />
-          <p className="mt-2 text-xs text-muted-foreground">
-            {LABELS.zoom.attendanceSummary(stats.attended, stats.ended, stats.missed)}
-          </p>
-        </div>
-      </div>
-
-      <Legend />
-
       {view === "month" && (
         <MonthView
           days={calendarDays}

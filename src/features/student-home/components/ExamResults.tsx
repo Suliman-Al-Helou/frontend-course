@@ -1,43 +1,78 @@
 "use client";
 
-import { CheckCircle, Clock, XCircle } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, BookOpen, Clock } from "lucide-react";
 import { QueryState } from "@/components/shared/QueryState";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { courseQueries } from "@/features/courses";
 import { LABELS } from "../constants/labels";
 import { useExamResults } from "../queries/useExamResults";
 import type { ExamResult } from "../types";
 
-function ExamRow({ exam }: { exam: ExamResult }) {
-  const StatusIcon = exam.passed ? CheckCircle : XCircle;
+interface CourseLookup {
+  id: number;
+  cover_image?: string | null;
+}
+
+function ExamRow({ exam, courseInfo }: { exam: ExamResult; courseInfo?: CourseLookup }) {
+  const reviewHref = `/dashboard/exams/${exam.attempt_id}`;
+  const lessonNumber = exam.lesson_number;
 
   return (
-    <li className="flex items-center justify-between gap-3 px-4 py-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted">
-          <StatusIcon
-            className={exam.passed ? "size-4 text-success" : "size-4 text-destructive"}
-            aria-hidden
-          />
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">{exam.lesson}</p>
-          <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="truncate">{exam.course}</span>
-            <span className="flex items-center gap-1">
-              <Clock className="size-4" aria-hidden />
-              {exam.date}
+    <li className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="flex min-w-0 items-center gap-3.5">
+        {/* Course cover thumbnail replacing checkmark icon */}
+        <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-gradient-to-br from-slate-800 via-primary/40 to-sky-900/60">
+          {courseInfo?.cover_image ? (
+            <Image
+              src={courseInfo.cover_image}
+              alt={exam.course}
+              fill
+              sizes="64px"
+              className="object-cover"
+            />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-white/80">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
             </span>
+          )}
+        </div>
+
+        {/* Lesson name + number + date (NO course name text) */}
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
+              درس {lessonNumber}
+            </span>
+            <p className="truncate text-sm font-semibold text-foreground">{exam.lesson}</p>
+          </div>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Clock className="size-3.5 shrink-0" aria-hidden />
+            <span className="font-mono tabular-nums">{exam.date}</span>
           </p>
         </div>
       </div>
-      <Badge
-        variant={exam.passed ? "success" : "destructive"}
-        className="ms-2 shrink-0 font-mono tabular-nums"
-      >
-        {exam.score}%
-      </Badge>
+
+      <div className="flex shrink-0 items-center gap-2.5 sm:ms-3">
+        <Badge
+          variant={exam.passed ? "success" : "destructive"}
+          className="w-fit shrink-0 rounded-full px-2.5 py-1 font-mono text-xs tabular-nums"
+        >
+          {exam.score}%
+        </Badge>
+        <Link
+          href={reviewHref}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] border border-border bg-background px-2.5 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {exam.passed ? "عرض الأسئلة" : "مراجعة وإعادة"}
+          <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      </div>
     </li>
   );
 }
@@ -46,7 +81,7 @@ function ExamResultsSkeleton() {
   return (
     <div className="divide-y divide-border">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="h-16 animate-pulse motion-reduce:animate-none bg-muted" />
+        <div key={i} className="h-20 animate-pulse motion-reduce:animate-none bg-muted" />
       ))}
     </div>
   );
@@ -54,11 +89,20 @@ function ExamResultsSkeleton() {
 
 export default function ExamResults() {
   const query = useExamResults();
+  const { data: courses = [] } = useQuery(courseQueries.list());
+
+  const courseByTitle = useMemo(() => {
+    const map = new Map<string, CourseLookup>();
+    for (const c of courses) {
+      map.set(c.title.trim().toLowerCase(), { id: c.id, cover_image: c.cover_image });
+    }
+    return map;
+  }, [courses]);
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-xl font-semibold text-foreground">{LABELS.exams.title}</h2>
-      <Card className="overflow-hidden">
+    <section className="flex h-full flex-col space-y-4">
+      <h2 className="text-xl font-semibold tracking-tight text-foreground">{LABELS.exams.title}</h2>
+      <Card className="flex flex-1 flex-col overflow-hidden rounded-[24px] border border-border bg-card shadow-none">
         <QueryState
           query={query}
           skeleton={<ExamResultsSkeleton />}
@@ -72,14 +116,17 @@ export default function ExamResults() {
         >
           {({ results, passRate }) => (
             <>
-              <ul className="divide-y divide-border">
-                {results.map((exam, i) => (
-                  <ExamRow key={`${exam.course}-${exam.lesson}-${i}`} exam={exam} />
-                ))}
+              <ul className="flex-1 divide-y divide-border">
+                {results.map((exam, i) => {
+                  const matched = courseByTitle.get(exam.course.trim().toLowerCase());
+                  return <ExamRow key={exam.attempt_id} exam={exam} courseInfo={matched} />;
+                })}
               </ul>
-              <div className="flex items-center justify-between border-t border-border bg-muted px-4 py-3">
+              <div className="flex items-center justify-between border-t border-border bg-muted/40 px-5 py-4">
                 <span className="text-xs text-muted-foreground">{LABELS.exams.passRate}</span>
-                <span className="text-sm font-semibold text-primary">{passRate}%</span>
+                <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-sm font-semibold tabular-nums text-primary">
+                  {passRate}%
+                </span>
               </div>
             </>
           )}

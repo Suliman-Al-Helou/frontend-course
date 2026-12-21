@@ -38,10 +38,10 @@ export function CalendarToolbar({
   onToday,
 }: CalendarToolbarProps) {
   return (
-    <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <h3 className="text-base font-semibold text-foreground">{title}</h3>
+    <div className="flex flex-col gap-4 border-b border-border bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <h3 className="text-base font-semibold tracking-tight text-foreground">{title}</h3>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {/* RTL: "السابق" يمين و"التالي" يسار */}
         <Button type="button" variant="secondary" size="icon" onClick={onPrev} aria-label="السابق">
           <ChevronRight aria-hidden />
