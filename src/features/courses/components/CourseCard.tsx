@@ -64,64 +64,79 @@ export default function CourseCard({
       whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{
-        // duration: 0.3,
         delay: shouldReduceMotion ? 0 : Math.min(index * 0.05, 0.3),
       }}
-      className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-3.5 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-300 motion-reduce:transition-none"
+      className="group flex flex-col gap-3 rounded-[22px] border border-border/80 bg-card p-3 transition-all duration-300 hover:border-primary/35 hover:shadow-[0_18px_40px_-20px_rgba(0,0,0,0.16)] motion-reduce:transition-none"
     >
-      {/* Cover: داخل البطاقة بحواف مدوّرة */}
-      <Link
-        href={href}
-        className="block relative h-48 overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        {course.cover_image ? (
-          <Image
-            src={course.cover_image}
-            alt={course.title}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-          />
-        ) : (
-          <BookOpen
-            className="absolute inset-0 m-auto size-10 text-muted-foreground/40"
-            aria-hidden="true"
-          />
-        )}
-      </Link>
+      {/* Cover: إطار وسائط داخلي بحواف مدوّرة وشارات زجاجية */}
+      <div className="relative h-48 overflow-hidden rounded-[14px] bg-muted">
+        <Link
+          href={href}
+          className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          {course.cover_image ? (
+            <Image
+              src={course.cover_image}
+              alt={course.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:transform-none"
+            />
+          ) : (
+            <BookOpen
+              className="absolute inset-0 m-auto size-10 text-muted-foreground/40"
+              aria-hidden="true"
+            />
+          )}
+        </Link>
 
-      {/* Body */}
-      <div className="flex flex-1 flex-col gap-3 px-1">
-        <div className="flex justify-between items-start gap-2">
-          <Link
-            href={href}
-            className="flex-1 group-hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
-          >
-            <h3 className="line-clamp-2 text-base font-bold leading-snug text-foreground min-h-[44px]">
-              {course.title}
-            </h3>
-          </Link>
-          <div className="flex flex-col gap-1.5 items-end shrink-0">
+        {/* Frosted level & status pills */}
+        {(course.level || course.hot) && (
+          <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+            {course.level ? (
+              <CourseLevelBadge
+                level={course.level}
+                className="w-fit rounded-full border border-border/60 bg-background/85 px-2.5 py-0.5 shadow-xs backdrop-blur-md"
+              />
+            ) : (
+              <span />
+            )}
             {course.hot && (
-              <Badge variant="hot" shape="rounded" size="sm">
-                <Zap className="size-3" aria-hidden="true" />
+              <Badge
+                variant="outline"
+                shape="full"
+                size="sm"
+                className="border-border/60 bg-background/85 text-foreground shadow-xs backdrop-blur-md"
+              >
+                <Zap className="size-3 text-primary" aria-hidden="true" />
                 الأكثر طلباً
               </Badge>
             )}
-            <CourseLevelBadge level={course.level} className="w-fit" />
           </div>
-        </div>
+        )}
+      </div>
+
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-3 px-1 pb-1">
+        <Link
+          href={href}
+          className="rounded-xs transition-colors group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+        >
+          <h3 className="line-clamp-2 min-h-[44px] text-[15px] font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary motion-reduce:transition-none">
+            {course.title}
+          </h3>
+        </Link>
 
         {/* Instructor */}
-        <div className="flex items-center gap-1.5">
-          <span className="flex size-5 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground">
+        <div className="flex items-center gap-2">
+          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">
             أ
           </span>
-          <span className="text-sm text-muted-foreground">{instructorName}</span>
+          <span className="truncate text-sm text-muted-foreground">{instructorName}</span>
         </div>
 
         {/* Meta: التقييم + الطلاب + المدة */}
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <StarRating rating={course.rating ?? 0} />
           <span className="flex items-center gap-3">
             {studentsLabel && (
@@ -137,36 +152,46 @@ export default function CourseCard({
           </span>
         </div>
 
-        {/* Price row: مجاني + حالة التسجيل */}
-        <div className="flex items-center justify-between border-t border-border pt-3">
-          {course.is_public && <span className="text-sm text-success font-bold">مجاني</span>}
-          {isEnrolled ? (
-            <span className="flex items-center gap-1 text-xs font-medium text-success">
-              <Check className="size-3.5" aria-hidden="true" />
-              مسجّل
-            </span>
-          ) : (
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Lock className="size-3.5" aria-hidden="true" />
-              يحتاج تسجيل
-            </span>
-          )}
-        </div>
+        {/* Price & CTA action row */}
+        <div className="mt-auto flex flex-col gap-3 border-t border-border/70 pt-3">
+          <div className="flex items-center justify-between gap-2">
+            {course.is_public ? (
+              <span className="text-sm font-semibold text-primary">مجاني</span>
+            ) : (
+              <span />
+            )}
+            {isEnrolled ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                <Check className="size-3.5" aria-hidden="true" />
+                مسجّل
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Lock className="size-3.5" aria-hidden="true" />
+                يحتاج تسجيل
+              </span>
+            )}
+          </div>
 
-        {isEnrolled ? (
-          <div className="flex gap-2 w-full mt-auto pt-1">
-            <Button className="flex-1" href={learnHref ?? href} variant="outlineSuccess">
+          {isEnrolled ? (
+            <div className="flex w-full gap-2">
+              <Button
+                className="flex-1 rounded-[12px]"
+                href={learnHref ?? href}
+                variant="outlinePrimary"
+              >
+                {ctaLabel}
+              </Button>
+              <Button className="rounded-[12px]" href={href} variant="default">
+                عرض الكورس
+              </Button>
+            </div>
+          ) : (
+            <Button href={href} className="w-full rounded-[12px]">
               {ctaLabel}
             </Button>
-            <Button href={href} variant="default">
-              عرض الكورس
-            </Button>
-          </div>
-        ) : (
-          <Button href={href} className="w-full mt-auto">
-            {ctaLabel}
-          </Button>
-        )}
+          )}
+        </div>
       </div>
     </motion.article>
   );
