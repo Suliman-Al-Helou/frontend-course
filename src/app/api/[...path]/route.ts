@@ -22,9 +22,13 @@ async function forward(request: NextRequest, path: string[]) {
   const isMultipart = incomingContentType.toLowerCase().includes("multipart/form-data");
 
   const headers: Record<string, string> = { Accept: "application/json" };
+  const incomingAuth = request.headers.get("authorization");
   if (session.token) {
     headers.Authorization = `Bearer ${session.token}`;
+  } else if (incomingAuth) {
+    headers.Authorization = incomingAuth;
   }
+  const hasAuth = Boolean(session.token || incomingAuth);
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
   let body: BodyInit | undefined;
@@ -50,8 +54,8 @@ async function forward(request: NextRequest, path: string[]) {
     body,
     cache: "no-store", // الافتراضي: ما في تخزين
   };
-  // 👇 2. فحص ذكي: إذا كان الطلب من نوع GET للمسارات العامة، نقوم بكاشيرتها
-  if (request.method === "GET" && CACHEABLE.test(joinedPath)) {
+  // 👇 2. فحص ذكي: إذا كان الطلب من نوع GET للمسارات العامة (وبدون توثيق)، نقوم بكاشيرتها
+  if (request.method === "GET" && CACHEABLE.test(joinedPath) && !hasAuth) {
     delete fetchOptions.cache;
     fetchOptions.next = { revalidate: 3600, tags: [joinedPath, path[0]] };
   }
@@ -63,14 +67,18 @@ async function forward(request: NextRequest, path: string[]) {
     return NextResponse.json({ message: "تعذّر الاتصال بالسيرفر، حاول لاحقًا" }, { status: 502 });
   }
 
-  const responseBody = await laravelRes.text();
+  const isNullBodyStatus =
+    laravelRes.status === 204 || laravelRes.status === 205 || laravelRes.status === 304;
+  const responseBody = isNullBodyStatus ? "" : await laravelRes.text();
 
-  const response = new NextResponse(responseBody, {
-    status: laravelRes.status,
-    headers: {
-      "Content-Type": laravelRes.headers.get("Content-Type") ?? "application/json",
-    },
-  });
+  const response = isNullBodyStatus
+    ? new NextResponse(null, { status: laravelRes.status })
+    : new NextResponse(responseBody, {
+        status: laravelRes.status,
+        headers: {
+          "Content-Type": laravelRes.headers.get("Content-Type") ?? "application/json",
+        },
+      });
 
   // التوكن انتهت صلاحيته أو أُلغي من جهة Laravel (Single Session Policy) — نظّف الجلسة فوراً وأرسل ترويسة مسح الكوكي للمتصفح
   if (laravelRes.status === 401) {
