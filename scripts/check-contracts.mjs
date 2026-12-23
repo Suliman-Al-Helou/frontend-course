@@ -3,20 +3,20 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 
 const projectRoot = process.cwd();
-const backendSpecPath = path.resolve(projectRoot, "../backendCourse/public/api.json");
+const backendSpecPath = process.env.CONTRACT_SPEC_PATH
+  ? path.resolve(projectRoot, process.env.CONTRACT_SPEC_PATH)
+  : path.resolve(projectRoot, "../backendCourse/public/api.json");
 const generatedTypesPath = path.resolve(projectRoot, "src/types/api.generated.ts");
 const tmpTypesPath = path.resolve(projectRoot, "src/types/.api.generated.tmp.ts");
 
 if (!fs.existsSync(backendSpecPath)) {
-  if (process.env.CI) {
-    console.warn(
-      "[CONTRACT GATE] ⚠️ backendCourse/public/api.json not found in CI. Skipping contract parity check.",
-    );
-    process.exit(0);
-  }
   console.error("\n=======================================================");
-  console.error("❌ [CONTRACT GATE FAILURE]: ../backendCourse/public/api.json not found!");
-  console.error("👉 Ensure backendCourse exists alongside frontend-course with public/api.json.");
+  console.error(
+    `❌ [CONTRACT GATE FAILURE]: Backend OpenAPI spec not found at ${backendSpecPath}!`,
+  );
+  console.error(
+    "👉 Provide CONTRACT_SPEC_PATH or checkout backendCourse alongside frontend-course (in CI set BACKEND_REPO_TOKEN if backend is private).",
+  );
   console.error("=======================================================\n");
   process.exit(1);
 }
