@@ -1,25 +1,35 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useZoomMeetings } from "../queries/useZoomMeetings";
-import { getAttendanceStats } from "./zoom-calendar/attendance-stats";
+import { useQuery } from "@tanstack/react-query";
+import { studentHomeQueries } from "../queries/studentHome.queries";
+
+const roundCoord = (n: number) => Number(n.toFixed(2));
 
 const TICKS = Array.from({ length: 41 }, (_, index) => {
   const angle = Math.PI - (Math.PI * index) / 40;
-  const x = 120 + Math.cos(angle) * 94;
-  const y = 112 - Math.sin(angle) * 94;
-  const outerX = 120 + Math.cos(angle) * 108;
-  const outerY = 112 - Math.sin(angle) * 108;
+  const x = roundCoord(120 + Math.cos(angle) * 94);
+  const y = roundCoord(112 - Math.sin(angle) * 94);
+  const outerX = roundCoord(120 + Math.cos(angle) * 108);
+  const outerY = roundCoord(112 - Math.sin(angle) * 108);
   return { x, y, outerX, outerY };
 });
 
 export default function AttendanceCard() {
-  const month = useMemo(() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  }, []);
-  const { data, isLoading, isError } = useZoomMeetings(month);
-  const stats = useMemo(() => getAttendanceStats(data ?? [], Date.now()), [data]);
+  const { data, isLoading, isError } = useQuery(studentHomeQueries.attendanceSummary());
+  const stats = useMemo(() => {
+    const rows = data ?? [];
+    let attended = 0;
+    let missed = 0;
+    let totalEnded = 0;
+    for (const row of rows) {
+      attended += row.attended;
+      missed += row.missed;
+      totalEnded += row.total_ended;
+    }
+    const percent = totalEnded > 0 ? Math.round((attended * 100) / totalEnded) : null;
+    return { attended, missed, totalEnded, percent };
+  }, [data]);
   const [selected, setSelected] = useState<"attended" | "missed">("attended");
   const [animatedPercent, setAnimatedPercent] = useState(0);
   const displayedPercent =
@@ -46,7 +56,7 @@ export default function AttendanceCard() {
         >
           الحضور والغياب
         </h2>
-        <p className="mt-1 text-xs text-muted-foreground">اللقاءات المنتهية هذا الشهر</p>
+        <p className="mt-1 text-xs text-muted-foreground">إجمالي اللقاءات المنتهية</p>
       </div>
 
       {isError ? (
@@ -55,11 +65,15 @@ export default function AttendanceCard() {
         <>
           <div
             className="relative mx-auto mt-5 w-full max-w-[300px]"
-            role="meter"
-            aria-label={selected === "attended" ? "نسبة الحضور" : "نسبة الغياب"}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={hasAttendance ? (displayedPercent ?? undefined) : undefined}
+            {...(hasAttendance
+              ? {
+                  role: "meter",
+                  "aria-label": selected === "attended" ? "نسبة الحضور" : "نسبة الغياب",
+                  "aria-valuemin": 0,
+                  "aria-valuemax": 100,
+                  "aria-valuenow": displayedPercent ?? 0,
+                }
+              : {})}
           >
             <svg viewBox="0 0 240 132" className="w-full" aria-hidden="true">
               {TICKS.map((tick, index) => (
@@ -111,7 +125,7 @@ export default function AttendanceCard() {
           </div>
           {!hasAttendance && !isLoading && (
             <p className="mt-3 text-xs text-muted-foreground">
-              لا توجد لقاءات منتهية هذا الشهر لاحتساب نسبة الحضور.
+              لا توجد لقاءات منتهية بعد لاحتساب نسبة الحضور.
             </p>
           )}
         </>

@@ -3,7 +3,17 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Loader2, CheckCircle2, Lock, RefreshCw } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  ChevronLeft,
+  Loader2,
+  CheckCircle2,
+  Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RefreshCw,
+} from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/states/ErrorState";
@@ -72,8 +82,14 @@ export default function LessonPage() {
 
   const currentIdx = allLessons.findIndex((l) => l.id === numericLessonId);
   const currentLesson = allLessons[currentIdx];
+  const currentSection = useMemo(
+    () => course?.sections?.find((s) => s.lessons.some((l) => l.id === numericLessonId)) ?? null,
+    [course, numericLessonId],
+  );
   const nextLesson = allLessons[currentIdx + 1];
   const prevLesson = allLessons[currentIdx - 1];
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   // 5. استعلام الدروس المكتملة عبر الكاش الموحد
   const { data: cachedCompletedIds = [] } = useQuery({
@@ -314,16 +330,38 @@ export default function LessonPage() {
     <div className="min-h-screen bg-background text-foreground" dir="rtl">
       {/* الشريط العلوي الثابت */}
       <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-xl border-b border-border px-4 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           <Link
             href={`/courses/${courseId}`}
-            className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            className="min-h-[44px] min-w-0 flex-1 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowRight className="w-4 h-4 rtl:rotate-0" aria-hidden="true" />
-            <span className="truncate max-w-[200px] sm:max-w-md">{course.title}</span>
+            <ArrowRight className="w-4 h-4 shrink-0 rtl:rotate-0" aria-hidden="true" />
+            <span className="truncate">{course.title}</span>
           </Link>
 
-          <nav aria-label="التنقل بين الدروس" className="flex items-center gap-2">
+          <nav aria-label="التنقل بين الدروس" className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={isSidebarOpen}
+              aria-controls="lesson-syllabus-panel"
+              onClick={() => setIsSidebarOpen((open) => !open)}
+              className="hidden lg:inline-flex min-h-[44px] gap-1.5 text-muted-foreground hover:text-foreground motion-reduce:transition-none"
+            >
+              {isSidebarOpen ? (
+                <>
+                  <PanelLeftClose className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>إخفاء الفهرس</span>
+                </>
+              ) : (
+                <>
+                  <PanelLeftOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>إظهار الفهرس</span>
+                </>
+              )}
+            </Button>
+
             {prevLesson && (
               <Button variant="outline" size="sm" asChild className="gap-1.5 min-h-[44px]">
                 <Link href={`/courses/${courseId}/lessons/${prevLesson.id}`}>
@@ -364,6 +402,30 @@ export default function LessonPage() {
         {/* منطقة الفيديو والمهام */}
         <div className="flex-1 min-w-0 space-y-6">
           <div>
+            <nav
+              aria-label="مسار التنقل"
+              className="mb-2 flex flex-wrap items-center gap-1 text-xs sm:text-sm text-muted-foreground"
+            >
+              <Link
+                href="/dashboard/courses"
+                className="inline-flex items-center gap-1 py-1 hover:text-foreground transition-colors motion-reduce:transition-none"
+              >
+                كورساتي
+              </Link>
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <Link
+                href={`/courses/${courseId}`}
+                className="inline-flex items-center gap-1 py-1 hover:text-foreground transition-colors motion-reduce:transition-none truncate max-w-[16rem]"
+              >
+                {course.title}
+              </Link>
+              {currentSection && (
+                <>
+                  <ChevronLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate max-w-[16rem]">{currentSection.title}</span>
+                </>
+              )}
+            </nav>
             <h1 className="text-xl sm:text-2xl font-bold text-foreground leading-snug">
               {effectiveLesson.title}
             </h1>
@@ -432,13 +494,18 @@ export default function LessonPage() {
         </div>
 
         {/* الشريط الجانبي لفهرس الدروس */}
-        <LessonSidebar
-          courseId={courseId}
-          courseTitle={course.title}
-          sections={course.sections ?? []}
-          currentLessonId={numericLessonId}
-          completedIds={completedIds}
-        />
+        <div
+          id="lesson-syllabus-panel"
+          className={isSidebarOpen ? "w-full lg:w-80 shrink-0" : "w-full lg:hidden"}
+        >
+          <LessonSidebar
+            courseId={courseId}
+            courseTitle={course.title}
+            sections={course.sections ?? []}
+            currentLessonId={numericLessonId}
+            completedIds={completedIds}
+          />
+        </div>
       </main>
     </div>
   );

@@ -19,6 +19,6 @@ describe("CoursesHero", () => {
     );
 
     expect(html).not.toContain("text-main");
-    expect(html).toContain("text-primary-foreground");
+    expect(html).toContain("text-foreground");
   });
 });

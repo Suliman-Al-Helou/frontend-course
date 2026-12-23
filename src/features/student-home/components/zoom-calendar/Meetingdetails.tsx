@@ -1,10 +1,18 @@
-import { AlertCircle, CalendarDays, CheckCircle2, Clock3, LockKeyhole, Video } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarDays,
+  CalendarPlus,
+  CheckCircle2,
+  Clock3,
+  LockKeyhole,
+  Video,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { STATUS_META } from "./constants";
-import { dateFormatter, timeFormatter } from "./date-utils";
+import { dateFormatter, downloadMeetingIcs, formatCountdown, timeFormatter } from "./date-utils";
 import type { Status, ZoomMeeting } from "./types";
 
 /* ───────────────────────── MeetingDetails.tsx ─────────────────────────
@@ -22,6 +30,7 @@ interface MeetingDetailsProps {
   status: Status;
   joining: boolean;
   onJoin: (meeting: ZoomMeeting) => void;
+  now?: number;
   active?: boolean; // اللقاء المضغوط عليه من الشبكة
   className?: string;
 }
@@ -31,6 +40,7 @@ export function MeetingDetails({
   status,
   joining,
   onJoin,
+  now,
   active = false,
   className,
 }: MeetingDetailsProps) {
@@ -38,6 +48,9 @@ export function MeetingDetails({
   const StatusIcon = meta.icon;
   const start = new Date(meeting.starts_at);
   const end = new Date(meeting.ends_at);
+  const countdown =
+    status === "upcoming" && now !== undefined ? formatCountdown(start.getTime(), now) : null;
+
   return (
     <Card className={cn(active && "border-primary", className)}>
       <CardHeader>
@@ -68,6 +81,12 @@ export function MeetingDetails({
             <Clock3 className="size-4 shrink-0" aria-hidden />
             {timeFormatter.format(start)} – {timeFormatter.format(end)}
           </div>
+          {countdown && (
+            <div className="flex items-center gap-2 text-xs font-medium text-primary font-mono tabular-nums">
+              <Clock3 className="size-4 shrink-0" aria-hidden />
+              <span>{countdown}</span>
+            </div>
+          )}
         </div>
 
         {meeting.attended && (
@@ -102,6 +121,18 @@ export function MeetingDetails({
               رابط اللقاء لم يُفتح بعد، يفتح الدخول قبل اللقاء بـ 15 دقيقة
             </div>
           )
+        )}
+
+        {status === "upcoming" && (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-[44px] w-full motion-reduce:transition-none"
+            onClick={() => downloadMeetingIcs(meeting)}
+          >
+            <CalendarPlus aria-hidden />
+            إضافة للتقويم
+          </Button>
         )}
       </CardContent>
     </Card>

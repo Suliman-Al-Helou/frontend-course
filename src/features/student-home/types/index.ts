@@ -70,6 +70,15 @@ export interface JoinZoomResponse {
   zoom_link: string;
 }
 
+export interface AttendanceSummaryRow {
+  course_id: number;
+  course_name: string | null;
+  attended: number;
+  missed: number;
+  total_ended: number;
+  percent: number | null;
+}
+
 export interface StatCardView {
   key: keyof DashboardStats;
   label: string;

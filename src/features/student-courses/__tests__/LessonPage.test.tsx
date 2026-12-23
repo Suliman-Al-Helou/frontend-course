@@ -723,4 +723,61 @@ describe("LessonPage (Track B: Auto-enroll, Cache Invalidation, Retry & Invalid 
     expect(prevClass).toContain("min-h-[44px]");
     expect(nextClass).toContain("min-h-[44px]");
   });
+
+  it("renders breadcrumb with كورساتي, course title, and current section title", async () => {
+    await renderPage();
+
+    const breadcrumb = container
+      .querySelectorAll("nav")
+      .find((nav) => nav.getAttribute("aria-label") === "مسار التنقل");
+    expect(breadcrumb).toBeDefined();
+
+    const breadcrumbText = getTextContent(breadcrumb!);
+    expect(breadcrumbText).toContain("كورساتي");
+    expect(breadcrumbText).toContain("كورس Next.js المجاني");
+    expect(breadcrumbText).toContain("المقدمة");
+
+    const links = breadcrumb!.querySelectorAll("a");
+    expect(links[0]?.getAttribute("href")).toBe("/dashboard/courses");
+    expect(links[1]?.getAttribute("href")).toBe("/courses/10");
+  });
+
+  it("toggles desktop sidebar panel visibility and updates aria-expanded and label", async () => {
+    await renderPage();
+
+    const getToggleBtn = () =>
+      container
+        .querySelectorAll("button")
+        .find((b) => b.getAttribute("aria-controls") === "lesson-syllabus-panel");
+
+    const panel = container
+      .querySelectorAll("div")
+      .find(
+        (d) =>
+          d.getAttribute("id") === "lesson-syllabus-panel" ||
+          (d as unknown as { id?: string }).id === "lesson-syllabus-panel",
+      );
+
+    expect(panel).toBeDefined();
+    expect(getToggleBtn()).toBeDefined();
+    expect(getToggleBtn()!.getAttribute("aria-expanded")).toBe("true");
+    expect(getTextContent(getToggleBtn()!)).toContain("إخفاء الفهرس");
+    expect(panel!.getAttribute("class") || panel!.className).toContain("lg:w-80");
+
+    await act(async () => {
+      getToggleBtn()!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+
+    expect(getToggleBtn()!.getAttribute("aria-expanded")).toBe("false");
+    expect(getTextContent(getToggleBtn()!)).toContain("إظهار الفهرس");
+    expect(panel!.getAttribute("class") || panel!.className).toContain("lg:hidden");
+
+    await act(async () => {
+      getToggleBtn()!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+
+    expect(getToggleBtn()!.getAttribute("aria-expanded")).toBe("true");
+    expect(getTextContent(getToggleBtn()!)).toContain("إخفاء الفهرس");
+    expect(panel!.getAttribute("class") || panel!.className).toContain("lg:w-80");
+  });
 });

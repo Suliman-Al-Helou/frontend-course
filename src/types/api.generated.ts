@@ -676,7 +676,7 @@ export interface paths {
             cookie?: never;
         };
         /** Ordered FAQ list with long-term caching (24 hours) */
-        get: operations["admin.faq.index_83"];
+        get: operations["admin.faq.index_84"];
         put?: never;
         /** Creates a FAQ */
         post: operations["faq.store"];
@@ -746,7 +746,7 @@ export interface paths {
             cookie?: never;
         };
         /** Lists instructors with course counts, cached for 24 hours for public visitors */
-        get: operations["admin.instructor.index_78"];
+        get: operations["admin.instructor.index_79"];
         put?: never;
         /** Creates an instructor */
         post: operations["instructor.store"];
@@ -764,7 +764,7 @@ export interface paths {
             cookie?: never;
         };
         /** Instructor profile with course summaries */
-        get: operations["admin.instructor.show_80"];
+        get: operations["admin.instructor.show_81"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1238,6 +1238,22 @@ export interface paths {
          *     تسليم إجابات المهمة
          */
         post: operations["task.submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/task-attempts/{attempt}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["taskAttempt.show"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1737,6 +1753,28 @@ export interface components {
         /** SubmitTaskRequest */
         SubmitTaskRequest: {
             answers: string[];
+        };
+        /** TaskAttemptDetailResource */
+        TaskAttemptDetailResource: {
+            id: number;
+            task_id: number;
+            lesson_id: number;
+            course_id: number;
+            lesson_number: number;
+            lesson_title: string;
+            course_title: string;
+            course_cover_image: string | null;
+            score: number;
+            passed: boolean;
+            date: string | "";
+            questions: {
+                id: string | number;
+                question: string;
+                options: unknown[];
+                student_answer: unknown;
+                is_correct: boolean;
+                correct_answer: string | null;
+            }[];
         };
         /** TaskRequest */
         TaskRequest: {
@@ -3266,6 +3304,7 @@ export interface operations {
                             rating: number;
                             comment: string | null;
                             created_at: string | null;
+                            is_mine: boolean;
                             user: {
                                 name: string;
                             };
@@ -3275,6 +3314,15 @@ export interface operations {
                             total_reviews: number;
                             current_page: number;
                             last_page: number;
+                            rating_breakdown: {
+                                [key: string]: number;
+                            };
+                            my_review: {
+                                id: number;
+                                rating: number;
+                                comment: string | null;
+                                created_at: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -3318,11 +3366,26 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "يجب الاشتراك في الكورس لتقييمه.";
+                    } | {
+                        /** @constant */
+                        message: "لا يمكنك تقييم كورس تقوم بتدريسه.";
                     };
                 };
             };
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "dashboard.stats": {
@@ -3714,7 +3777,7 @@ export interface operations {
             };
         };
     };
-    "admin.faq.index_83": {
+    "admin.faq.index_84": {
         parameters: {
             query?: never;
             header?: never;
@@ -3864,7 +3927,7 @@ export interface operations {
             };
         };
     };
-    "admin.instructor.index_78": {
+    "admin.instructor.index_79": {
         parameters: {
             query?: never;
             header?: never;
@@ -3916,7 +3979,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "admin.instructor.show_80": {
+    "admin.instructor.show_81": {
         parameters: {
             query?: never;
             header?: never;
@@ -5550,6 +5613,46 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "taskAttempt.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The attempt ID */
+                attempt: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TaskAttemptDetailResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskAttemptDetailResource"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "user.update": {
