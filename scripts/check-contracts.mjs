@@ -10,6 +10,12 @@ const generatedTypesPath = path.resolve(projectRoot, "src/types/api.generated.ts
 const tmpTypesPath = path.resolve(projectRoot, "src/types/.api.generated.tmp.ts");
 
 if (!fs.existsSync(backendSpecPath)) {
+  if (process.env.VERCEL && !process.env.CONTRACT_SPEC_PATH) {
+    console.warn(
+      `⚠️ [CONTRACT GATE SKIPPED ON VERCEL]: Backend spec not present at ${backendSpecPath}. Contracts are verified locally and in CI.`,
+    );
+    process.exit(0);
+  }
   console.error("\n=======================================================");
   console.error(
     `❌ [CONTRACT GATE FAILURE]: Backend OpenAPI spec not found at ${backendSpecPath}!`,
