@@ -1,6 +1,6 @@
 # Student Dashboard — Continue Learning Card
 
-**Status:** Draft
+**Status:** Completed
 **Related work:** SUL-13 and ADR 0020
 **Risk:** P1 for student progress. Review any changes to authorization or video access as P0.
 
@@ -39,11 +39,11 @@ Use the player’s saved progress on lesson entry. Never derive the resume posit
 
 ## Acceptance criteria
 
-- [ ] With zero approved enrollments, hide the card without a gap, even when free lesson progress exists. This dashboard rule preserves the SUL-13 list elsewhere.
-- [ ] With an approved enrollment and a successful empty response, show “لا توجد دروس قيد المتابعة حاليًا”.
-- [ ] While loading, show a stable placeholder without flashing the empty state. If a required request fails, show an error and “إعادة المحاولة” to retry that request.
-- [ ] Given two unfinished lessons from different courses, show the latest accessible one. Both actions use identifiers from that item.
-- [ ] Given 65% watched, a saved position of 120 seconds and a duration of 600 seconds, display 65% and 02:00 / 10:00. Resume at 120 seconds within player precision.
+- [x] With zero approved enrollments, hide the card without a gap, even when free lesson progress exists. This dashboard rule preserves the SUL-13 list elsewhere. (`SUL-48`, `2da2baf` / `62c22cf`)
+- [x] With an approved enrollment and a successful empty response, show “لا توجد دروس قيد المتابعة حاليًا”. (`SUL-48`)
+- [x] While loading, show a stable placeholder without flashing the empty state. If a required request fails, show an error and “إعادة المحاولة” to retry that request. (`SUL-48`)
+- [x] Given unfinished lessons from different courses, show up to 3 unique latest accessible courses in a single-direction infinite slider without numbers. Both actions use identifiers from the displayed item. (`SUL-48`, `SUL-49` `be2c690`)
+- [x] Given 65% watched, a saved position of 120 seconds and a duration of 600 seconds, display 65% and 02:00 / 10:00 (LTR). Resume at 120 seconds within player precision. Omit time pair when missing or duration <= 0. (`SUL-50`, verified by user on 2026-12-24)
 - [x] “جميع الدروس” opens `/dashboard/videos` (verified in unit tests and user manual review on 2026-12-24). The `/courses/{courseId}#curriculum` target is also implemented and tested (`CourseDetailView.test.tsx`).
 - [x] Titles and actions remain legible with a bright or missing cover and mixed Arabic and English titles on desktop and mobile (`course.cover_image` + dark scrim overlay + gradient fallback + `onError` fallback, verified visually by user on 2026-12-24).
 

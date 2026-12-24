@@ -34,6 +34,8 @@ export interface InProgressLesson {
   id: number;
   title: string;
   watched_percent: number;
+  last_position?: number | null;
+  duration_seconds?: number | null;
   course: {
     id: number;
     title: string;

@@ -137,3 +137,34 @@ it("renders course cover image when available and falls back cleanly when missin
   expect(withoutCover).toContain("React");
   expect(withoutCover).toContain("React Hooks");
 });
+
+it("displays saved playback time pair in LTR separately from watched percent and omits invalid pairs", () => {
+  const card = dashboard();
+  card.enroll(1);
+
+  // 65% of 600s would be 06:30 if wrongly derived; must render saved 120s => 02:00 / 10:00
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, watched_percent: 65, last_position: 120, duration_seconds: 600 },
+  ]);
+  const withTime = card.render();
+  expect(withTime).toContain("65%");
+  expect(withTime).toContain("02:00 / 10:00");
+  expect(withTime).toContain('dir="ltr"');
+  expect(withTime).not.toContain("06:30");
+
+  // Missing last_position -> omit time pair, preserve percentage
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, watched_percent: 65, last_position: null, duration_seconds: 600 },
+  ]);
+  const missingPos = card.render();
+  expect(missingPos).toContain("65%");
+  expect(missingPos).not.toContain(" / ");
+
+  // Invalid duration (0) -> omit time pair, preserve percentage
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, watched_percent: 65, last_position: 120, duration_seconds: 0 },
+  ]);
+  const zeroDuration = card.render();
+  expect(zeroDuration).toContain("65%");
+  expect(zeroDuration).not.toContain(" / ");
+});

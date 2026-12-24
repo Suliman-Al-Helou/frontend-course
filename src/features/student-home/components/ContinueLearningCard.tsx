@@ -13,6 +13,34 @@ const MAX_SLIDES = 3;
 const SWIPE_THRESHOLD_PX = 40;
 const enrollmentCount = (data: StudentHomeResponse) => data.stats.enrolled_courses;
 
+function formatPlaybackTime(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  const mm = String(mins).padStart(2, "0");
+  const ss = String(secs).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function formatTimePair(
+  lastPosition?: number | null,
+  durationSeconds?: number | null,
+): string | null {
+  if (
+    typeof lastPosition !== "number" ||
+    !Number.isFinite(lastPosition) ||
+    lastPosition < 0 ||
+    typeof durationSeconds !== "number" ||
+    !Number.isFinite(durationSeconds) ||
+    durationSeconds <= 0
+  ) {
+    return null;
+  }
+  const clamped = Math.min(lastPosition, durationSeconds);
+  return `${formatPlaybackTime(clamped)} / ${formatPlaybackTime(durationSeconds)}`;
+}
+
 export default function ContinueLearningCard() {
   const enrollment = useStudentHomeStats(enrollmentCount);
   const lessons = useQuery({
@@ -184,7 +212,7 @@ export default function ContinueLearningCard() {
             >
               {displayedLesson.title}
             </h3>
-            <div className="mt-4 flex items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <progress
                 value={displayedLesson.watched_percent}
                 max={100}
@@ -198,6 +226,23 @@ export default function ContinueLearningCard() {
               >
                 {displayedLesson.watched_percent}%
               </span>
+              {(() => {
+                const timePair = formatTimePair(
+                  displayedLesson.last_position,
+                  displayedLesson.duration_seconds,
+                );
+                if (!timePair) return null;
+                return (
+                  <span
+                    dir="ltr"
+                    className={`font-mono text-xs tabular-nums ${
+                      hasCover ? "text-white/85" : "text-muted-foreground"
+                    }`}
+                  >
+                    {timePair}
+                  </span>
+                );
+              })()}
             </div>
           </div>
           <Link
