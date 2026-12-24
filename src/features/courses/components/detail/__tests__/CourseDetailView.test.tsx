@@ -493,4 +493,55 @@ describe("CourseDetailView", () => {
 
     expect(getTextContent(container)).toContain("أضف أو حدّث تقييمك");
   });
+
+  it("renders a stable #curriculum target and scrolls to it on async load when hash is #curriculum", async () => {
+    const scrollIntoView = vi.fn();
+    const docWithId = doc as unknown as {
+      getElementById?: (id: string) => FakeElement | null;
+    };
+    const origGetById = docWithId.getElementById;
+    docWithId.getElementById = (id: string) => {
+      const found = container.querySelector(`[id="${id}"]`);
+      if (found) {
+        (found as unknown as { scrollIntoView: typeof scrollIntoView }).scrollIntoView =
+          scrollIntoView;
+      }
+      return found;
+    };
+
+    const winWithLoc = globalThis.window as unknown as { location?: { hash: string } };
+    const origLocation = winWithLoc.location;
+    winWithLoc.location = { hash: "#curriculum" };
+
+    mockApiGet.mockImplementation((url: string) => {
+      if (url === "/courses/42") {
+        return Promise.resolve({ data: samplePaidCourse });
+      }
+      if (url === "/courses/42/enrollment") {
+        return Promise.resolve({ data: { enrolled: false, status: null } });
+      }
+      if (url === "/courses/42/reviews") {
+        return Promise.resolve({
+          data: {
+            data: [],
+            meta: { average_rating: 0, total_reviews: 0, current_page: 1, last_page: 1 },
+          },
+        });
+      }
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    try {
+      await renderView("42");
+
+      const curriculum = container.querySelector('[id="curriculum"]');
+      expect(curriculum).not.toBeNull();
+      const classAttr = curriculum?.getAttribute("class") || curriculum?.className || "";
+      expect(classAttr).toContain("scroll-mt-");
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    } finally {
+      docWithId.getElementById = origGetById;
+      winWithLoc.location = origLocation;
+    }
+  });
 });
