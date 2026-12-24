@@ -16,6 +16,7 @@ Student dashboard home: stats cards, exam results, Zoom attendance calendar.
 ## Data contracts (backend source of truth)
 
 - GET /dashboard/stats → { stats, exam_results[], pass_rate }
+- Continue Learning uses the shared approved enrollment count. Hide at zero even with free progress. Only request GET /lessons/in-progress through student-courses after a positive count. Show empty content only after a successful empty response. Retry the failing source independently.
 - GET /zoom-meetings?month=YYYY-MM → ZoomMeeting[] (includes ends_at, joined, attended, code_open)
 - GET /zoom-meetings/attendance-summary → AttendanceSummaryRow[] ({ course_id, course_name, attended, missed, total_ended, percent })
 - POST /zoom-meetings/{id}/attend → { zoom_link }

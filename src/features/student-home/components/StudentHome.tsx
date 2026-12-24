@@ -12,15 +12,15 @@ export default function StudentHome() {
     <div className="mx-auto max-w-7xl space-y-6 pb-8 sm:space-y-8">
       <HomeHeader />
       <StatsCards />
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch lg:*:only:col-span-2">
         <ContinueLearningCard />
         <AttendanceCard />
       </div>
-      <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
-        <div className="lg:col-span-7">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
+        <div className="min-w-0 lg:col-span-7">
           <ExamResults />
         </div>
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <AllCoursesSliderCard />
         </div>
       </div>

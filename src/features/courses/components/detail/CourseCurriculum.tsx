@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Lock, Play } from "lucide-react";
 import Link from "next/link";
 import type { CourseSectionUI } from "../../index";
@@ -23,8 +24,13 @@ export function CourseCurriculum({ sections, courseId, enrolled }: CourseCurricu
   const { user } = useCurrentUser();
   const defaultVal = sections[0]?.id !== undefined ? String(sections[0].id) : "0";
 
+  useEffect(() => {
+    if (window.location?.hash !== "#curriculum") return;
+    document.getElementById("curriculum")?.scrollIntoView({ behavior: "auto" });
+  }, []);
+
   return (
-    <section>
+    <section id="curriculum" className="scroll-mt-24">
       <h2 className="text-xl font-bold text-foreground mb-5">منهج الكورس</h2>
       <Accordion type="multiple" defaultValue={[defaultVal]}>
         {sections.map((section, i) => {
