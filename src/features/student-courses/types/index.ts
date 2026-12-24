@@ -37,6 +37,7 @@ export interface InProgressLesson {
   course: {
     id: number;
     title: string;
+    cover_image?: string | null;
   };
   section: {
     id: number;

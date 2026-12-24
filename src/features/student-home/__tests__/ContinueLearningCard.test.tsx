@@ -67,16 +67,73 @@ it.each(["stats", "lessons"] as const)(
   },
 );
 
-it("links جميع الدروس to the student's enrolled courses page", () => {
+it("links جميع الدروس to the student's videos page", () => {
   const card = dashboard();
   card.enroll(1);
   card.client.setQueryData(card.lessons, [lesson]);
   const html = card.render();
-  expect(html).toContain('href="/dashboard/courses"');
+  expect(html).toContain('href="/dashboard/videos"');
+  expect(html).not.toContain("/dashboard/courses");
   expect(html).not.toContain("/dashboard/continue");
   expect(html).not.toContain("#curriculum");
 
-  // Also keeps pointing to /dashboard/courses when empty
+  // Also keeps pointing to /dashboard/videos when empty
   card.client.setQueryData(card.lessons, []);
-  expect(card.render()).toContain('href="/dashboard/courses"');
+  expect(card.render()).toContain('href="/dashboard/videos"');
+});
+
+it("deduplicates by course and lesson and uses a single-direction infinite slider without numbers", () => {
+  const card = dashboard();
+  card.enroll(3);
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, id: 10, title: "Course 1 Latest", course: { id: 1, title: "Course 1" } },
+    { ...lesson, id: 11, title: "Course 1 Duplicate", course: { id: 1, title: "Course 1" } },
+    { ...lesson, id: 10, title: "Lesson ID Duplicate", course: { id: 2, title: "Course 2" } },
+    { ...lesson, id: 20, title: "Course 2 Latest", course: { id: 2, title: "Course 2" } },
+    { ...lesson, id: 30, title: "Course 3 Latest", course: { id: 3, title: "Course 3" } },
+    { ...lesson, id: 40, title: "Course 4 Overflow", course: { id: 4, title: "Course 4" } },
+  ]);
+  const html = card.render();
+  expect(html).toContain("Course 1 Latest");
+  expect(html).not.toContain("Course 1 Duplicate");
+  expect(html).not.toContain("Lesson ID Duplicate");
+  expect(html).not.toContain("Course 4 Overflow");
+  expect(html).toContain('aria-label="الدرس التالي"');
+  expect(html).not.toContain('aria-label="الدرس السابق"');
+  expect(html).not.toContain("1 / 3");
+  expect(html).toContain("touch-pan-y");
+});
+
+it("hides the slider control when only one unique course is in progress", () => {
+  const card = dashboard();
+  card.enroll(1);
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, id: 10, title: "Course 1 Latest", course: { id: 1, title: "Course 1" } },
+    { ...lesson, id: 11, title: "Course 1 Older", course: { id: 1, title: "Course 1" } },
+  ]);
+  const html = card.render();
+  expect(html).toContain("Course 1 Latest");
+  expect(html).not.toContain("Course 1 Older");
+  expect(html).not.toContain('aria-label="الدرس التالي"');
+});
+
+it("renders course cover image when available and falls back cleanly when missing", () => {
+  const card = dashboard();
+  card.enroll(1);
+
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, course: { ...lesson.course, cover_image: "https://cdn.example.com/react.jpg" } },
+  ]);
+  const withCover = card.render();
+  expect(withCover).toContain('src="https://cdn.example.com/react.jpg"');
+  expect(withCover).toContain("React");
+  expect(withCover).toContain("React Hooks");
+
+  card.client.setQueryData(card.lessons, [
+    { ...lesson, course: { ...lesson.course, cover_image: null } },
+  ]);
+  const withoutCover = card.render();
+  expect(withoutCover).not.toContain("<img");
+  expect(withoutCover).toContain("React");
+  expect(withoutCover).toContain("React Hooks");
 });
