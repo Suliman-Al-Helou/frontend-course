@@ -8,7 +8,7 @@ Linear snapshot checked on 2026-12-24. The single-card release is open. Recheck 
 | --- | --- | --- |
 | [SUL-48](https://linear.app/sulimanalhello/issue/SUL-48) | Done | Preserve enrollment visibility, latest eligible lesson, isolation, empty state and retry. Local acceptance is recorded. Merge and deployment remain unverified. |
 | [SUL-49](https://linear.app/sulimanalhello/issue/SUL-49) | Done | Implemented & user-verified on 2026-12-24: `course.cover_image` (matching `CourseResource`), half-width cover card before stats, dark scrim overlay, gradient/`onError` fallback, `/dashboard/videos` link, and a 3-course deduplicated single-direction infinite slider without numbers. |
-| [SUL-50](https://linear.app/sulimanalhello/issue/SUL-50) | Todo | Verify units and missing values. Separate watched percentage from saved seconds. Test actual playback after access checks and denial after revocation. |
+| [SUL-50](https://linear.app/sulimanalhello/issue/SUL-50) | Done | Implemented & user-verified on 2026-12-24: `last_position` and `duration_seconds` returned in integer seconds, rendered as `MM:SS / MM:SS` (LTR) separately from `watched_percent`, omitted when missing or duration <= 0. `VideoPlayer` resumes via `initialPosition`. |
 | [SUL-51](https://linear.app/sulimanalhello/issue/SUL-51) | Done | Updated on 2026-12-24: “جميع الدروس” now links to `/dashboard/courses` (all enrolled courses), committed in `62c22cf`. `#curriculum` anchor with `scroll-mt-24` is also implemented on `/courses/{courseId}`. Preserve the independent SUL-13 list. |
 | [SUL-52](https://linear.app/sulimanalhello/issue/SUL-52) | Backlog | Deferred multi-course exploration. Exclude it from single-card acceptance. |
 
@@ -140,7 +140,7 @@ The [critique](../.impeccable/critique/2026-12-23T14-31-24Z__continue-learning-c
 | 2. Enrolled but empty | Local proof passed (rendering test + seeded local student) | [SUL-48 review](specs/SUL-48-continue-learning-visibility.md) |
 | 3. Loading and retry | Local proof passed (rendering tests + Chromium intercepted 500 retry) | [SUL-48 review](specs/SUL-48-continue-learning-visibility.md) |
 | 4. Latest accessible course | Local proof passed (16 focused backend tests, query budget 4/4 for 1 and 30 paid courses) | [SUL-48 review](specs/SUL-48-continue-learning-visibility.md) |
-| 5. Saved time | Example agreed (`02:00 / 10:00`, resume at `120s`); not yet implemented | SUL-50 |
+| 5. Saved time | Done & user-verified (`SUL-50`): `last_position` + `duration_seconds` (seconds), LTR `MM:SS / MM:SS` pair separate from `watched_percent`, omitted when invalid. | Synced in spec & Linear |
 | 6. All courses / curriculum | Done in `62c22cf`: “جميع الدروس” links to `/dashboard/courses`; `#curriculum` anchor added on `/courses/{courseId}`. | Synced in spec & Linear |
 | 7. Responsive cover | Done & user-verified (`SUL-49`): `course.cover_image`, dark overlay, fallback, `/dashboard/videos`, and 3-course single-direction infinite slider without numbers. | Synced in spec & Linear |
 
