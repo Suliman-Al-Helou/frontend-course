@@ -6,7 +6,7 @@
 
 ## Problem and solution
 
-Students need to resume their latest unfinished lesson or browse the curriculum of that same course. The current “جميع الدروس” link opens unfinished lessons across courses. Replace that destination with the displayed course’s curriculum.
+Students need to resume their latest unfinished lesson or browse all courses they are enrolled in. The “جميع الدروس” link opens `/dashboard/courses` (all enrolled courses). The `/courses/{courseId}#curriculum` anchor is also preserved on the course detail page for direct curriculum access.
 
 ## User stories
 
@@ -23,8 +23,9 @@ Place one card after the greeting and before the statistics. On desktop, give it
 
 Under “تابع التعلّم”, show the course title without a description, the current lesson title, a lesson progress bar, the watched percentage and the saved position alongside the duration. Isolate the time display as LTR. Follow DESIGN.md, support keyboard navigation and provide touch targets of at least 44 × 44 px.
 
-- **استئناف الكورس** opens /courses/{courseId}/lessons/{lessonId}. After access checks, the player restores the saved position.
-- **جميع الدروس** opens the curriculum section of /courses/{courseId} directly. Keep locked lessons protected. The proposed #curriculum fragment requires a stable target. Landing at the top of the page fails this requirement.
+- **استئناف الدرس** opens /courses/{courseId}/lessons/{lessonId}. After access checks, the player restores the saved position.
+- **جميع الدروس** opens `/dashboard/videos` (all student videos), per updated product decision on 2026-12-24. Keep locked lessons protected on course pages; the `#curriculum` target on `/courses/{courseId}` remains available for direct curriculum links.
+- **Multi-course slider:** Up to 3 unfinished lessons deduplicated by both `course.id` and `lesson.id`, with a single forward arrow button, no slide numbers, and infinite swipe/click looping (`touch-pan-y`).
 
 ## Data contract
 
@@ -43,8 +44,8 @@ Use the player’s saved progress on lesson entry. Never derive the resume posit
 - [ ] While loading, show a stable placeholder without flashing the empty state. If a required request fails, show an error and “إعادة المحاولة” to retry that request.
 - [ ] Given two unfinished lessons from different courses, show the latest accessible one. Both actions use identifiers from that item.
 - [ ] Given 65% watched, a saved position of 120 seconds and a duration of 600 seconds, display 65% and 02:00 / 10:00. Resume at 120 seconds within player precision.
-- [ ] “جميع الدروس” lands on the displayed course’s curriculum including unstarted lessons and grants no new access.
-- [ ] Titles and actions remain legible with a bright or missing cover and mixed Arabic and English titles on desktop and mobile.
+- [x] “جميع الدروس” opens `/dashboard/videos` (verified in unit tests and user manual review on 2026-12-24). The `/courses/{courseId}#curriculum` target is also implemented and tested (`CourseDetailView.test.tsx`).
+- [x] Titles and actions remain legible with a bright or missing cover and mixed Arabic and English titles on desktop and mobile (`course.cover_image` + dark scrim overlay + gradient fallback + `onError` fallback, verified visually by user on 2026-12-24).
 
 ## Testing and completion evidence
 
