@@ -61,6 +61,7 @@ export function DayDetailsPanel({
                 meeting={meeting}
                 status={getStatus(meeting, now)}
                 joining={joiningId === meeting.id}
+                now={now}
                 active={selectedMeetingId === meeting.id}
                 onJoin={onJoin}
               />

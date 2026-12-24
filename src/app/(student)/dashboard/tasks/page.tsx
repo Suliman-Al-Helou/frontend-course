@@ -19,6 +19,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
 import { notify } from "@/components/ui/sonner";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { courseQueries } from "@/features/courses";
@@ -32,11 +33,26 @@ import {
 } from "@/features/student-courses";
 import type { Task, TaskResult } from "@/features/student-courses";
 
+type TaskStatusFilter = "all" | "pending" | "failed" | "passed";
+
+const STATUS_FILTER_OPTIONS: { value: TaskStatusFilter; label: string }[] = [
+  { value: "all", label: "الكل" },
+  { value: "pending", label: "لم تُنجز" },
+  { value: "failed", label: "تحتاج إعادة" },
+  { value: "passed", label: "مكتملة" },
+];
+
 function TasksContent() {
   const { courses, selectedId, isLoading: loadingCourses, selectCourse } = useEnrolledCourses();
   const [openLessonId, setOpenLessonId] = useState<number | null>(null);
+  const [statusFilter, setStatusFilter] = useState<TaskStatusFilter>("all");
 
-  const { data: course, isLoading: loadingCourse } = useQuery({
+  const {
+    data: course,
+    isLoading: loadingCourse,
+    isError: isCourseError,
+    refetch: refetchCourse,
+  } = useQuery({
     ...courseQueries.detail(String(selectedId)),
     enabled: Boolean(selectedId),
   });
@@ -57,14 +73,50 @@ function TasksContent() {
 
   const courseLessons = useMemo(() => {
     if (!course?.sections) return [];
+    let number = 0;
     return course.sections.flatMap((section) =>
       (section.lessons ?? []).map((lesson) => ({
         ...lesson,
+        lessonNumber: ++number,
         course: { id: course.id, title: course.title, cover_image: course.cover_image },
         section: { id: section.id, title: section.title },
       })),
     );
   }, [course]);
+
+  const filterCounts = useMemo(() => {
+    let pending = 0;
+    let failed = 0;
+    let passed = 0;
+
+    for (const lesson of courseLessons) {
+      const attempt = latestAttemptByLessonId.get(lesson.id);
+      if (!attempt) {
+        pending += 1;
+      } else if (attempt.passed) {
+        passed += 1;
+      } else {
+        failed += 1;
+      }
+    }
+
+    return {
+      all: courseLessons.length,
+      pending,
+      failed,
+      passed,
+    };
+  }, [courseLessons, latestAttemptByLessonId]);
+
+  const filteredLessons = useMemo(() => {
+    if (statusFilter === "all") return courseLessons;
+    return courseLessons.filter((lesson) => {
+      const attempt = latestAttemptByLessonId.get(lesson.id);
+      if (statusFilter === "pending") return !attempt;
+      if (statusFilter === "failed") return Boolean(attempt && !attempt.passed);
+      return Boolean(attempt && attempt.passed);
+    });
+  }, [courseLessons, latestAttemptByLessonId, statusFilter]);
 
   if (loadingCourses) {
     return (
@@ -90,7 +142,7 @@ function TasksContent() {
         </div>
         <Link
           href="/courses"
-          className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-[44px] w-fit shrink-0 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           تصفّح الكورسات
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -114,6 +166,22 @@ function TasksContent() {
             />
           ))}
         </div>
+      ) : isCourseError ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center justify-center gap-3 rounded-[24px] border border-destructive/30 bg-destructive/5 p-6 text-center text-destructive"
+        >
+          <p className="text-sm font-medium">تعذر تحميل مهام الكورس. يرجى المحاولة مرة أخرى.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetchCourse()}
+            className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            إعادة المحاولة
+          </Button>
+        </div>
       ) : courseLessons.length === 0 ? (
         <Card className="rounded-[24px] border-border shadow-none">
           <EmptyState
@@ -123,17 +191,72 @@ function TasksContent() {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {courseLessons.map((lesson, idx) => (
-            <TaskAccordionItem
-              key={lesson.id}
-              lesson={lesson}
-              lessonNumber={idx + 1}
-              latestAttempt={latestAttemptByLessonId.get(lesson.id)}
-              isOpen={openLessonId === lesson.id}
-              onToggle={() => setOpenLessonId(openLessonId === lesson.id ? null : lesson.id)}
-            />
-          ))}
+        <div className="space-y-4">
+          <div
+            role="group"
+            aria-label="تصفية المهام حسب الحالة"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {STATUS_FILTER_OPTIONS.map((option) => {
+              const active = statusFilter === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(option.value)}
+                  className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  }`}
+                >
+                  <span>{option.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                      active
+                        ? "bg-primary-foreground/20 text-primary-foreground"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {filterCounts[option.value]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredLessons.length === 0 ? (
+            <Card className="rounded-[24px] border-border shadow-none">
+              <EmptyState
+                icon={ClipboardList}
+                title="لا توجد مهام مطابقة للتصفية الحالية"
+                description="جرّب اختيار حالة أخرى أو عرض جميع المهام المتاحة في هذا الكورس."
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setStatusFilter("all")}
+                  className="min-h-[44px] rounded-[10px]"
+                >
+                  عرض كل المهام
+                </Button>
+              </EmptyState>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {filteredLessons.map((lesson) => (
+                <TaskAccordionItem
+                  key={lesson.id}
+                  lesson={lesson}
+                  lessonNumber={lesson.lessonNumber}
+                  latestAttempt={latestAttemptByLessonId.get(lesson.id)}
+                  isOpen={openLessonId === lesson.id}
+                  onToggle={() => setOpenLessonId(openLessonId === lesson.id ? null : lesson.id)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -169,7 +292,7 @@ function TaskAccordionItem({
   });
 
   const cover = lesson.course.cover_image;
-  const reviewHref = latestAttempt ? `/dashboard/exams/${latestAttempt.attempt_id}` : null;
+  const panelId = `task-panel-${lesson.id}`;
 
   return (
     <Card
@@ -198,7 +321,7 @@ function TaskAccordionItem({
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
+              <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary-text">
                 درس {latestAttempt?.lesson_number || lessonNumber}
               </span>
               {latestAttempt ? (
@@ -214,7 +337,10 @@ function TaskAccordionItem({
                 </span>
               )}
             </div>
-            <h2 className="mt-1.5 truncate text-sm font-semibold text-foreground sm:text-[15px]">
+            <h2
+              dir="auto"
+              className="mt-1.5 truncate text-sm font-semibold text-foreground sm:text-[15px]"
+            >
               {lesson.title}
             </h2>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{lesson.section.title}</p>
@@ -223,29 +349,20 @@ function TaskAccordionItem({
 
         {/* Action row */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-          {reviewHref ? (
-            <Link
-              href={reviewHref}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {latestAttempt?.passed ? "مراجعة النتيجة" : "مراجعة الأخطاء"}
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          ) : (
-            <Link
-              href={`/courses/${lesson.course.id}/lessons/${lesson.id}`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              الانتقال للدرس
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          )}
+          <Link
+            href={`/courses/${lesson.course.id}/lessons/${lesson.id}`}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            الانتقال للدرس
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
 
           <button
             type="button"
             onClick={onToggle}
             aria-expanded={isOpen}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-controls={isOpen ? panelId : undefined}
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span>{isOpen ? "إخفاء المهمة" : latestAttempt ? "إعادة المحاولة" : "عرض المهمة"}</span>
             {isOpen ? (
@@ -258,7 +375,7 @@ function TaskAccordionItem({
       </div>
 
       {isOpen && (
-        <div className="border-t border-border p-4 sm:p-5">
+        <div id={panelId} className="border-t border-border p-4 sm:p-5">
           {loadingTask ? (
             <div className="flex items-center justify-center gap-3 py-6 text-muted-foreground">
               <Loader2
@@ -270,7 +387,7 @@ function TaskAccordionItem({
           ) : isTaskError ? (
             <div
               role="alert"
-              className="rounded-[12px] border border-rose-500/35 bg-rose-500/[0.05] px-4 py-3 text-center text-sm text-rose-500"
+              className="rounded-xl border border-destructive/35 bg-destructive/5 px-4 py-3 text-center text-sm text-destructive"
             >
               تعذر تحميل المهمة أو أن الدرس مقفل حالياً.
             </div>
@@ -279,12 +396,7 @@ function TaskAccordionItem({
               لا توجد مهمة تطبيقية مرفقة بهذا الدرس.
             </div>
           ) : (
-            <InlineTask
-              task={task}
-              lessonId={lesson.id}
-              courseId={lesson.course.id}
-              reviewHref={reviewHref}
-            />
+            <InlineTask task={task} lessonId={lesson.id} courseId={lesson.course.id} />
           )}
         </div>
       )}
@@ -297,12 +409,10 @@ function InlineTask({
   task,
   lessonId,
   courseId,
-  reviewHref,
 }: {
   task: Task;
   lessonId: number;
   courseId: number;
-  reviewHref?: string | null;
 }) {
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -431,15 +541,6 @@ function InlineTask({
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          {reviewHref && (
-            <Link
-              href={reviewHref}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              عرض صفحة مراجعة المهمة
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          )}
           {!result.passed && hasAttemptsRemaining && (
             <Button
               type="button"
@@ -526,7 +627,7 @@ function InlineTask({
               </div>
             )}
             {q.type === "open" && (
-              <textarea
+              <Textarea
                 rows={3}
                 value={answers[String(q.id)] ?? ""}
                 onChange={(e) =>
@@ -534,7 +635,7 @@ function InlineTask({
                 }
                 aria-label={questionText}
                 placeholder="اكتب إجابتك هنا..."
-                className="w-full min-h-[44px] p-3 rounded-xl border border-border bg-background text-foreground text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors motion-reduce:transition-none"
+                className="resize-none"
               />
             )}
           </div>

@@ -7,7 +7,7 @@ Student dashboard home: stats cards, exam results, Zoom attendance calendar.
 ## Layers
 
 - types/ Contracts mirroring Laravel JSON.
-- api/ Pure Axios client (`getStudentHomeStats`, `getZoomMeetingsByMonth`, `joinZoomMeeting`).
+- api/ Pure Axios client (`getStudentHomeStats`, `getZoomMeetingsByMonth`, `joinZoomMeeting`, `getAttendanceSummary`).
 - queries/ TanStack Query v5 `studentHomeQueries` factory (`queryOptions`). `select` fns are module-level (stable).
 - server/ server-only. Reads iron-session token, prefetches stats with a 1500ms budget, returns dehydrated state.
 - components/ UI only. page.tsx is a Server Component that wraps <StudentHome/> in <HydrationBoundary/>.
@@ -17,6 +17,7 @@ Student dashboard home: stats cards, exam results, Zoom attendance calendar.
 
 - GET /dashboard/stats → { stats, exam_results[], pass_rate }
 - GET /zoom-meetings?month=YYYY-MM → ZoomMeeting[] (includes ends_at, joined, attended, code_open)
+- GET /zoom-meetings/attendance-summary → AttendanceSummaryRow[] ({ course_id, course_name, attended, missed, total_ended, percent })
 - POST /zoom-meetings/{id}/attend → { zoom_link }
 - `joined` = pressed "join". `attended` = CONFIRMED (code or admin). Never set `attended` client-side.
 
@@ -34,7 +35,7 @@ Student dashboard home: stats cards, exam results, Zoom attendance calendar.
 
 1. Backend: StudentDashboardResource exists, unwrapped on purpose (top-level `stats`). enrolled_courses = approved only; completed_courses = all lessons completed (no task requirement). STILL OPEN: learning_hours = lessons*30min (invented), streak uses updated_at, exam_results unbounded, app.timezone = UTC (day boundaries are UTC).
 2. Admin ManageZoomTab sends course_name but backend requires course_id → 422 on create/update.
-3. No UI for attendance code confirmation (POST /zoom-meetings/{id}/confirm-attendance).
-4. Attendance % is computed client-side while /zoom-meetings/attendance-summary exists (two sources of truth).
+3. [RESOLVED] `POST /zoom-meetings/{id}/confirm-attendance` does not exist in backend routes (`backendCourse/routes/api.php`); attendance is recorded via Join (`POST /zoom-meetings/{id}/attend`) and admin/instructor roster updates (`PUT /zoom-meetings/{id}/attendances/{user}`).
+4. [RESOLVED] `AttendanceCard` now uses `GET /zoom-meetings/attendance-summary` as the single source of truth instead of computing attendance % client-side.
 5. mapApiError maps every 403 to ROLE_FORBIDDEN → wrong message for "meeting not started". Add ZOOM_* error codes.
 6. [RESOLVED] DashboardHeader refactored into HomeHeader adhering to DESIGN.md tokens & Card/Avatar primitives; legacy dashboard files removed.

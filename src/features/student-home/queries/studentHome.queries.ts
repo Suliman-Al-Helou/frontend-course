@@ -3,12 +3,13 @@
  */
 
 import { queryOptions, keepPreviousData } from "@tanstack/react-query";
-import { getStudentHomeStats, getZoomMeetingsByMonth } from "../api";
+import { getAttendanceSummary, getStudentHomeStats, getZoomMeetingsByMonth } from "../api";
 import type { ZoomMeeting } from "../types";
 
 export const studentHomeKeys = {
   all: ["student-home"] as const,
   stats: () => [...studentHomeKeys.all, "stats"] as const,
+  attendanceSummary: () => [...studentHomeKeys.all, "attendance-summary"] as const,
   zoomAll: () => [...studentHomeKeys.all, "zoom"] as const,
   zoom: (monthsSignature: string) => [...studentHomeKeys.all, "zoom", monthsSignature] as const,
 };
@@ -24,6 +25,13 @@ export const studentHomeQueries = {
     queryOptions({
       queryKey: studentHomeKeys.stats(),
       queryFn: getStudentHomeStats,
+      staleTime: 60 * 1000,
+    }),
+
+  attendanceSummary: () =>
+    queryOptions({
+      queryKey: studentHomeKeys.attendanceSummary(),
+      queryFn: getAttendanceSummary,
       staleTime: 60 * 1000,
     }),
 

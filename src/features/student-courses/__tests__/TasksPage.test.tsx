@@ -615,4 +615,146 @@ describe("TasksPage & InlineTask", () => {
     );
     expect(invalidatedKeys).toContain(JSON.stringify(studentHomeQueries.stats().queryKey));
   });
+
+  it("filters tasks by status (لم تُنجز، تحتاج إعادة، مكتملة) and resets to الكل", async () => {
+    mockGetCourseDetail.mockResolvedValue({
+      id: 10,
+      title: "دورة React",
+      sections: [
+        {
+          id: 1,
+          title: "القسم الأول",
+          order: 1,
+          lessons: [
+            { id: 201, title: "درس لم يبدأ", order: 1 },
+            { id: 202, title: "درس يحتاج إعادة", order: 2 },
+            { id: 203, title: "درس مكتمل بنجاح", order: 3 },
+          ],
+        },
+      ],
+    });
+
+    queryClient.setQueryData(studentHomeQueries.stats().queryKey, {
+      stats: {
+        enrolled_courses: 1,
+        completed_lessons: 1,
+        learning_hours: 1,
+        completed_courses: 0,
+        streak: 1,
+      },
+      pass_rate: 50,
+      exam_results: [
+        {
+          attempt_id: 1,
+          lesson_id: 202,
+          course_id: 10,
+          lesson_number: 2,
+          lesson: "درس يحتاج إعادة",
+          course: "React",
+          score: 40,
+          passed: false,
+          date: "2026/12/20",
+        },
+        {
+          attempt_id: 2,
+          lesson_id: 203,
+          course_id: 10,
+          lesson_number: 3,
+          lesson: "درس مكتمل بنجاح",
+          course: "React",
+          score: 90,
+          passed: true,
+          date: "2026/12/21",
+        },
+      ],
+    });
+
+    await renderPage();
+
+    const filterGroup = container
+      .querySelectorAll("div")
+      .find((d) => d.getAttribute("role") === "group");
+    expect(filterGroup).toBeDefined();
+    expect(filterGroup!.getAttribute("aria-label")).toBe("تصفية المهام حسب الحالة");
+
+    const findFilterBtn = (label: string) =>
+      filterGroup!.querySelectorAll("button").find((b) => b.textContent.includes(label));
+
+    const allBtn = findFilterBtn("الكل");
+    const pendingBtn = findFilterBtn("لم تُنجز");
+    const failedBtn = findFilterBtn("تحتاج إعادة");
+    const passedBtn = findFilterBtn("مكتملة");
+
+    expect(allBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(allBtn?.textContent).toContain("3");
+    expect(pendingBtn?.textContent).toContain("1");
+    expect(failedBtn?.textContent).toContain("1");
+    expect(passedBtn?.textContent).toContain("1");
+
+    // 1. Filter: لم تُنجز
+    await act(async () => {
+      pendingBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+    expect(pendingBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(allBtn?.getAttribute("aria-pressed")).toBe("false");
+    expect(container.textContent).toContain("درس لم يبدأ");
+    expect(container.textContent).not.toContain("درس يحتاج إعادة");
+    expect(container.textContent).not.toContain("درس مكتمل بنجاح");
+
+    // 2. Filter: تحتاج إعادة
+    await act(async () => {
+      failedBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+    expect(failedBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).not.toContain("درس لم يبدأ");
+    expect(container.textContent).toContain("درس يحتاج إعادة");
+    expect(container.textContent).not.toContain("درس مكتمل بنجاح");
+
+    // 3. Filter: مكتملة
+    await act(async () => {
+      passedBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+    expect(passedBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).not.toContain("درس لم يبدأ");
+    expect(container.textContent).not.toContain("درس يحتاج إعادة");
+    expect(container.textContent).toContain("درس مكتمل بنجاح");
+
+    // 4. Reset back to الكل
+    await act(async () => {
+      allBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+    expect(allBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.textContent).toContain("درس لم يبدأ");
+    expect(container.textContent).toContain("درس يحتاج إعادة");
+    expect(container.textContent).toContain("درس مكتمل بنجاح");
+  });
+
+  it("shows empty state with reset button when no tasks match selected filter", async () => {
+    await renderPage();
+
+    const filterGroup = container
+      .querySelectorAll("div")
+      .find((d) => d.getAttribute("role") === "group");
+    const failedBtn = filterGroup!
+      .querySelectorAll("button")
+      .find((b) => b.textContent.includes("تحتاج إعادة"));
+
+    await act(async () => {
+      failedBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+
+    expect(container.textContent).toContain("لا توجد مهام مطابقة للتصفية الحالية");
+
+    const resetBtn = container
+      .querySelectorAll("button")
+      .find((b) => b.textContent.includes("عرض كل المهام"));
+    expect(resetBtn).toBeDefined();
+
+    await act(async () => {
+      resetBtn!.dispatchEvent(new FakeEvent("click", { bubbles: true }));
+    });
+
+    expect(container.textContent).toContain("الدرس غير المكتمل مع مهمة");
+    expect(container.textContent).toContain("الدرس المكتمل");
+  });
 });

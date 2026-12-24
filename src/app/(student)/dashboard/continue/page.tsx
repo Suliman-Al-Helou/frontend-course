@@ -21,7 +21,7 @@ function ContinueHeader({ subtitle }: { subtitle: string }) {
       </div>
       <Link
         href="/courses"
-        className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-[44px] w-fit shrink-0 items-center gap-2 rounded-[10px] border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         تصفّح الكورسات
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -108,15 +108,12 @@ export default function ContinuePage() {
     );
   }
 
-  const subtitle = `لديك ${lessons.length} ${
+  const subtitle =
     lessons.length === 1
-      ? "درس"
+      ? "لديك درس واحد قيد المتابعة"
       : lessons.length === 2
-        ? "درسان"
-        : lessons.length <= 10
-          ? "دروس"
-          : "درساً"
-  } قيد المتابعة`;
+        ? "لديك درسان قيد المتابعة"
+        : `لديك ${lessons.length} ${lessons.length <= 10 ? "دروس" : "درساً"} قيد المتابعة`;
 
   return (
     <div className="space-y-6">
@@ -152,7 +149,7 @@ export default function ContinuePage() {
                   {/* Lesson badge + title + section + progress bar */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
+                      <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary-text">
                         درس {idx + 1}
                       </span>
                       <p className="truncate text-sm font-semibold leading-snug text-foreground sm:text-[15px]">
@@ -176,7 +173,7 @@ export default function ContinuePage() {
                           style={{ width: `${lesson.watched_percent}%` }}
                         />
                       </div>
-                      <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-primary">
+                      <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-primary-text">
                         {lesson.watched_percent}%
                       </span>
                     </div>
@@ -185,7 +182,7 @@ export default function ContinuePage() {
 
                 <Link
                   href={`/courses/${lesson.course.id}/lessons/${lesson.id}`}
-                  className="inline-flex h-9 w-fit shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-[44px] w-fit shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                   استئناف الدرس

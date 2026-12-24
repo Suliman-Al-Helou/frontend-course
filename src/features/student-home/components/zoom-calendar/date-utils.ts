@@ -108,3 +108,103 @@ export function getStatus(meeting: ZoomMeeting, now: number): Status {
   if (meeting.attended) return "attended";
   return now > new Date(meeting.ends_at).getTime() ? "missed" : "upcoming";
 }
+
+/* ── العد التنازلي والتصدير للتقويم (.ics) ── */
+
+function formatArabicUnit(
+  value: number,
+  singular: string,
+  dual: string,
+  plural: string,
+  afterTen: string,
+) {
+  if (value === 1) return singular;
+  if (value === 2) return dual;
+  if (value >= 3 && value <= 10) return `${value} ${plural}`;
+  return `${value} ${afterTen}`;
+}
+
+export function formatCountdown(targetMs: number, nowMs: number): string | null {
+  const diffMs = targetMs - nowMs;
+  if (diffMs <= 0) return null;
+
+  const totalMinutes = Math.max(1, Math.ceil(diffMs / 60_000));
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days >= 1) {
+    const dayLabel = formatArabicUnit(days, "يوم", "يومين", "أيام", "يوم");
+    if (hours > 0) {
+      const hourLabel = formatArabicUnit(hours, "ساعة", "ساعتين", "ساعات", "ساعة");
+      return `يبدأ بعد ${dayLabel} و${hourLabel}`;
+    }
+    return `يبدأ بعد ${dayLabel}`;
+  }
+
+  if (hours >= 1) {
+    const hourLabel = formatArabicUnit(hours, "ساعة", "ساعتين", "ساعات", "ساعة");
+    if (minutes > 0) {
+      const minuteLabel = formatArabicUnit(minutes, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
+      return `يبدأ بعد ${hourLabel} و${minuteLabel}`;
+    }
+    return `يبدأ بعد ${hourLabel}`;
+  }
+
+  const minuteLabel = formatArabicUnit(minutes, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
+  return `يبدأ بعد ${minuteLabel}`;
+}
+
+function formatIcsDateUtc(ms: number): string {
+  return new Date(ms)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
+}
+
+function escapeIcsText(value: string): string {
+  return value
+    .replaceAll("\\", "\\\\")
+    .replaceAll("\r\n", "\\n")
+    .replaceAll("\n", "\\n")
+    .replaceAll("\r", "\\n")
+    .replaceAll(";", "\\;")
+    .replaceAll(",", "\\,");
+}
+
+export function buildMeetingIcs(meeting: ZoomMeeting): string {
+  const startMs = new Date(meeting.starts_at).getTime();
+  const endMs = new Date(meeting.ends_at).getTime();
+  const summary = `${meeting.title} - ${meeting.course_name}`;
+  const description = meeting.description?.trim()
+    ? `${meeting.description.trim()}\nالدخول عبر المنصة عند فتح اللقاء.`
+    : "الدخول إلى اللقاء عبر المنصة عند فتح اللقاء.";
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Course Platform//Zoom Calendar//AR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:zoom-meeting-${meeting.id}@course-platform`,
+    `DTSTAMP:${formatIcsDateUtc(Date.now())}`,
+    `DTSTART:${formatIcsDateUtc(startMs)}`,
+    `DTEND:${formatIcsDateUtc(endMs)}`,
+    `SUMMARY:${escapeIcsText(summary)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+}
+
+export function downloadMeetingIcs(meeting: ZoomMeeting): void {
+  const icsContent = buildMeetingIcs(meeting);
+  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `meeting-${meeting.id}.ics`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
