@@ -71,7 +71,7 @@ export function MonthView({
                 aria-label={dateFormatter.format(day)}
                 className={cn(
                   "min-h-[44px] min-w-[44px] after:absolute after:inset-0",
-                  !inMonth && "opacity-50",
+                  !inMonth && "text-muted-foreground",
                 )}
               >
                 {day.getDate()}
