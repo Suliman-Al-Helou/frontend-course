@@ -1,3 +1,4 @@
+import type { operations } from "@/types/api.generated";
 import type {
   Course,
   Question,
@@ -30,22 +31,8 @@ export interface StudentTaskAnswer {
   answer: string;
 }
 
-export interface InProgressLesson {
-  id: number;
-  title: string;
-  watched_percent: number;
-  last_position?: number | null;
-  duration_seconds?: number | null;
-  course: {
-    id: number;
-    title: string;
-    cover_image?: string | null;
-  };
-  section: {
-    id: number;
-    title: string;
-  };
-}
+export type InProgressLesson =
+  operations["progress.inProgress"]["responses"][200]["content"]["application/json"][number];
 
 export interface LessonDetail {
   id: number;

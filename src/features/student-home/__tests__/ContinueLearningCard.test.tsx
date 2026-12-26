@@ -8,9 +8,11 @@ import { studentCourseQueries } from "@/features/student-courses";
 const lesson = {
   id: 2,
   title: "React Hooks",
-  course: { id: 1, title: "React" },
+  course: { cover_image: null, id: 1, title: "React" },
   section: { id: 3, title: "Basics" },
   watched_percent: 25,
+  last_position: 0,
+  duration_seconds: null,
 };
 
 function dashboard() {
@@ -67,12 +69,12 @@ it.each(["stats", "lessons"] as const)(
   },
 );
 
-it("links جميع الدروس to the student's videos page", () => {
+it("links جميع الدروس to the displayed course on the videos page", () => {
   const card = dashboard();
   card.enroll(1);
   card.client.setQueryData(card.lessons, [lesson]);
   const html = card.render();
-  expect(html).toContain('href="/dashboard/videos"');
+  expect(html).toContain('href="/dashboard/videos?course=1"');
   expect(html).not.toContain("/dashboard/courses");
   expect(html).not.toContain("/dashboard/continue");
   expect(html).not.toContain("#curriculum");
@@ -86,12 +88,42 @@ it("deduplicates by course and lesson and uses a single-direction infinite slide
   const card = dashboard();
   card.enroll(3);
   card.client.setQueryData(card.lessons, [
-    { ...lesson, id: 10, title: "Course 1 Latest", course: { id: 1, title: "Course 1" } },
-    { ...lesson, id: 11, title: "Course 1 Duplicate", course: { id: 1, title: "Course 1" } },
-    { ...lesson, id: 10, title: "Lesson ID Duplicate", course: { id: 2, title: "Course 2" } },
-    { ...lesson, id: 20, title: "Course 2 Latest", course: { id: 2, title: "Course 2" } },
-    { ...lesson, id: 30, title: "Course 3 Latest", course: { id: 3, title: "Course 3" } },
-    { ...lesson, id: 40, title: "Course 4 Overflow", course: { id: 4, title: "Course 4" } },
+    {
+      ...lesson,
+      id: 10,
+      title: "Course 1 Latest",
+      course: { cover_image: null, id: 1, title: "Course 1" },
+    },
+    {
+      ...lesson,
+      id: 11,
+      title: "Course 1 Duplicate",
+      course: { cover_image: null, id: 1, title: "Course 1" },
+    },
+    {
+      ...lesson,
+      id: 10,
+      title: "Lesson ID Duplicate",
+      course: { cover_image: null, id: 2, title: "Course 2" },
+    },
+    {
+      ...lesson,
+      id: 20,
+      title: "Course 2 Latest",
+      course: { cover_image: null, id: 2, title: "Course 2" },
+    },
+    {
+      ...lesson,
+      id: 30,
+      title: "Course 3 Latest",
+      course: { cover_image: null, id: 3, title: "Course 3" },
+    },
+    {
+      ...lesson,
+      id: 40,
+      title: "Course 4 Overflow",
+      course: { cover_image: null, id: 4, title: "Course 4" },
+    },
   ]);
   const html = card.render();
   expect(html).toContain("Course 1 Latest");
@@ -108,8 +140,18 @@ it("hides the slider control when only one unique course is in progress", () => 
   const card = dashboard();
   card.enroll(1);
   card.client.setQueryData(card.lessons, [
-    { ...lesson, id: 10, title: "Course 1 Latest", course: { id: 1, title: "Course 1" } },
-    { ...lesson, id: 11, title: "Course 1 Older", course: { id: 1, title: "Course 1" } },
+    {
+      ...lesson,
+      id: 10,
+      title: "Course 1 Latest",
+      course: { cover_image: null, id: 1, title: "Course 1" },
+    },
+    {
+      ...lesson,
+      id: 11,
+      title: "Course 1 Older",
+      course: { cover_image: null, id: 1, title: "Course 1" },
+    },
   ]);
   const html = card.render();
   expect(html).toContain("Course 1 Latest");
@@ -152,9 +194,9 @@ it("displays saved playback time pair in LTR separately from watched percent and
   expect(withTime).toContain('dir="ltr"');
   expect(withTime).not.toContain("06:30");
 
-  // Missing last_position -> omit time pair, preserve percentage
+  // Missing duration -> omit time pair, preserve percentage
   card.client.setQueryData(card.lessons, [
-    { ...lesson, watched_percent: 65, last_position: null, duration_seconds: 600 },
+    { ...lesson, watched_percent: 65, last_position: 0, duration_seconds: null },
   ]);
   const missingPos = card.render();
   expect(missingPos).toContain("65%");
@@ -167,4 +209,11 @@ it("displays saved playback time pair in LTR separately from watched percent and
   const zeroDuration = card.render();
   expect(zeroDuration).toContain("65%");
   expect(zeroDuration).not.toContain(" / ");
+});
+
+it("preserves zero saved seconds when the duration is known", () => {
+  const card = dashboard();
+  card.enroll(1);
+  card.client.setQueryData(card.lessons, [{ ...lesson, last_position: 0, duration_seconds: 600 }]);
+  expect(card.render()).toContain("00:00 / 10:00");
 });

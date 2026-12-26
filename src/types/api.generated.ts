@@ -5259,19 +5259,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": ({
+                    "application/json": {
                         id: number;
                         title: string;
                         watched_percent: number;
+                        last_position: number;
+                        duration_seconds: number | null;
                         course: {
                             id: number;
                             title: string;
+                            cover_image: string | null;
                         };
                         section: {
                             id: number;
                             title: string;
                         };
-                    } | null)[];
+                    }[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
