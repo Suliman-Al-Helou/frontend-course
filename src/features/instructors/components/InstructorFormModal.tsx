@@ -9,6 +9,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/moda
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import type { Instructor, InstructorFormData } from "../types";
@@ -231,7 +232,11 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
                   </div>
                   <div>
                     <p className="text-sm font-medium text-foreground">{selectedUser.name}</p>
-                    <p className="text-xs text-muted-foreground">{selectedUser.email}</p>
+                    <p className="text-xs text-muted-foreground">
+                      <span dir="ltr" className="bidi-ltr">
+                        {selectedUser.email}
+                      </span>
+                    </p>
                   </div>
                 </div>
                 <Button
@@ -284,7 +289,14 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
                           className="w-full text-start p-2.5 text-xs hover:bg-muted/50 flex justify-between items-center transition-colors"
                         >
                           <span className="font-medium text-foreground">
-                            {u.name} <span className="text-muted-foreground">({u.email})</span>
+                            {u.name}{" "}
+                            <span className="text-muted-foreground">
+                              (
+                              <span dir="ltr" className="bidi-ltr">
+                                {u.email}
+                              </span>
+                              )
+                            </span>
                           </span>
                           <Badge variant="outline" className="text-[10px]">
                             {u.role}
@@ -297,7 +309,7 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
               </div>
             )}
             {selectedUserId && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-600 dark:text-amber-400">
+              <div className="rounded-xl border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning">
                 ⚠️ تنبيه: سيتم منح هذا الحساب صلاحية دور المدرب (Instructor) فور الحفظ، ليتمكن من
                 الدخول إلى بوابة المدربين.
               </div>
@@ -340,14 +352,14 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
             <Label htmlFor="inst-bio" className="text-xs font-semibold">
               النبذة التعريفية (Bio)
             </Label>
-            <textarea
+            <Textarea
               id="inst-bio"
               rows={3}
               value={form.bio}
               onChange={(e) => set("bio", e.target.value)}
               placeholder="اكتب نبذة عن مسيرة المدرب وخبراته الأكاديمية والعملية..."
               disabled={loading}
-              className="w-full rounded-xl border border-input bg-background p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+              className="resize-none"
             />
           </div>
 
@@ -396,7 +408,7 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
                 placeholder="https://linkedin.com/in/..."
                 disabled={loading}
                 dir="ltr"
-                className="rounded-xl text-left"
+                className="rounded-xl text-start"
               />
             </div>
 
@@ -411,7 +423,7 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
                 placeholder="https://x.com/..."
                 disabled={loading}
                 dir="ltr"
-                className="rounded-xl text-left"
+                className="rounded-xl text-start"
               />
             </div>
 
@@ -426,7 +438,7 @@ export default function InstructorFormModal({ instructor, onClose, onSave }: Pro
                 placeholder="https://youtube.com/@..."
                 disabled={loading}
                 dir="ltr"
-                className="rounded-xl text-left"
+                className="rounded-xl text-start"
               />
             </div>
           </div>

@@ -254,7 +254,7 @@ export default function InstructorLayoutClient({ user, children }: InstructorLay
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileDrawerOpen(false)}
-                      className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-normal transition-colors text-right min-h-[44px] ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-normal transition-colors text-start min-h-[44px] ${
                         isActive
                           ? "bg-primary/10 text-primary font-bold border-s-2 border-primary"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted/50"

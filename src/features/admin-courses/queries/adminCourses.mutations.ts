@@ -113,6 +113,7 @@ export function useSectionMutations(courseId: number | string) {
       data: {
         title: string;
         video_id: string;
+        video_provider?: "youtube" | "hls" | "bunny" | "cloudflare";
         duration: number;
         order: number;
         is_preview: boolean;

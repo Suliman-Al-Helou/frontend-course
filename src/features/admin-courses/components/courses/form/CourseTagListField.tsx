@@ -67,7 +67,7 @@ export default function CourseTagListField({
 
       {/* العناصر المضافة */}
       {items.length > 0 && (
-        <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+        <div className="space-y-1.5 max-h-48 overflow-y-auto pe-1">
           {items.map((item, idx) => (
             <div
               key={`${item}-${idx}`}
@@ -109,7 +109,7 @@ export default function CourseTagListField({
           className="shrink-0"
           aria-label="إضافة عنصر"
         >
-          <Plus className="w-4 h-4 ml-1" />
+          <Plus className="w-4 h-4 ms-1" />
           إضافة
         </Button>
       </div>

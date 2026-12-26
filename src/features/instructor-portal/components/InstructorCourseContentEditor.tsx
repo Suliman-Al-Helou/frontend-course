@@ -18,6 +18,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { updateInstructorCourse } from "../api";
 import type { InstructorCourse } from "../types";
 
@@ -252,13 +253,13 @@ export function InstructorCourseContentEditor({
           <Label htmlFor="course-desc" className="text-xs font-bold text-foreground">
             الوصف العام للمقرر
           </Label>
-          <textarea
+          <Textarea
             id="course-desc"
             value={description}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
             placeholder="وصف تفصيلي يشرح محتوى الدورة وأهدافها..."
             rows={4}
-            className="w-full min-h-[100px] p-3 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
+            className="min-h-[100px] p-3 resize-none"
           />
         </div>
 

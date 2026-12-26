@@ -186,7 +186,7 @@ export default function LessonTaskEditor({ lessonId, lessonTitle, onClose }: Pro
                   className="rounded-lg h-8 text-xs font-medium"
                   onClick={() => addQuestion("mcq")}
                 >
-                  <Plus className="w-3.5 h-3.5 ml-1" /> خيارات متعددة
+                  <Plus className="w-3.5 h-3.5 ms-1" /> خيارات متعددة
                 </Button>
                 <Button
                   type="button"
@@ -195,7 +195,7 @@ export default function LessonTaskEditor({ lessonId, lessonTitle, onClose }: Pro
                   className="rounded-lg h-8 text-xs font-medium"
                   onClick={() => addQuestion("true_false")}
                 >
-                  <Plus className="w-3.5 h-3.5 ml-1" /> صح / خطأ
+                  <Plus className="w-3.5 h-3.5 ms-1" /> صح / خطأ
                 </Button>
                 <Button
                   type="button"
@@ -204,7 +204,7 @@ export default function LessonTaskEditor({ lessonId, lessonTitle, onClose }: Pro
                   className="rounded-lg h-8 text-xs font-medium"
                   onClick={() => addQuestion("open")}
                 >
-                  <Plus className="w-3.5 h-3.5 ml-1" /> سؤال مقالي
+                  <Plus className="w-3.5 h-3.5 ms-1" /> سؤال مقالي
                 </Button>
               </div>
             </div>
@@ -259,30 +259,37 @@ export default function LessonTaskEditor({ lessonId, lessonTitle, onClose }: Pro
                         الخيارات (اختر الإجابة الصحيحة عبر النقر على الدائرة):
                       </p>
                       <div className="grid sm:grid-cols-2 gap-2">
-                        {(q.options ?? ["", "", "", ""]).map((opt, optIdx) => (
-                          <div key={optIdx} className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => updateQuestion(q.id, "correct_answer", opt)}
-                              className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                                q.correct_answer === opt && opt.trim()
-                                  ? "bg-emerald-500 border-emerald-500 text-white"
-                                  : "border-input bg-background"
-                              }`}
-                              title="تحديد كإجابة صحيحة"
-                            >
-                              {q.correct_answer === opt && opt.trim() && (
-                                <Check className="w-3 h-3 stroke-[3]" />
-                              )}
-                            </button>
-                            <Input
-                              placeholder={`الخيار ${optIdx + 1}`}
-                              value={opt}
-                              onChange={(e) => updateOption(q.id, optIdx, e.target.value)}
-                              className="flex-1 h-8 text-xs"
-                            />
-                          </div>
-                        ))}
+                        {(q.options ?? ["", "", "", ""]).map((opt, optIdx) => {
+                          const isCorrect = q.correct_answer === opt && Boolean(opt.trim());
+                          return (
+                            <div key={optIdx} className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => updateQuestion(q.id, "correct_answer", opt)}
+                                aria-label={`تحديد الخيار ${optIdx + 1} كإجابة صحيحة`}
+                                aria-pressed={isCorrect}
+                                title="تحديد كإجابة صحيحة"
+                                className="min-h-[44px] min-w-[44px] flex items-center justify-center shrink-0 rounded-full hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors"
+                              >
+                                <span
+                                  className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
+                                    isCorrect
+                                      ? "bg-success border-success text-primary-foreground"
+                                      : "border-input bg-background"
+                                  }`}
+                                >
+                                  {isCorrect && <Check className="w-3 h-3 stroke-[3]" />}
+                                </span>
+                              </button>
+                              <Input
+                                placeholder={`الخيار ${optIdx + 1}`}
+                                value={opt}
+                                onChange={(e) => updateOption(q.id, optIdx, e.target.value)}
+                                className="flex-1 h-8 text-xs"
+                              />
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}

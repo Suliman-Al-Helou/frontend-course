@@ -83,7 +83,7 @@ export interface Lesson {
   title: string;
   description?: string | null;
   playback: VideoPlaybackPayload | null;
-  video_provider: "youtube" | "hls";
+  video_provider: "youtube" | "hls" | "bunny" | "cloudflare";
   video_id?: string;
   duration: number;
   order: number;

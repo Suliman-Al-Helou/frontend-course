@@ -98,16 +98,16 @@ export default function VideoAssetsView({
         {/* Minimalist YouTube Status Pill */}
         <div className="flex items-center gap-2.5 self-end md:self-auto">
           {youtubeStatus?.connected ? (
-            <Badge variant="success" className="gap-2 px-3 py-1.5 rounded-xl font-normal">
+            <Badge variant="success" className="gap-1.5 ps-3 pe-1 py-0.5 rounded-xl font-normal">
               <span className="flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>YouTube: {youtubeStatus.channel_title}</span>
               </span>
               <Button
                 variant="ghost"
-                size="iconSm"
+                size="icon"
                 onClick={onDisconnectYouTube}
-                className="h-5 w-5 p-0 text-muted-foreground hover:text-destructive hover:bg-transparent transition-colors"
+                className="min-h-[44px] min-w-[44px] p-0 text-muted-foreground hover:text-destructive hover:bg-transparent transition-colors"
                 title="فصل قناة YouTube"
                 aria-label="فصل قناة YouTube"
               >
@@ -178,25 +178,25 @@ export default function VideoAssetsView({
                       className="rounded-full w-10 h-10 p-0 bg-primary/90 text-primary-foreground hover:scale-110 transition-transform"
                       aria-label="معاينة الفيديو"
                     >
-                      <Play className="w-4 h-4 fill-current ml-0.5" />
+                      <Play className="w-4 h-4 fill-current ms-0.5" />
                     </Button>
                   </div>
 
                   {/* Duration Badge */}
-                  <span className="absolute bottom-2 left-2 bg-black/80 text-white text-[10px] font-mono px-1.5 py-0.5 rounded-md flex items-center gap-1 backdrop-blur-xs">
+                  <span className="absolute bottom-2 start-2 bg-black/80 text-white text-[10px] font-mono px-1.5 py-0.5 rounded-md flex items-center gap-1 backdrop-blur-xs">
                     <Clock className="w-2.5 h-2.5" />
                     {fmtDuration(video.duration_seconds)}
                   </span>
 
                   {/* Status Indicator */}
                   {isProcessing && (
-                    <span className="absolute top-2 right-2 bg-warning/90 text-white text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-xs">
+                    <span className="absolute top-2 end-2 bg-warning/90 text-white text-[10px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1 backdrop-blur-xs">
                       <Loader2 className="w-2.5 h-2.5 animate-spin motion-reduce:animate-none" />
                       جارٍ المعالجة
                     </span>
                   )}
                   {isFailed && (
-                    <span className="absolute top-2 right-2 bg-destructive/90 text-white text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-xs">
+                    <span className="absolute top-2 end-2 bg-destructive/90 text-white text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-xs">
                       فشلت المعالجة
                     </span>
                   )}
@@ -247,20 +247,20 @@ export default function VideoAssetsView({
                         variant="ghost"
                         size="icon"
                         onClick={() => onEdit(video)}
-                        className="w-8 h-8 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
+                        className="min-h-[44px] min-w-[44px] rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground"
                         aria-label="تعديل الفيديو"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-4 h-4" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
                         onClick={() => onDelete(video)}
-                        className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+                        className="min-h-[44px] min-w-[44px] rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
                         aria-label="حذف الفيديو"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>

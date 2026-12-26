@@ -195,7 +195,7 @@ export default function EnrollmentRequests() {
                       </Badge>
                     </div>
                     <p
-                      className="text-xs text-muted-foreground truncate mt-0.5 font-mono text-left"
+                      className="text-xs text-muted-foreground truncate mt-0.5 font-mono text-start"
                       dir="ltr"
                     >
                       {studentEmail}
@@ -225,7 +225,7 @@ export default function EnrollmentRequests() {
                         className="rounded-xl h-11 min-h-[44px] px-4 text-xs bg-success hover:bg-success/90 text-success-foreground font-semibold shadow-xs focus-visible:ring-2 focus-visible:ring-success"
                         aria-label={`قبول وتفعيل تسجيل ${studentName} في ${courseTitle}`}
                       >
-                        <Check className="w-4 h-4 ml-1" />
+                        <Check className="w-4 h-4 ms-1" />
                         قبول وتفعيل
                       </Button>
                       <Button
@@ -244,7 +244,7 @@ export default function EnrollmentRequests() {
                         className="rounded-xl h-11 min-h-[44px] px-4 text-xs border-destructive/20 text-destructive hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive"
                         aria-label={`رفض طلب تسجيل ${studentName} في ${courseTitle}`}
                       >
-                        <X className="w-4 h-4 ml-1" />
+                        <X className="w-4 h-4 ms-1" />
                         رفض
                       </Button>
                     </>
