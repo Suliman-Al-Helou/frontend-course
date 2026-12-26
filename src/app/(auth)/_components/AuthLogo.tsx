@@ -17,7 +17,7 @@ export function AuthLogo({ className = "" }: AuthLogoProps) {
         className="group-hover:scale-105 transition-transform motion-reduce:transition-none"
       />
       <span className="text-xl font-bold tracking-tight text-foreground">
-        Future <span className="text-primary">House</span>
+        Future <span className="text-primary-text">House</span>
       </span>
     </Link>
   );
