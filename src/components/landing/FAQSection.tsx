@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Mail, MessageCircle, Plus, Send, Check } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useContactForm, SUPPORT_EMAIL, WHATSAPP_URL } from "@/features/contact";
 import { faqQueries } from "@/features/faqs";
@@ -53,7 +55,33 @@ interface FAQSectionProps {
 
 export default function FAQSection({ initial, isDashboard = false }: FAQSectionProps = {}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const { data: serverFaqs = [] } = useQuery(faqQueries.list());
+  const [shouldFetch, setShouldFetch] = useState(isDashboard);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (isDashboard || shouldFetch) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShouldFetch(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldFetch(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isDashboard, shouldFetch]);
+
+  const { data: serverFaqs = [] } = useQuery({
+    ...faqQueries.list(),
+    enabled: isDashboard || shouldFetch,
+  });
   const { form, sent, loading, error, updateField, handleSubmit } = useContactForm(initial);
   const isSubmittingRef = useRef(false);
 
@@ -75,6 +103,7 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
 
   return (
     <section
+      ref={sectionRef}
       id="faq"
       className={
         isDashboard
@@ -83,7 +112,7 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
       }
     >
       {!isDashboard && (
-        <ScrollParallaxSilk className="pointer-events-none absolute left-0 top-0 h-80 w-1/2 opacity-55">
+        <ScrollParallaxSilk className="pointer-events-none absolute end-0 top-0 h-80 w-1/2 opacity-55">
           <SilkHeroBackground subtle />
         </ScrollParallaxSilk>
       )}
@@ -115,8 +144,9 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
                     <button
                       type="button"
                       aria-expanded={isOpen}
+                      aria-controls={`faq-panel-${i}`}
                       onClick={() => setOpenIndex(isOpen ? null : i)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-4.5 text-right"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 py-4.5 text-start"
                     >
                       <h3 className="text-[15.5px] font-medium text-foreground">{faq.q}</h3>
                       <Plus
@@ -126,12 +156,13 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
                       />
                     </button>
                     <div
+                      id={`faq-panel-${i}`}
                       className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out motion-reduce:transition-none ${
                         isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <p className="pb-4.5 pl-6 text-[14px] leading-[1.75] text-muted-foreground">
+                        <p className="pb-4.5 pe-6 text-[14px] leading-[1.75] text-muted-foreground">
                           {faq.a}
                         </p>
                       </div>
@@ -176,9 +207,9 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
                   className="space-y-4 rounded-[22px] border border-border bg-card p-6 shadow-sm"
                 >
                   <div className="space-y-1.5">
-                    <label htmlFor="c-name" className="text-[13px] font-medium text-foreground">
+                    <Label htmlFor="c-name" className="text-[13px] font-medium text-foreground">
                       الاسم الكامل
-                    </label>
+                    </Label>
                     <Input
                       id="c-name"
                       required
@@ -190,9 +221,9 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="c-email" className="text-[13px] font-medium text-foreground">
+                    <Label htmlFor="c-email" className="text-[13px] font-medium text-foreground">
                       البريد الإلكتروني
-                    </label>
+                    </Label>
                     <Input
                       id="c-email"
                       type="email"
@@ -201,22 +232,22 @@ export default function FAQSection({ initial, isDashboard = false }: FAQSectionP
                       onChange={updateField("email")}
                       placeholder="name@example.com"
                       dir="ltr"
-                      className="h-11 rounded-[10px] border-input bg-background px-3.5 text-right text-[13.5px] focus-visible:border-ring focus-visible:ring-ring/20"
+                      className="h-11 rounded-[10px] border-input bg-background px-3.5 text-start text-[13.5px] focus-visible:border-ring focus-visible:ring-ring/20"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="c-msg" className="text-[13px] font-medium text-foreground">
+                    <Label htmlFor="c-msg" className="text-[13px] font-medium text-foreground">
                       الرسالة أو الاستفسار
-                    </label>
-                    <textarea
+                    </Label>
+                    <Textarea
                       id="c-msg"
                       rows={4}
                       required
                       value={form.message}
                       onChange={updateField("message")}
                       placeholder="اشرح استفسارك أو هدفك بالتفصيل حول المسارات، المشاريع، أو منهجية التدريب…"
-                      className="w-full resize-none rounded-[10px] border border-input bg-background px-3.5 py-2.5 text-[13.5px] leading-relaxed text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="resize-none rounded-[10px] border-input px-3.5 py-2.5 text-[13.5px] leading-relaxed focus-visible:border-ring focus-visible:ring-ring/20"
                     />
                   </div>
 

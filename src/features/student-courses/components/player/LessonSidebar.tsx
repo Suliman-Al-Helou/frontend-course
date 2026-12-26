@@ -71,7 +71,7 @@ export function LessonSidebar({
       {/* Course Title and Progress Header */}
       <div className="p-4 border-b border-border bg-muted/20 space-y-3">
         <div>
-          <span className="text-[11px] font-semibold text-primary">فهرس المحتوى</span>
+          <span className="text-[11px] font-semibold text-primary-text">فهرس المحتوى</span>
           <h2 className="text-sm font-bold text-foreground truncate mt-0.5" title={courseTitle}>
             {courseTitle}
           </h2>
@@ -142,7 +142,7 @@ export function LessonSidebar({
                           aria-current={current ? "step" : undefined}
                           className={`min-h-[44px] flex items-center gap-3 px-4 py-2.5 text-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg ${
                             current
-                              ? "bg-primary/10 text-primary font-semibold border-s-2 border-primary"
+                              ? "bg-primary/15 text-primary-text font-semibold border-s-2 border-primary"
                               : "hover:bg-muted/60 text-foreground/80 hover:text-foreground"
                           }`}
                         >
@@ -159,9 +159,11 @@ export function LessonSidebar({
                               aria-hidden="true"
                             />
                           )}
-                          <span className="truncate flex-1 text-start">{lesson.title}</span>
+                          <span dir="auto" className="truncate flex-1 text-start">
+                            {lesson.title}
+                          </span>
                           {lesson.duration && (
-                            <span className="text-xs text-muted-foreground flex-shrink-0 font-mono">
+                            <span className="text-xs text-muted-foreground flex-shrink-0 whitespace-nowrap font-mono">
                               {lesson.duration}
                             </span>
                           )}
@@ -175,14 +177,16 @@ export function LessonSidebar({
                         type="button"
                         variant="ghost"
                         onClick={triggerLockedAlert}
-                        className="w-full min-h-[44px] justify-start gap-3 px-4 py-2.5 text-sm text-muted-foreground/60 hover:bg-muted/20 font-normal rounded-lg motion-reduce:transition-none"
+                        className="w-full min-h-[44px] justify-start gap-3 px-4 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 font-normal rounded-lg motion-reduce:transition-none"
                         aria-label={`${lesson.title} - درس مغلق، اضغط لمعرفة كيفية الفتح`}
                       >
                         <Lock
                           className="w-4 h-4 text-muted-foreground/50 flex-shrink-0"
                           aria-hidden="true"
                         />
-                        <span className="truncate flex-1 text-start">{lesson.title}</span>
+                        <span dir="auto" className="truncate flex-1 text-start">
+                          {lesson.title}
+                        </span>
                         <Badge
                           variant="outline"
                           size="sm"

@@ -129,7 +129,7 @@ export default function StudentDetailsModal({ student, isOpen, onClose }: Props)
       <ModalHeader
         title={student.name || "طالب بدون اسم"}
         description={
-          <span className="font-mono text-left block" dir="ltr">
+          <span className="font-mono text-start block" dir="ltr">
             {student.email}
           </span>
         }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FormField } from "../../_components/FormField";
 import { PasswordField } from "../../_components/PasswordField";
 import { FormError } from "../../_components/FormError";
@@ -70,8 +71,19 @@ export function RegisterForm({ form, fieldErrors, error, loading, updateField, o
 
       <p className="text-center text-xs text-muted-foreground pt-1 leading-relaxed">
         بإنشائك للحساب فإنك توافق على{" "}
-        <span className="text-foreground/80 font-medium">شروط الخدمة</span> و{" "}
-        <span className="text-foreground/80 font-medium">سياسة الخصوصية</span>
+        <Link
+          href="/terms"
+          className="text-foreground/80 font-medium hover:text-primary hover:underline focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm transition-colors"
+        >
+          شروط الخدمة
+        </Link>{" "}
+        و{" "}
+        <Link
+          href="/privacy"
+          className="text-foreground/80 font-medium hover:text-primary hover:underline focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm transition-colors"
+        >
+          سياسة الخصوصية
+        </Link>
       </p>
     </form>
   );

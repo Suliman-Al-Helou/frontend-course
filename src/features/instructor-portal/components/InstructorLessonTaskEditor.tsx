@@ -19,6 +19,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/moda
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import ConfirmModal from "@/components/shared/ConfirmModal";
 import {
   instructorPortalQueries,
@@ -254,8 +255,8 @@ export function InstructorLessonTaskEditor({
             <form id="task-editor-form" onSubmit={handleSave} className="space-y-6">
               {/* Task Integrity Notice Banner */}
               {existingTask && (existingTask.attempts_count ?? 0) > 0 && (
-                <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs leading-relaxed">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 rounded-xl border border-warning/30 bg-warning/10 text-foreground text-xs leading-relaxed">
+                  <AlertTriangle className="w-5 h-5 text-warning shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-bold">تنبيه النزاهة التعليمية (Task Integrity Notice)</p>
                     <p>
@@ -431,7 +432,7 @@ export function InstructorLessonTaskEditor({
                                     : "border-border/60 bg-muted/30"
                                 }`}
                               >
-                                <label className="flex items-center gap-2 cursor-pointer shrink-0">
+                                <Label className="flex items-center gap-2 cursor-pointer shrink-0">
                                   <input
                                     type="radio"
                                     name={`correct_${q.id || qIndex}`}
@@ -442,7 +443,7 @@ export function InstructorLessonTaskEditor({
                                   <span className="text-xs font-bold text-muted-foreground">
                                     {q.type === "true_false" ? opt : `الخيار ${optIdx + 1}`}
                                   </span>
-                                </label>
+                                </Label>
 
                                 {q.type === "mcq" ? (
                                   <Input
@@ -484,14 +485,14 @@ export function InstructorLessonTaskEditor({
                         <Label className="text-xs font-medium text-muted-foreground">
                           تفسير الإجابة (يظهر للطالب بعد تسليم المهمة لتعزيز الفهم)
                         </Label>
-                        <textarea
+                        <Textarea
                           placeholder="اشرح لماذا هذه هي الإجابة الصحيحة..."
                           value={q.explanation || ""}
                           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
                             handleExplanationChange(qIndex, e.target.value)
                           }
                           rows={2}
-                          className="w-full p-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
+                          className="min-h-0 p-2.5 text-xs resize-none"
                         />
                       </div>
                     </div>

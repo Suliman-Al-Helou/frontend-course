@@ -76,5 +76,19 @@
 
 ## Open
 
-- **`core.hooksPath` value discrepancy**: `docs/TESTING_PROTOCOL.md` Section 4 states `core.hooksPath = .vite-hooks/_`, while live `frontend-course/.git/config` uses `.vite-hooks`.
 - **Untested `main`-branch block**: The `main`/`master` direct-commit guard in `.vite-hooks/pre-commit` and `.githooks/pre-commit` has not been runtime-tested yet.
+
+### INC-007 — Continue Learning response contract drift
+
+- **Date** 2026-12-26
+- **Cause** Playback and cover fields were added to the response and handwritten client types while the OpenAPI response remained stale. The comparison gate compared two stale artifacts successfully.
+- **Fix** Synchronize the generated schema for this endpoint only and derive InProgressLesson from the generated operation. Document non-null list entries after filtering. Read last_position directly from its non-null integer column, removing the redundant null comparison.
+- **Regression guard** Keep response tests for 120 seconds, zero position and nullable covers alongside schema assertions for required fields and non-null list entries. Verify zero displays as 00:00. Run contract comparison after exporting schema changes.
+- **Evidence** The schema test failed before synchronization. Afterward 15 backend tests and 91 assertions passed, alongside Pint and PHPStan. Full export still produces six warnings in unrelated resources and changes unrelated routes, so only this generated response schema was applied.
+
+### INC-008 — Stale saved position after progress writes
+
+- **Date** 2026-12-26
+- **Cause** Successful progress saves invalidated dashboard queries but left the two-minute lesson progress cache fresh.
+- **Fix** Invalidate the lesson progress query after successful saves with refetchType none so returning observers refresh it without adding a request on every save.
+- **Verification** The regression assertion failed before the change. Verify LessonPage tests and repeat navigation with real playback before claiming end-to-end resume acceptance.

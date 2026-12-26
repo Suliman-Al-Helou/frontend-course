@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { notify } from "@/components/ui/sonner";
 import ConfirmModal from "@/components/shared/ConfirmModal";
@@ -177,13 +178,13 @@ export default function ManageFaqTab() {
                 <Label htmlFor="new-faq-a" className="text-xs font-semibold text-foreground">
                   الإجابة النموذجية *
                 </Label>
-                <textarea
+                <Textarea
                   id="new-faq-a"
                   rows={3}
                   value={newA}
                   onChange={(e) => setNewA(e.target.value)}
                   placeholder="اكتب الإجابة بوضوح ودقة للزوار..."
-                  className="w-full rounded-xl border border-border bg-background p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 resize-none transition-colors motion-reduce:transition-none"
+                  className="p-3 resize-none"
                   required
                 />
               </div>
@@ -244,7 +245,7 @@ export default function ManageFaqTab() {
                   <Button
                     variant="ghost"
                     onClick={() => setExpanded(isExpanded ? null : faq.id)}
-                    className="flex-1 h-auto p-0 flex items-center justify-between text-right text-sm font-bold text-foreground gap-3 hover:text-primary transition-colors focus-visible:outline-none focus-visible:underline hover:bg-transparent"
+                    className="flex-1 h-auto p-0 flex items-center justify-between text-start text-sm font-bold text-foreground gap-3 hover:text-primary transition-colors focus-visible:outline-none focus-visible:underline hover:bg-transparent"
                     aria-expanded={isExpanded}
                   >
                     <span className="truncate">{faq.question || "سؤال بدون عنوان"}</span>
@@ -294,12 +295,12 @@ export default function ManageFaqTab() {
                       >
                         الإجابة:
                       </Label>
-                      <textarea
+                      <Textarea
                         id={`faq-edit-a-${faq.id}`}
                         rows={3}
                         value={values.answer}
                         onChange={(e) => updateDraft(faq.id, "answer", e.target.value)}
-                        className="w-full rounded-xl border border-border bg-background p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 resize-none transition-colors motion-reduce:transition-none"
+                        className="p-3 resize-none"
                       />
                     </div>
 

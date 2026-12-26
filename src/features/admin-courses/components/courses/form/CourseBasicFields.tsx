@@ -139,7 +139,7 @@ export default function CourseBasicFields({
             <SelectContent className="rounded-xl">
               {(["published", "draft", "coming_soon"] as CourseStatus[]).map((st) => (
                 <SelectItem key={st} value={st}>
-                  <div className="flex flex-col text-right">
+                  <div className="flex flex-col text-start">
                     <span className="font-semibold text-xs">{STATUS_LABELS[st].label}</span>
                     <span className="text-[10px] text-muted-foreground">
                       {STATUS_LABELS[st].desc}

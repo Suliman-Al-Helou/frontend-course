@@ -8,7 +8,7 @@ export default function NotFound() {
       dir="rtl"
     >
       {/* Ambient background glow conforming to DESIGN.md */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 inset-x-0 mx-auto -translate-y-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-md w-full text-center py-12">
         {/* 404 Number - Responsive and scalable */}

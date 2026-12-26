@@ -163,7 +163,9 @@ jobs:
           NEXT_PUBLIC_API_URL: "http://127.0.0.1:8000/api"
         run: |
           npm run build
-          nohup npm run start -- -H 127.0.0.1 -p 3000 > /tmp/nextjs.log 2>&1 &
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          HOSTNAME=127.0.0.1 PORT=3000 nohup node .next/standalone/server.js > /tmp/nextjs.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000 >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:3000 >/dev/null
 

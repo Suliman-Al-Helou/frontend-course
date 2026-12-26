@@ -69,9 +69,9 @@ typography:
 rounded:
   sm: "6px"
   md: "10px"
-  lg: "12px"
-  xl: "16px"
-  2xl: "24px"
+  lg: "8px"
+  xl: "12px"
+  2xl: "16px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -83,21 +83,21 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.lg}"
-    padding: "0 24px"
+    rounded: "{rounded.xl}"
+    padding: "0 20px"
     height: "44px"
   button-primary-hover:
     opacity: "0.9"
   input-field:
     backgroundColor: "{colors.background-light}"
     textColor: "{colors.foreground-light}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xl}"
     padding: "0 16px"
     height: "44px"
   card-surface:
     backgroundColor: "{colors.card-light}"
     textColor: "{colors.card-foreground-light}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.2xl}"
     padding: "24px"
 ---
 
@@ -132,10 +132,14 @@ components:
 - **Pure White** (`--primary-foreground`: `oklch(1 0 0)`): نص أبيض نقي فوق خلفيات `primary`.
 - **Royal Glow** (`--ring`: `oklch(0.55 0.22 264)` بالوضع الفاتح / `oklch(0.62 0.21 264)` بالوضع المظلم): حلقة التركيز التفاعلية (`focus-visible`).
 
-### Secondary & Brand Accents
+### Semantic Status & Utility Tokens (`@theme inline`)
 
-- **Cyber Blue Mid** (`#2563eb` / `hsl(var(--blue-mid))`): لون العلامة التجارية التكميلي المستخدم في بطاقات الأكواد وشارات الـ Terminal.
-- **Glacier Blue Light** (`#60a5fa` / `hsl(var(--blue-light))`): تدرج مكمل لأيقونات الهوية وشعارات المسارات.
+تُعرَّف التوكنز الدلالية الإضافية في `src/app/globals.css` ضمن `@theme inline` وتُستخدم مباشرة عبر كلاسات Tailwind v4 (`bg-success`, `text-warning`, `border-destructive`):
+
+- **Success** (`--success`: `#1d8778` فاتح / `#2eb8a5` مظلم): حالات الإنجاز والنجاح.
+- **Warning** (`--warning`: `#dc8f09` فاتح / `#f6a823` مظلم): التنبيهات غير الحرجة.
+- **Destructive** (`--destructive`: `#dc2828` فاتح / `#e64d4d` مظلم، مع `--destructive-foreground`): الأخطاء والإجراءات الحرجة.
+- **Primary Hover** (`--primary-hover`: `oklch(0.44 0.27 264.121)` فاتح / `oklch(0.54 0.26 264.121)` مظلم): حالة التحويم للأزرار الأساسية.
 
 ### Named Color Tokens & Neutral Surfaces (OKLCH)
 
@@ -213,9 +217,11 @@ components:
 ## Shapes
 
 - **Corner Radius:**
-  - العناصر التفاعلية الصغيرة (Badges, Chips): `rounded-sm` (6px).
-  - الأزرار وحقول الإدخال (Buttons & Inputs): `rounded-lg` (12px) أو `rounded-xl` (12px/14px).
-  - البطاقات والحاويات الرئيسية (Cards & Modals): `rounded-2xl` (16px).
+  - `rounded-sm` (`6px` — `--radius-sm` في `globals.css`): العناصر والشارات المصغّرة.
+  - `rounded-md` (`10px` — `--radius-md` في `globals.css`): عناصر التحكم المتوسطة.
+  - `rounded-lg` (`8px`): الأزرار الصغيرة (`size="sm"` و `size="iconSm"`) والشارات (`shape="rounded"`).
+  - `rounded-xl` (`12px`): الأزرار الافتراضية (`Button`) وحقول الإدخال (`Input`).
+  - `rounded-2xl` (`16px`): البطاقات (`Card`) والنوافذ المنبثقة (`Modal`).
 - **Borders:** سمك الحدود ثابت دائماً عند `1px`؛ لا تستخدم حدوداً سميكة ملونة لتمييز البطاقات.
 
 ---
@@ -293,3 +299,134 @@ components:
 - **Don't** استخدام ألوان خام أو ثوابت مثل `text-gray-500` أو `bg-blue-600`؛ التزم بالتوكنز الدلالية (`text-muted-foreground`, `bg-primary`).
 - **Don't** وضع عناصر تفاعلية (`<a>` أو `<button>`) داخل وسم `<label>`.
 - **Don't** استخدام تأثيرات الزجاج المبالغ فيها (Heavy Glassmorphism) أو الظلال النيونية التي تشتت تجربة القراءة والتعلم.
+
+---
+
+## Golden Examples
+
+أمثلة TSX جاهزة للنسخ تستخدم مكونات `src/components/ui/` الفعلية والتوكنز الدلالية والخصائص المنطقية (`RTL`).
+
+### 1. Primary & Secondary Button (with `loading` / `aria-busy`)
+
+> يضبط مكون `Button` تلقائياً `disabled={disabled || loading}` و `aria-busy={loading || undefined}` ويعرض `<Loader2 />` عند تفعيل `loading`.
+
+```tsx
+import { Button } from "@/components/ui/button";
+
+export function ActionButtons({ isSubmitting }: { isSubmitting: boolean }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button type="submit" variant="default" loading={isSubmitting}>
+        {isSubmitting ? "جارٍ الحفظ..." : "حفظ التغييرات"}
+      </Button>
+      <Button type="button" variant="secondary" disabled={isSubmitting}>
+        إلغاء
+      </Button>
+    </div>
+  );
+}
+```
+
+### 2. RTL Form Field + BiDi Email Input + Error State
+
+```tsx
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+interface EmailFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}
+
+export function EmailField({ value, onChange, error }: EmailFieldProps) {
+  const errorId = "email-error";
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor="email">البريد الإلكتروني</Label>
+      <Input
+        id="email"
+        type="email"
+        dir="ltr"
+        autoComplete="email"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="name@example.com"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        className="text-left placeholder:text-right"
+      />
+      {error && (
+        <p id={errorId} role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+```
+
+### 3. Card Surface with Badge
+
+> يطبق مكون `Card` افتراضياً `bg-card border border-border rounded-2xl text-card-foreground shadow-xs`.
+
+```tsx
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+
+export function CourseSummaryCard() {
+  return (
+    <Card interactive className="flex flex-col">
+      <CardHeader>
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant="default">مسار متكامل</Badge>
+          <span className="text-xs text-muted-foreground">12 درساً</span>
+        </div>
+        <CardTitle className="mt-2">أساسيات هندسة البرمجيات</CardTitle>
+        <CardDescription>بناء أنظمة قابلة للتوسع باستخدام TypeScript وNext.js.</CardDescription>
+      </CardHeader>
+      <CardContent className="text-sm text-muted-foreground">
+        يتضمن تطبيقات عملية ومراجعات كود أسبوعية.
+      </CardContent>
+      <CardFooter className="mt-auto">
+        <Button href="/courses/software-engineering" variant="outline" className="w-full">
+          عرض تفاصيل المسار
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+```
+
+### 4. Page Section Container
+
+```tsx
+import type { ReactNode } from "react";
+
+interface PageSectionProps {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}
+
+export function PageSection({ title, description, children }: PageSectionProps) {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+      <header className="mb-8 space-y-2 text-start">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{title}</h2>
+        {description && <p className="max-w-2xl text-sm text-muted-foreground">{description}</p>}
+      </header>
+      {children}
+    </section>
+  );
+}
+```

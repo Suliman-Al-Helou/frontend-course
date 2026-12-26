@@ -80,6 +80,7 @@ export default function LessonRow({ lesson, onUpdate, onDelete }: Props) {
                 className="h-8 min-h-0 text-xs px-2.5 col-span-2 sm:col-span-1"
               />
               <Input
+                dir="ltr"
                 placeholder="رابط YouTube أو المعرف (ID)"
                 value={editVideoId}
                 onChange={(e) => setEditVideoId(e.target.value)}
@@ -124,9 +125,11 @@ export default function LessonRow({ lesson, onUpdate, onDelete }: Props) {
                   </span>
                 )}
                 {lesson.video_id ? (
-                  <span className="truncate max-w-[150px]">ID: {lesson.video_id}</span>
+                  <span dir="ltr" className="bidi-ltr font-mono truncate max-w-[150px]">
+                    ID: {lesson.video_id}
+                  </span>
                 ) : (
-                  <span className="text-amber-500 font-medium">بدون فيديو</span>
+                  <span className="text-warning font-medium">بدون فيديو</span>
                 )}
               </div>
             </div>
@@ -144,7 +147,7 @@ export default function LessonRow({ lesson, onUpdate, onDelete }: Props) {
                 onClick={() => setIsEditing(false)}
                 className="h-8 px-2.5 rounded-lg text-xs"
               >
-                <X className="w-3.5 h-3.5 ml-1" /> إلغاء
+                <X className="w-3.5 h-3.5 ms-1" /> إلغاء
               </Button>
               <Button
                 type="button"
@@ -152,7 +155,7 @@ export default function LessonRow({ lesson, onUpdate, onDelete }: Props) {
                 onClick={() => void handleSaveEdit()}
                 className="h-8 px-3 rounded-lg text-xs bg-primary text-primary-foreground"
               >
-                <Check className="w-3.5 h-3.5 ml-1" /> حفظ
+                <Check className="w-3.5 h-3.5 ms-1" /> حفظ
               </Button>
             </>
           ) : (
@@ -164,7 +167,7 @@ export default function LessonRow({ lesson, onUpdate, onDelete }: Props) {
                 onClick={() => setShowTaskEditor((prev) => !prev)}
                 className="h-8 px-2.5 rounded-lg text-xs font-medium"
               >
-                <ClipboardList className="w-3.5 h-3.5 ml-1" />
+                <ClipboardList className="w-3.5 h-3.5 ms-1" />
                 {showTaskEditor ? "إغلاق الاختبار" : "المهمة"}
               </Button>
 
@@ -196,7 +199,10 @@ export default function LessonRow({ lesson, onUpdate, onDelete }: Props) {
 
       {/* Delete Confirmation Alert */}
       {showDeleteConfirm && (
-        <div className="p-3 bg-destructive/10 border-t border-destructive/20 flex items-center justify-between gap-3 text-xs">
+        <div
+          role="alert"
+          className="p-3 bg-destructive/10 border-t border-destructive/20 flex items-center justify-between gap-3 text-xs"
+        >
           <span className="text-destructive font-medium">هل أنت متأكد من حذف هذا الدرس؟</span>
           <div className="flex items-center gap-2">
             <Button

@@ -114,7 +114,7 @@ export default function CourseSectionsModal({ course, isOpen, onClose }: Props) 
             disabled={createSection.isPending || !newSectionTitle.trim()}
             className="shrink-0"
           >
-            <Plus className="w-4 h-4 ml-1" />
+            <Plus className="w-4 h-4 ms-1" />
             إضافة قسم
           </Button>
         </form>

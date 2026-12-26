@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Layers, Sparkles, DollarSign } from "lucide-react";
 import { notify } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Modal, ModalHeader, ModalBody } from "@/components/ui/modal";
 import { instructorQueries } from "@/features/instructors";
 import {
@@ -224,16 +226,16 @@ export default function CourseFormModal({ course, isOpen, onClose }: Props) {
 
               {/* وصف الكورس */}
               <div className="space-y-1.5">
-                <label htmlFor="course-desc-field" className="text-sm font-medium text-foreground">
+                <Label htmlFor="course-desc-field" className="text-sm font-medium text-foreground">
                   نبذة وصفية للكورس
-                </label>
-                <textarea
+                </Label>
+                <Textarea
                   id="course-desc-field"
                   rows={4}
                   placeholder="اكتب نبذة مختصرة وشاملة عن محتوى الكورس والمهارات المكتسبة..."
                   value={form.description}
                   onChange={(e) => setField("description", e.target.value)}
-                  className="w-full rounded-xl border border-input bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none transition-all"
+                  className="p-3 resize-none"
                 />
               </div>
             </div>
@@ -295,7 +297,10 @@ export default function CourseFormModal({ course, isOpen, onClose }: Props) {
           )}
 
           {generalError && (
-            <div className="text-destructive text-xs bg-destructive/10 border border-destructive/20 p-3 rounded-xl font-medium">
+            <div
+              role="alert"
+              className="text-destructive text-xs bg-destructive/10 border border-destructive/20 p-3 rounded-xl font-medium"
+            >
               {generalError}
             </div>
           )}

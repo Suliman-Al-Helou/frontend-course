@@ -218,7 +218,7 @@ export default function CTASection() {
                     tile.kind === "brand" ? (
                       <div
                         key={`${row.d}-brand-${idx}`}
-                        className="flex aspect-[960/510] w-[260px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-sky-400/25 bg-gradient-to-br from-[#0b1b4a] via-[#09122c] to-[#060914] p-4 text-left shadow-lg sm:w-[300px]"
+                        className="flex aspect-[960/510] w-[260px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-sky-400/25 bg-gradient-to-br from-[#0b1b4a] via-[#09122c] to-[#060914] p-4 text-start shadow-lg sm:w-[300px]"
                       >
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1.5 text-white">
@@ -241,7 +241,7 @@ export default function CTASection() {
                     ) : (
                       <div
                         key={`${row.d}-${tile.name}-${idx}`}
-                        className={`flex aspect-[960/510] w-[260px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${tile.bg} p-4 text-left shadow-lg sm:w-[300px]`}
+                        className={`flex aspect-[960/510] w-[260px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${tile.bg} p-4 text-start shadow-lg sm:w-[300px]`}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -257,7 +257,7 @@ export default function CTASection() {
                           </div>
                           <span className="font-mono text-[9px] text-white/35">FutureHouse</span>
                         </div>
-                        <pre className="overflow-hidden rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 font-mono text-[9.5px] leading-[1.45] text-zinc-200/90">
+                        <pre className="overflow-hidden rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 font-mono text-[9.5px] leading-[1.45] text-white/85">
                           <code>{tile.code}</code>
                         </pre>
                       </div>
@@ -288,7 +288,7 @@ export default function CTASection() {
                 <span className="text-sky-300">الوقت المثالي هو الآن</span>
               </h2>
             </RevealTitle>
-            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-[1.7] text-zinc-300 sm:text-[16px]">
+            <p className="mx-auto mt-4 max-w-xl text-[15px] leading-[1.7] text-white/75 sm:text-[16px]">
               اختر مسارك، قدّم طلب الانضمام، وابدأ التعلم بعد تفعيل التسجيل. دروس مرتّبة، تطبيق عملي،
               ومتابعة لتقدمك في مكان واحد.
             </p>

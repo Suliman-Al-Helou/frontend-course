@@ -1,6 +1,6 @@
 # Course Reviews & Ratings
 
-**Status:** In Progress  
+**Status:** Completed
 **Repos:** `backendCourse`, `frontend-course`
 
 ---

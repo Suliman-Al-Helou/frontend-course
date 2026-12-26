@@ -322,12 +322,13 @@ export async function createCourseLesson(
   payload: {
     title: string;
     video_id: string;
+    video_provider?: "youtube" | "hls" | "bunny" | "cloudflare";
     duration: number;
     order: number;
     is_preview: boolean;
   },
 ): Promise<AdminLesson> {
-  const requestBody: RawLessonRequest = payload;
+  const requestBody: RawLessonRequest & { video_provider?: string } = payload;
   const { data } = await api.post<
     operations["lesson.store"]["responses"][201]["content"]["application/json"]
   >(`/admin/sections/${sectionId}/lessons`, requestBody);

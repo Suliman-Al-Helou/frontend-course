@@ -674,6 +674,32 @@ describe("LessonPage (Track B: Auto-enroll, Cache Invalidation, Retry & Invalid 
     });
   });
 
+  it("does not refetch lessonTask on intermediate progress updates when task is not unlocked", async () => {
+    mocks.saveLessonProgress.mockResolvedValue({
+      watched_percent: 25,
+      completed: false,
+      task_unlocked: false,
+    });
+    const invalidateSpy = vi.spyOn(queryClient, "invalidateQueries");
+
+    await renderPage();
+    invalidateSpy.mockClear();
+
+    const onProgress = mocks.videoPlayerProps?.onProgress as (p: number, pos: number) => void;
+    await act(async () => {
+      onProgress(25, 45);
+      await flushPromises();
+    });
+
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.lessonTask(20).queryKey,
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: studentCourseQueries.lessonProgress(20).queryKey,
+      refetchType: "none",
+    });
+  });
+
   it("renders prev/next lesson navigation buttons with at least 44px touch target", async () => {
     mocks.params = { courseId: "10", lessonId: "21" };
     mocks.getCourseById.mockResolvedValueOnce({

@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { instructorPortalQueries } from "../queries/instructor-portal.queries";
 import type { EngagementStatus } from "../types";
 
 const STATUS_LABELS: Record<EngagementStatus, { label: string; badgeClass: string }> = {
   completed: {
     label: "مكتمل",
-    badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    badgeClass: "bg-success/10 text-success border-success/20",
   },
   active: {
     label: "نشط",
@@ -20,7 +22,7 @@ const STATUS_LABELS: Record<EngagementStatus, { label: string; badgeClass: strin
   },
   at_risk: {
     label: "شبه خامل",
-    badgeClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    badgeClass: "bg-warning/10 text-warning border-warning/20",
   },
   stalled: {
     label: "خامل / متوقف",
@@ -37,7 +39,7 @@ export function formatDropOffTimestamp(seconds: number | null): string {
 
 export function InstructorStallDetectionPanel({ courseId }: { courseId: number | string }) {
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useQuery(
+  const { data, isLoading, isError, refetch } = useQuery(
     instructorPortalQueries.stallDetection(courseId, page),
   );
 
@@ -58,9 +60,19 @@ export function InstructorStallDetectionPanel({ courseId }: { courseId: number |
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+        className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-destructive"
       >
-        تعذر تحميل بيانات اكتشاف التوقف حالياً.
+        <span>تعذر تحميل بيانات اكتشاف التوقف حالياً.</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void refetch()}
+          className="min-h-[44px] gap-2 shrink-0 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        >
+          <RefreshCw className="w-4 h-4" aria-hidden="true" />
+          <span>إعادة المحاولة</span>
+        </Button>
       </div>
     );
   }

@@ -2,6 +2,12 @@ import axios, { AxiosError } from "axios";
 import { notify } from "@/lib/toast";
 import { ERROR_CODES } from "@/lib/errors/codes";
 
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    silentForbidden?: boolean;
+  }
+}
+
 const isServer = typeof window === "undefined";
 
 /**
@@ -64,8 +70,8 @@ api.interceptors.response.use(
       }
 
       case 403: {
-        // Authorization Denied: إظهار التنبيه الموحد للمنع الصريح
-        if (!isServer) {
+        // Authorization Denied: إظهار التنبيه الموحد للمنع الصريح ما لم يعالج المستدعي الخطأ بصمت
+        if (!isServer && !error.config?.silentForbidden) {
           const forbiddenMessage = data?.message || ERROR_CODES.SYS_FORBIDDEN;
           notify.error(forbiddenMessage);
         }

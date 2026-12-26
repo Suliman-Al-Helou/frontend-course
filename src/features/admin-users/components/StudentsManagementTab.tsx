@@ -240,7 +240,7 @@ export default function StudentsManagementTab() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-muted/40 text-right border-b border-border">
+              <tr className="bg-muted/40 text-start border-b border-border">
                 <th className="px-5 py-3.5 text-xs font-semibold text-muted-foreground">الطالب</th>
                 <th className="px-5 py-3.5 text-xs font-semibold text-muted-foreground">
                   البريد الإلكتروني
@@ -251,7 +251,7 @@ export default function StudentsManagementTab() {
                 <th className="px-5 py-3.5 text-xs font-semibold text-muted-foreground">
                   تاريخ الانضمام
                 </th>
-                <th className="px-5 py-3.5 text-xs font-semibold text-muted-foreground text-left">
+                <th className="px-5 py-3.5 text-xs font-semibold text-muted-foreground text-end">
                   الإجراءات
                 </th>
               </tr>
@@ -305,7 +305,7 @@ export default function StudentsManagementTab() {
                       </td>
 
                       <td
-                        className="px-5 py-4 text-xs font-mono text-muted-foreground text-left"
+                        className="px-5 py-4 text-xs font-mono text-muted-foreground text-start"
                         dir="ltr"
                       >
                         {student.email}
@@ -343,7 +343,7 @@ export default function StudentsManagementTab() {
                           : "—"}
                       </td>
 
-                      <td className="px-5 py-4 text-left">
+                      <td className="px-5 py-4 text-end">
                         <div className="flex items-center justify-end gap-2">
                           <Button
                             type="button"

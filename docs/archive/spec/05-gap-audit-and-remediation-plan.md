@@ -3,7 +3,7 @@
 **تاريخ التدقيق:** 23 نوفمبر 2026  
 **المشروع:** Future House Academy (`frontend-course` & `backendCourse`)  
 **المرحلة المستهدفة:** Phase 5 — Frontend Shell, Role Guards & VideoDelivery Playback Contract  
-**المرجع الأساسي:** [05-frontend-shell-and-playback-contract.md](file:///home/suliman/Documents/courses/frontend-course/docs/spec/05-frontend-shell-and-playback-contract.md)  
+**المرجع الأساسي:** [05-frontend-shell-and-playback-contract.md](file:///home/suliman/Documents/courses/frontend-course/docs/archive/spec/05-frontend-shell-and-playback-contract.md)
 **الحالة:** معتمد للتنفيذ الفوري الإلزامي  
 
 ---

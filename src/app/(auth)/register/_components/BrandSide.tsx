@@ -7,14 +7,14 @@ export function BrandSide() {
     <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden flex-col justify-between p-12 bg-login-signup-background border-e border-white/5">
       {/* Decorative ambient gradients */}
       <div className="absolute inset-0 opacity-15 pointer-events-none">
-        <div className="absolute top-16 right-16 w-72 h-72 rounded-full bg-primary blur-3xl" />
-        <div className="absolute bottom-24 left-10 w-80 h-80 rounded-full bg-blue-mid blur-3xl" />
+        <div className="absolute top-16 start-16 w-72 h-72 rounded-full bg-primary blur-3xl" />
+        <div className="absolute bottom-24 end-10 w-80 h-80 rounded-full bg-primary/80 blur-3xl" />
       </div>
 
       {/* Brand Header */}
       <div className="relative z-10 flex items-center justify-between">
         <Link href="/" className="inline-flex items-center gap-2.5 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-mid to-blue-light flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
             <Code2 className="w-5 h-5 text-white" />
           </div>
           <span className="text-xl font-bold tracking-tight text-white">

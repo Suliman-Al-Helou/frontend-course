@@ -34,7 +34,7 @@ Run the layers matching the scope of the feature under test:
 - **Static Analysis**: `vendor/bin/phpstan analyse --memory-limit=1G`
 - **Full Test Suite**: `php artisan test`
 - **Authorization Matrix Check**: Confirm every route under `routes/api.php` has `(guest, student, admin)` coverage in `tests/Feature/Auth/RoleEndpointMatrixTest.php`.
-- **Performance / N+1 Check** *(when touching list/analytics/media queries)*: Run `QueryBudgetTest` and relevant `tests/k6/*.js` script (`p(95) < 500ms`).
+- **Performance / N+1 Check** *(when touching list/analytics/media queries)*: Run `QueryBudgetTest` and relevant `tests/K6/*.js` script (`p(95) < 500ms`).
 
 ### Layer B — Cross-Repo Contract Parity
 - Whenever backend routes, `FormRequest` validation, or `API Resource` fields change:
@@ -64,8 +64,8 @@ A `git commit` is **BLOCKED** until all of the following exit `0`:
   - **Backend**: `vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G && php artisan test`
 
 ### Local Hook Enforcement
-- **Frontend**: `.vite-hooks/pre-commit` (invoked automatically via `core.hooksPath = .vite-hooks/_`).
-- **Backend**: `.githooks/pre-commit` (enable once per clone with `git config core.hooksPath .githooks`).
+- **Frontend**: `.vite-hooks/pre-commit` (invoked automatically via `core.hooksPath = .vite-hooks`).
+- **Backend**: `.githooks/pre-commit` (enable once per clone with `git config core.hooksPath .githooks`; runs `vendor/bin/pint --test`, `vendor/bin/phpstan analyse --memory-limit=1G`, and `php artisan test` on code changes).
 
 ---
 

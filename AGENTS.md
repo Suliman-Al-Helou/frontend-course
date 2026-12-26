@@ -205,6 +205,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Engineering & Security Standards
 
+Read [agent lessons](docs/AI_LESSONS.md) before writing specs, designing data-driven UI, changing contracts or planning tests. Apply the relevant rules and record each new lesson there as a command with a failure case and a verification step.
+
 Before declaring any task complete, you MUST verify:
 
 1. **Impact Analysis**: Search (`grep`) for all references and subclasses of any Resource, Service, or Model you modify.
@@ -227,3 +229,12 @@ Before declaring any task complete, you MUST verify:
 - **Milestone Tag Stop-Gate**: When a major change (defined in `docs/TESTING_PROTOCOL.md`) merges to `main`, STOP and ask for approval to create a matching `vX.Y.Z` annotated tag on both repos.
 - **Living Workflow**: Append new rules to `docs/FEATURE_WORKFLOW.md` as they are discovered.
 - **Evidence-Grounded Proposals Only**: Base every suggestion, next step, or recommendation strictly on verified project files (`docs/FEATURE_WORKFLOW.md`, `docs/TESTING_PROTOCOL.md`, `docs/INCIDENT_LOG.md`, `docs/adr/`, `docs/features/`, `docs/specs/`, and source code) — never propose unverified assumptions or invented work groupings.
+- **Design System Engineering Rules**: Before creating or modifying any UI, component, layout, or style, read and strictly follow `docs/DESIGN_SYSTEM_RULES.md` alongside `DESIGN.md` (Tailwind v4 `@theme inline` / OKLCH semantic tokens, `src/components/ui/` primitives, RTL logical properties, zero new raw colors/hex). After every UI edit (new or existing feature), **automatically run `npm run check:design`** and report the exact pass/fail results and counts (`rawColorClasses`, `hardcodedHex`, `physicalDirection`) to the user; if debt decreased, offer or run `node scripts/check-design-tokens.mjs --update-baseline`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

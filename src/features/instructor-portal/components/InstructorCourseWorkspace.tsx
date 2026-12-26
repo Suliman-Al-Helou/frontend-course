@@ -147,12 +147,14 @@ export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspac
       </div>
 
       {/* Horizontal Tabs Navigation */}
-      <div className="border-b border-border">
-        <nav className="flex space-x-2 rtl:space-x-reverse" aria-label="تبويبات إدارة المقرر">
+      <div className="border-b border-border overflow-x-auto">
+        <nav role="tablist" className="flex gap-2 min-w-max" aria-label="تبويبات إدارة المقرر">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "curriculum"}
             onClick={() => setActiveTab("curriculum")}
-            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 shrink-0 whitespace-nowrap ${
               activeTab === "curriculum"
                 ? "border-primary text-primary font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
@@ -164,8 +166,10 @@ export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspac
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "metadata"}
             onClick={() => setActiveTab("metadata")}
-            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 shrink-0 whitespace-nowrap ${
               activeTab === "metadata"
                 ? "border-primary text-primary font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
@@ -177,8 +181,10 @@ export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspac
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "students"}
             onClick={() => setActiveTab("students")}
-            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 shrink-0 whitespace-nowrap ${
               activeTab === "students"
                 ? "border-primary text-primary font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
@@ -190,8 +196,10 @@ export function InstructorCourseWorkspace({ courseId }: InstructorCourseWorkspac
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === "stall-detection"}
             onClick={() => setActiveTab("stall-detection")}
-            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            className={`min-h-[44px] px-5 py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 shrink-0 whitespace-nowrap ${
               activeTab === "stall-detection"
                 ? "border-primary text-primary font-bold"
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"

@@ -52,7 +52,7 @@ export default function CoursePricingMediaFields({
             dir="ltr"
             value={rating}
             onChange={(e) => onRatingChange(Number.parseFloat(e.target.value) || 0)}
-            className="font-mono text-right"
+            className="font-mono text-end"
           />
         </div>
 
@@ -68,14 +68,14 @@ export default function CoursePricingMediaFields({
               disabled={isPublic}
               value={price}
               onChange={(e) => onPriceChange(Math.max(0, Number.parseFloat(e.target.value) || 0))}
-              className="pl-8 font-mono text-right"
+              className="ps-8 font-mono text-end"
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-bold">
+            <span className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-bold">
               $
             </span>
           </div>
           {isPublic && (
-            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+            <p className="text-[11px] text-success font-medium">
               هذا الكورس مجاني ومتاح للعامة، السعر مقفل على 0$
             </p>
           )}
@@ -101,7 +101,7 @@ export default function CoursePricingMediaFields({
           onChange={(e) =>
             onDurationChange(Math.max(0, Number.parseInt(e.target.value, 10) || 0) * 60)
           }
-          className="font-mono text-right"
+          className="font-mono text-end"
         />
       </div>
 
@@ -119,7 +119,7 @@ export default function CoursePricingMediaFields({
               onCoverImageChange(e.target.value);
               setImageLoadError(false);
             }}
-            className="font-mono text-left"
+            className="font-mono text-start pe-12"
           />
           {coverImage && (
             <Button
@@ -130,7 +130,7 @@ export default function CoursePricingMediaFields({
                 onCoverImageChange("");
                 setImageLoadError(false);
               }}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] text-muted-foreground hover:text-destructive hover:bg-destructive/10"
               aria-label="مسح رابط الصورة"
               title="مسح رابط الصورة"
             >

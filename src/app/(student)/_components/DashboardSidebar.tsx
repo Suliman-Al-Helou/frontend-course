@@ -40,9 +40,22 @@ export default function DashboardSidebar({ open, onClose }: Props) {
 
   if (isLoading) {
     return (
-      <div className="text-muted-foreground text-sm animate-pulse motion-reduce:animate-none">
-        جارٍ التحقق...
-      </div>
+      <aside
+        id="student-mobile-sidebar"
+        aria-label="جارٍ تحميل القائمة الجانبية"
+        className="w-64 h-screen bg-card border-e border-border flex flex-col p-4 space-y-4"
+      >
+        <div className="h-8 w-28 rounded-lg bg-muted animate-pulse motion-reduce:animate-none" />
+        <div className="flex-1 space-y-2 pt-4">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              className="h-11 w-full rounded-xl bg-muted animate-pulse motion-reduce:animate-none"
+            />
+          ))}
+        </div>
+        <div className="h-11 w-full rounded-xl bg-muted animate-pulse motion-reduce:animate-none" />
+      </aside>
     );
   }
 
@@ -57,6 +70,7 @@ export default function DashboardSidebar({ open, onClose }: Props) {
       )}
 
       <aside
+        id="student-mobile-sidebar"
         className={`
         fixed top-0 start-0 z-50 w-64 h-screen bg-card border-e border-border
         flex flex-col transform transition-transform duration-300 motion-reduce:transition-none
@@ -65,7 +79,7 @@ export default function DashboardSidebar({ open, onClose }: Props) {
       `}
       >
         <div className="flex items-center justify-between p-5 border-b border-border">
-          <div className="font-bold text-primary text-lg">
+          <div className="font-bold text-primary-text text-lg">
             لوحة
             <span className="text-foreground ms-1">الطالب</span>
           </div>
@@ -111,6 +125,7 @@ export default function DashboardSidebar({ open, onClose }: Props) {
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
+                aria-current={active ? "page" : undefined}
                 className={`
                   flex items-center gap-3 px-4 py-3 min-h-[44px] rounded-xl text-sm font-medium transition-colors motion-reduce:transition-none
                   ${

@@ -20,7 +20,11 @@ interface CourseLookup {
 }
 
 function ExamRow({ exam, courseInfo }: { exam: ExamResult; courseInfo?: CourseLookup }) {
-  const reviewHref = `/dashboard/exams/${exam.attempt_id}`;
+  const courseId = exam.course_id || courseInfo?.id;
+  const reviewHref =
+    courseId && exam.lesson_id
+      ? `/courses/${courseId}/lessons/${exam.lesson_id}`
+      : "/dashboard/tasks";
   const lessonNumber = exam.lesson_number;
 
   return (
@@ -46,14 +50,18 @@ function ExamRow({ exam, courseInfo }: { exam: ExamResult; courseInfo?: CourseLo
         {/* Lesson name + number + date (NO course name text) */}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
+            <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary-text">
               درس {lessonNumber}
             </span>
-            <p className="truncate text-sm font-semibold text-foreground">{exam.lesson}</p>
+            <p dir="auto" className="truncate text-sm font-semibold text-foreground">
+              {exam.lesson}
+            </p>
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="size-3.5 shrink-0" aria-hidden />
-            <span className="font-mono tabular-nums">{exam.date}</span>
+            <span dir="ltr" className="bidi-ltr font-mono tabular-nums">
+              {exam.date}
+            </span>
           </p>
         </div>
       </div>
@@ -67,7 +75,7 @@ function ExamRow({ exam, courseInfo }: { exam: ExamResult; courseInfo?: CourseLo
         </Badge>
         <Link
           href={reviewHref}
-          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] border border-border bg-background px-2.5 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[10px] border border-border bg-background px-3 text-[11.5px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {exam.passed ? "عرض الأسئلة" : "مراجعة وإعادة"}
           <ArrowLeft className="h-3 w-3" aria-hidden="true" />
@@ -124,7 +132,7 @@ export default function ExamResults() {
               </ul>
               <div className="flex items-center justify-between border-t border-border bg-muted/40 px-5 py-4">
                 <span className="text-xs text-muted-foreground">{LABELS.exams.passRate}</span>
-                <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-sm font-semibold tabular-nums text-primary">
+                <span className="rounded-full bg-primary/15 px-3 py-1 font-mono text-sm font-semibold tabular-nums text-primary-text">
                   {passRate}%
                 </span>
               </div>

@@ -75,7 +75,7 @@ export default function DeleteStudentDialog({
             className="block text-xs font-semibold text-foreground"
           >
             لتأكيد الحذف، يرجى كتابة{" "}
-            <span className="font-mono text-destructive underline select-all">
+            <span dir="ltr" className="bidi-ltr font-mono text-destructive underline select-all">
               {targetIdentifier}
             </span>{" "}
             في الحقل أدناه:
@@ -110,7 +110,7 @@ export default function DeleteStudentDialog({
           loading={isDeleting}
           className="flex-1"
         >
-          <Trash2 className="w-4 h-4 ml-1.5" />
+          <Trash2 className="w-4 h-4 ms-1.5" />
           أعي العواقب، احذف الحساب
         </Button>
       </ModalFooter>

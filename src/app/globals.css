@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "tailwindcss-animate";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -10,6 +11,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.17 0.005 286);
   --primary: oklch(0.485 0.291 264.121);
+  --primary-text: oklch(0.485 0.291 264.121);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.955 0.002 286);
   --secondary-foreground: oklch(0.17 0.005 286);
@@ -21,17 +23,17 @@
   --input: oklch(0.89 0.003 286);
   --ring: oklch(0.55 0.22 264);
 
-  --success: #1d8778;
-  --warning: #dc8f09;
-  --destructive: #dc2828;
-  --destructive-foreground: #ffffff;
+  --success: oklch(0.47 0.095 180.7);
+  --warning: oklch(0.712 0.152 71);
+  --destructive: oklch(0.579 0.214 27.2);
+  --destructive-foreground: oklch(1 0 0);
   --primary-hover: oklch(0.44 0.27 264.121);
 
-  --login-signup-background: #0c0f18;
+  --login-signup-background: oklch(0.17 0.02 270);
 }
 
 .dark {
-  --login-signup-background: #0c0f18;
+  --login-signup-background: oklch(0.17 0.02 270);
   --background: oklch(0.115 0.002 286);
   --foreground: oklch(0.975 0.002 286);
   --card: oklch(0.158 0.003 286);
@@ -39,6 +41,7 @@
   --popover: oklch(0.18 0.004 286);
   --popover-foreground: oklch(0.975 0.002 286);
   --primary: oklch(0.485 0.291 264.121);
+  --primary-text: oklch(0.72 0.16 264.121);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.21 0.004 286);
   --secondary-foreground: oklch(0.975 0.002 286);
@@ -50,10 +53,37 @@
   --input: oklch(0.27 0.004 286);
   --ring: oklch(0.62 0.21 264);
 
-  --success: #2eb8a5;
-  --warning: #f6a823;
-  --destructive: #e64d4d;
-  --destructive-foreground: #0b111e;
+  --success: oklch(0.707 0.117 181.3);
+  --warning: oklch(0.788 0.159 73.8);
+  --destructive: oklch(0.632 0.19 24.3);
+  --destructive-foreground: oklch(0.179 0.029 264.7);
+  --primary-hover: oklch(0.54 0.26 264.121);
+}
+
+.g3-island {
+  color-scheme: dark;
+  --background: oklch(0.115 0.002 286);
+  --foreground: oklch(0.975 0.002 286);
+  --card: oklch(0.158 0.003 286);
+  --card-foreground: oklch(0.975 0.002 286);
+  --popover: oklch(0.18 0.004 286);
+  --popover-foreground: oklch(0.975 0.002 286);
+  --primary: oklch(0.485 0.291 264.121);
+  --primary-text: oklch(0.72 0.16 264.121);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.21 0.004 286);
+  --secondary-foreground: oklch(0.975 0.002 286);
+  --muted: oklch(0.19 0.004 286);
+  --muted-foreground: oklch(0.68 0.008 286);
+  --accent: oklch(0.21 0.004 286);
+  --accent-foreground: oklch(0.975 0.002 286);
+  --border: oklch(0.24 0.004 286);
+  --input: oklch(0.27 0.004 286);
+  --ring: oklch(0.62 0.21 264);
+  --success: oklch(0.707 0.117 181.3);
+  --warning: oklch(0.788 0.159 73.8);
+  --destructive: oklch(0.632 0.19 24.3);
+  --destructive-foreground: oklch(0.179 0.029 264.7);
   --primary-hover: oklch(0.54 0.26 264.121);
 }
 
@@ -67,6 +97,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -86,6 +117,9 @@
 
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
 
   --font-arabic: var(--font-ibm-plex-sans-arabic), ui-sans-serif, system-ui, sans-serif;
 }

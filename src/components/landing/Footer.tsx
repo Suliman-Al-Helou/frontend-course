@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Instagram, Mail, MessageCircle, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -295,7 +295,7 @@ function ThemeSwitcher() {
             aria-label={label}
             title={label}
             onClick={() => handleChange(id)}
-            className={`flex h-7 w-7 items-center justify-center rounded-full transition-all cursor-pointer ${
+            className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-all motion-reduce:transition-none cursor-pointer ${
               active
                 ? "bg-card text-foreground shadow-sm ring-1 ring-border"
                 : "text-muted-foreground hover:text-foreground"
@@ -319,7 +319,7 @@ function Brand() {
       >
         <LogoIcon size={36} />
         <span className="bidi-ltr text-[18px] font-bold tracking-tight text-foreground">
-          Future<span className="text-primary">House</span>
+          Future<span className="text-primary-text">House</span>
         </span>
       </Link>
       <p className="mt-4 max-w-[260px] text-[13px] leading-relaxed text-muted-foreground">
@@ -334,7 +334,7 @@ function Brand() {
             aria-label={label}
             title={label}
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -347,8 +347,32 @@ function Brand() {
 }
 
 function CoursesColumn() {
+  const columnRef = useRef<HTMLDivElement>(null);
+  const [shouldFetch, setShouldFetch] = useState(false);
+
+  useEffect(() => {
+    if (shouldFetch) return;
+    const el = columnRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setShouldFetch(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldFetch(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldFetch]);
+
   const { data: topCourses = [], isPending } = useQuery({
     ...courseQueries.list(),
+    enabled: shouldFetch,
     select: (allCourses) =>
       allCourses.slice(0, 5).map((course) => ({
         id: Number(course.id),
@@ -357,7 +381,7 @@ function CoursesColumn() {
   });
 
   return (
-    <div>
+    <div ref={columnRef}>
       <h3 className="mb-3.5 text-[12.5px] font-semibold text-foreground">أبرز الكورسات</h3>
       {isPending ? (
         <div className="space-y-3" aria-hidden="true">

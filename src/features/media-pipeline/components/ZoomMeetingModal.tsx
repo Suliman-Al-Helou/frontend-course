@@ -6,6 +6,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from "@/components/ui/moda
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -211,7 +212,7 @@ export default function ZoomMeetingModal({
               onChange={(e) => setZoomLink(e.target.value)}
               placeholder="https://zoom.us/j/..."
               disabled={isSubmitting}
-              className="text-left font-mono"
+              className="text-start font-mono"
             />
           </div>
 
@@ -267,14 +268,14 @@ export default function ZoomMeetingModal({
               <FileText className="w-3.5 h-3.5 text-muted-foreground" />
               <span>ملاحظات أو أجندة الجلسة (اختياري)</span>
             </Label>
-            <textarea
+            <Textarea
               id="zoom-modal-desc-input"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="اكتب نقاط النقاش أو شروط الحضور..."
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-border bg-background p-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 resize-none transition-colors motion-reduce:transition-none"
+              className="p-3 resize-none"
             />
           </div>
         </ModalBody>

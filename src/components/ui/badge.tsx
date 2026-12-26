@@ -11,18 +11,16 @@ const badgeVariants = cva(
       variant: {
         default: "border border-primary/20 bg-primary/10 text-primary",
         primary: "border border-primary/20 bg-primary/10 text-primary",
-        success:
-          "border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-        warning: "border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+        success: "border border-success/20 bg-success/10 text-success",
+        warning: "border border-warning/20 bg-warning/10 text-warning",
         destructive: "border border-destructive/20 bg-destructive/10 text-destructive",
-        info: "border border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-400",
-        hot: "border border-orange-500/20 bg-orange-500/15 text-orange-600 dark:text-orange-400",
+        info: "border border-primary/20 bg-primary/10 text-primary",
+        hot: "border border-warning/30 bg-warning/15 text-warning",
         secondary: "border border-border bg-muted text-muted-foreground",
         outline: "border border-border bg-transparent text-foreground",
         // Backward compatibility
         upcoming: "border border-primary/20 bg-primary/15 text-primary",
-        attended:
-          "border border-emerald-500/20 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+        attended: "border border-success/20 bg-success/15 text-success",
         missed: "border border-destructive/20 bg-destructive/15 text-destructive",
       },
       shape: {

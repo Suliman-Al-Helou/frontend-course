@@ -85,7 +85,7 @@ export default async function InstructorSupportPage() {
                 value={`faq-${index}`}
                 className="border-b border-border/60 last:border-0"
               >
-                <AccordionTrigger className="text-right text-sm sm:text-base font-semibold text-foreground hover:text-primary transition-colors py-4">
+                <AccordionTrigger className="text-start text-sm sm:text-base font-semibold text-foreground hover:text-primary transition-colors py-4">
                   {faq.q}
                 </AccordionTrigger>
                 <AccordionContent className="text-xs sm:text-sm text-muted-foreground leading-relaxed pb-4">

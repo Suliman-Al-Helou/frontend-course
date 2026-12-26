@@ -49,7 +49,7 @@ export function CourseHero({
           : `${course.lessons} درساً`;
 
   return (
-    <header className="bg-gradient-to-br from-blue-deep to-blue-mid pt-24 pb-8">
+    <header className="bg-login-signup-background pt-24 pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/courses"

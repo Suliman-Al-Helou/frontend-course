@@ -89,7 +89,7 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
         aria-label={accessibleAlt}
         className={cn(
           "relative inline-flex shrink-0 items-center justify-center overflow-hidden font-bold select-none",
-          "bg-primary/10 text-primary transition-colors motion-reduce:transition-none",
+          "bg-primary/15 text-primary-text transition-colors motion-reduce:transition-none",
           sizeClasses[size],
           shapeClasses[shape],
           bordered && "border border-border/70",

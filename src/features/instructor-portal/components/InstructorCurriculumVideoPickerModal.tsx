@@ -146,7 +146,7 @@ export function InstructorCurriculumVideoPickerModal({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <LinkIcon className="w-4 h-4 text-red-500" aria-hidden="true" />
+            <LinkIcon className="w-4 h-4 text-destructive" aria-hidden="true" />
             <span>رابط مباشر (Direct URL)</span>
           </button>
 
@@ -159,7 +159,7 @@ export function InstructorCurriculumVideoPickerModal({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Youtube className="w-4 h-4 text-red-600 fill-current" aria-hidden="true" />
+            <Youtube className="w-4 h-4 text-destructive fill-current" aria-hidden="true" />
             <span>قائمة تشغيل المقرر (Playlist)</span>
           </button>
         </div>
@@ -183,7 +183,7 @@ export function InstructorCurriculumVideoPickerModal({
                   autoFocus
                 />
                 <div className="absolute inset-y-0 end-3 flex items-center pointer-events-none text-muted-foreground">
-                  <Youtube className="w-5 h-5 text-red-500" />
+                  <Youtube className="w-5 h-5 text-destructive" />
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">

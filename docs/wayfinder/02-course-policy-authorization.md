@@ -2,7 +2,7 @@
 
 **Tracker Label**: `wayfinder:task`  
 **Parent**: [Wayfinder Map](file:///home/suliman/Documents/courses/frontend-course/docs/wayfinder/map.md)  
-**Spec**: [Spec: Phase 2](file:///home/suliman/Documents/courses/frontend-course/docs/spec/02-instructor-course-policy-and-idor-prevention.md)  
+**Spec**: [Spec: Phase 2](file:///home/suliman/Documents/courses/frontend-course/docs/archive/spec/02-instructor-course-policy-and-idor-prevention.md)
 **Status**: Completed (`completed`)  
 **Assignee**: Autonomous Agent  
 **Sub-Tickets (Tracer Bullets)**:

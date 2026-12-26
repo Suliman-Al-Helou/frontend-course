@@ -14,6 +14,8 @@ import {
   MessageCircleQuestion,
   Video,
   Loader2,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { useCurrentUser } from "@/features/auth";
 import ThemeToggle from "@/components/shared/Themetoggle";
@@ -74,12 +76,37 @@ function AdminContent() {
     setMobileMenuOpen(false);
   };
 
-  const { data: enrollments = [] } = useQuery(adminEnrollmentQueries.list());
-  const { data: courses = [] } = useQuery(adminCourseQueries.list());
-  const { data: users = [], isLoading: usersLoading } = useQuery(adminUserQueries.list());
-  const { data: instructors = [], isLoading: instructorsLoading } = useQuery(
-    instructorQueries.adminList(),
-  );
+  const {
+    data: enrollments = [],
+    isError: enrollmentsError,
+    refetch: refetchEnrollments,
+  } = useQuery(adminEnrollmentQueries.list());
+  const {
+    data: courses = [],
+    isError: coursesError,
+    refetch: refetchCourses,
+  } = useQuery(adminCourseQueries.list());
+  const {
+    data: users = [],
+    isLoading: usersLoading,
+    isError: usersError,
+    refetch: refetchUsers,
+  } = useQuery(adminUserQueries.list());
+  const {
+    data: instructors = [],
+    isLoading: instructorsLoading,
+    isError: instructorsError,
+    refetch: refetchInstructors,
+  } = useQuery(instructorQueries.adminList());
+
+  const hasRootError = enrollmentsError || coursesError || usersError || instructorsError;
+
+  const handleRetryRoot = () => {
+    if (enrollmentsError) void refetchEnrollments();
+    if (coursesError) void refetchCourses();
+    if (usersError) void refetchUsers();
+    if (instructorsError) void refetchInstructors();
+  };
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -116,11 +143,11 @@ function AdminContent() {
     <div className="min-h-screen bg-background font-arabic" dir="rtl">
       <div className="flex">
         {/* Sidebar — Desktop */}
-        <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-card border-l border-border fixed right-0 top-0 z-30">
+        <aside className="hidden lg:flex flex-col w-64 min-h-screen bg-card border-e border-border fixed start-0 top-0 z-30">
           <div className="p-6 border-b border-border">
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
-                <Shield className="w-5 h-5 text-white" />
+                <Shield className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
                 <p className="font-bold text-foreground text-sm">لوحة الأدمن</p>
@@ -135,16 +162,17 @@ function AdminContent() {
                 key={t.id}
                 variant={tab === t.id ? "default" : "ghost"}
                 onClick={() => setTab(t.id)}
+                aria-current={tab === t.id ? "page" : undefined}
                 className="w-full justify-start gap-3 h-11 px-4 text-sm font-medium"
               >
                 <t.icon className="w-4 h-4 shrink-0" />
                 <span>{t.label}</span>
                 {t.id === "enrollments" && pendingEnrollmentsCount > 0 && (
                   <span
-                    className={`mr-auto text-xs px-2 py-0.5 rounded-full font-bold ${
+                    className={`ms-auto text-xs px-2 py-0.5 rounded-full font-bold ${
                       tab === "enrollments"
-                        ? "bg-white/20 text-white"
-                        : "bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
+                        ? "bg-primary-foreground/20 text-primary-foreground"
+                        : "bg-warning/15 text-warning"
                     }`}
                   >
                     {pendingEnrollmentsCount}
@@ -171,7 +199,7 @@ function AdminContent() {
         </aside>
 
         {/* Main */}
-        <main className="flex-1 lg:mr-64 min-h-screen">
+        <main className="flex-1 lg:ms-64 min-h-screen">
           {/* Header */}
           <header className="sticky top-0 z-20 bg-card/80 backdrop-blur-xl border-b border-border px-4 sm:px-6 h-16 flex items-center justify-between">
             <div>
@@ -191,6 +219,7 @@ function AdminContent() {
             <Button
               type="button"
               variant="secondary"
+              aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((o) => !o)}
               className="w-full justify-between"
             >
@@ -198,7 +227,7 @@ function AdminContent() {
                 {currentTab && <currentTab.icon className="w-4 h-4 text-primary" />}
                 {TAB_LABELS[tab]}
                 {tab === "enrollments" && pendingEnrollmentsCount > 0 && (
-                  <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-600 text-xs px-2 py-0.5 rounded-full font-bold">
+                  <span className="bg-warning/15 text-warning text-xs px-2 py-0.5 rounded-full font-bold">
                     {pendingEnrollmentsCount}
                   </span>
                 )}
@@ -209,7 +238,7 @@ function AdminContent() {
             </Button>
 
             {mobileMenuOpen && (
-              <div className="absolute top-full right-4 left-4 mt-1 bg-card border border-border rounded-2xl shadow-xl z-50 overflow-hidden">
+              <div className="absolute top-full inset-x-4 mt-1 bg-card border border-border rounded-2xl shadow-xl z-50 overflow-hidden">
                 {TABS.map((t) => (
                   <Button
                     key={t.id}
@@ -223,11 +252,11 @@ function AdminContent() {
                     <t.icon className="w-4 h-4 shrink-0" />
                     <span>{t.label}</span>
                     {t.id === "enrollments" && pendingEnrollmentsCount > 0 && (
-                      <span className="mr-auto bg-orange-100 dark:bg-orange-900/30 text-orange-600 text-xs px-2 py-0.5 rounded-full font-bold">
+                      <span className="ms-auto bg-warning/15 text-warning text-xs px-2 py-0.5 rounded-full font-bold">
                         {pendingEnrollmentsCount}
                       </span>
                     )}
-                    {tab === t.id && <span className="mr-auto text-primary text-xs">✓</span>}
+                    {tab === t.id && <span className="ms-auto text-primary text-xs">✓</span>}
                   </Button>
                 ))}
                 <Button
@@ -244,6 +273,27 @@ function AdminContent() {
 
           {/* Content */}
           <div className="p-4 sm:p-6 lg:p-8">
+            {hasRootError && (
+              <div
+                role="alert"
+                className="mb-6 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-destructive"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>تعذر تحميل بعض بيانات لوحة التحكم. يرجى إعادة المحاولة.</span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRetryRoot}
+                  className="min-h-[44px] gap-2 shrink-0 border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                  <span>إعادة المحاولة</span>
+                </Button>
+              </div>
+            )}
             {loading ? (
               <div className="flex items-center justify-center py-20">
                 <Loader2 className="w-8 h-8 text-primary animate-spin" />

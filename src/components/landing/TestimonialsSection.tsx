@@ -154,7 +154,7 @@ export default function TestimonialsSection() {
               <RevealCard key={t.name} delay={i * 0.09}>
                 <article className="relative flex h-full flex-col justify-between rounded-[22px] border border-border bg-card p-6 transition-colors hover:border-primary/35">
                   <Quote
-                    className="absolute left-5 top-5 h-6 w-6 text-primary/15"
+                    className="absolute end-5 top-5 h-6 w-6 text-primary/15"
                     aria-hidden="true"
                   />
                   <div>

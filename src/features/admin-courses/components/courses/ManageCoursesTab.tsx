@@ -96,7 +96,7 @@ export default function ManageCoursesTab() {
             setFormModalOpen(true);
           }}
         >
-          <Plus className="w-4 h-4 ml-1.5" />
+          <Plus className="w-4 h-4 ms-1.5" />
           إضافة كورس جديد
         </Button>
       </div>
@@ -130,7 +130,7 @@ export default function ManageCoursesTab() {
               setFormModalOpen(true);
             }}
           >
-            <Plus className="w-4 h-4 ml-1" />
+            <Plus className="w-4 h-4 ms-1" />
             إضافة أول كورس
           </Button>
         </EmptyState>
@@ -161,7 +161,7 @@ export default function ManageCoursesTab() {
                   )}
 
                   {/* Badges on top */}
-                  <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                  <div className="absolute top-3 end-3 flex items-center gap-1.5">
                     <Badge
                       variant={
                         course.status === "published"
@@ -188,7 +188,7 @@ export default function ManageCoursesTab() {
                   </div>
 
                   {/* Price badge */}
-                  <div className="absolute bottom-3 left-3">
+                  <div className="absolute bottom-3 start-3">
                     <span className="bg-card/90 backdrop-blur-md text-foreground font-bold text-xs px-2.5 py-1 rounded-lg border border-border shadow-sm flex items-center gap-1">
                       <DollarSign className="w-3 h-3 text-success" />
                       {course.price && course.price > 0 ? `${course.price}$` : "مجاني"}
@@ -234,7 +234,7 @@ export default function ManageCoursesTab() {
                       onClick={() => setManagingCourse(course)}
                       aria-label={`إدارة محتوى كورس ${course.title}`}
                     >
-                      <LayoutList className="w-3.5 h-3.5 ml-1" /> المحتوى
+                      <LayoutList className="w-3.5 h-3.5 ms-1" /> المحتوى
                     </Button>
                     <Button
                       variant="outline"
@@ -245,7 +245,7 @@ export default function ManageCoursesTab() {
                       }}
                       aria-label={`تعديل بيانات كورس ${course.title}`}
                     >
-                      <Pencil className="w-3.5 h-3.5 ml-1" /> تعديل
+                      <Pencil className="w-3.5 h-3.5 ms-1" /> تعديل
                     </Button>
                     <Button
                       variant="outlineDestructive"

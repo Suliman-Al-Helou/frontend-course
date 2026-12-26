@@ -66,14 +66,14 @@ export function InstructorCurriculumLessonItem({
 
             {/* Preview Badge */}
             {lesson.is_preview && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/20">
                 معاينة مجانية
               </span>
             )}
 
             {/* Published / Draft Status Badge */}
             {!lesson.is_published ? (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-warning/10 text-warning border border-warning/20">
                 مسودة
               </span>
             ) : null}
@@ -88,7 +88,7 @@ export function InstructorCurriculumLessonItem({
             )}
 
             {lesson.video_id ? (
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="flex items-center gap-1 text-success font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>فيديو مربوط ({lesson.video_id})</span>
               </span>
@@ -115,9 +115,7 @@ export function InstructorCurriculumLessonItem({
           variant={lesson.video_id ? "secondary" : "outline"}
           onClick={() => onOpenVideoPicker(lesson)}
           className={`min-h-[44px] min-w-[44px] text-xs font-bold gap-1 px-3 ${
-            !lesson.video_id
-              ? "border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10"
-              : ""
+            !lesson.video_id ? "border-destructive/30 text-destructive hover:bg-destructive/10" : ""
           }`}
           title="إرفاق أو تغيير فيديو اليوتيوب"
         >

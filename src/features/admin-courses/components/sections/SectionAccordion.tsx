@@ -15,6 +15,7 @@ interface Props {
   onCreateLesson: (data: {
     title: string;
     video_id: string;
+    video_provider?: "youtube" | "hls" | "bunny" | "cloudflare";
     duration: number;
     order: number;
     is_preview: boolean;
@@ -60,7 +61,7 @@ export default function SectionAccordion({
         <Button
           variant="ghost"
           onClick={onToggle}
-          className="flex items-center gap-3 flex-1 h-auto p-0 text-right hover:bg-transparent focus:outline-none"
+          className="flex items-center gap-3 flex-1 h-auto p-0 text-start hover:bg-transparent focus:outline-none"
           aria-expanded={isOpen}
           aria-controls={`section-content-${section.id}`}
         >
@@ -72,7 +73,7 @@ export default function SectionAccordion({
             <p className="text-xs text-muted-foreground mt-0.5">{section.lessons.length} درس</p>
           </div>
           <ChevronDown
-            className={`w-4 h-4 text-muted-foreground mr-auto transition-transform duration-200 ${
+            className={`w-4 h-4 text-muted-foreground ms-auto transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -88,7 +89,7 @@ export default function SectionAccordion({
               if (!isOpen) onToggle();
               setShowVideoPicker(true);
             }}
-            className="rounded-xl h-8 px-2.5 text-xs font-medium gap-1.5 border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 hover:border-red-500/50"
+            className="rounded-xl h-8 px-2.5 text-xs font-medium gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 hover:border-destructive/50"
           >
             <Youtube className="w-3.5 h-3.5 fill-current" /> إضافة درس
           </Button>
@@ -149,7 +150,7 @@ export default function SectionAccordion({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowVideoPicker(true)}
-                className="h-8 text-xs px-3 gap-1.5 border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 rounded-lg mx-auto"
+                className="h-8 text-xs px-3 gap-1.5 border-destructive/30 text-destructive hover:bg-destructive/10 rounded-lg mx-auto"
               >
                 <Youtube className="w-3.5 h-3.5 fill-current" />
                 <span>إضافة درس من فيديوهات يوتيوب</span>
@@ -180,6 +181,7 @@ export default function SectionAccordion({
             await onCreateLesson({
               title: video.title,
               video_id: video.id,
+              video_provider: video.provider,
               duration: video.duration_minutes,
               order: section.lessons.length,
               is_preview: false,

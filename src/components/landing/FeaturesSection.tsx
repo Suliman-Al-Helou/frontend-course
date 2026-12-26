@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -120,7 +121,7 @@ function CourseProgressPreview() {
       className="relative flex h-[210px] flex-col justify-between overflow-hidden rounded-[14px] bg-gradient-to-br from-[#07102c] via-[#0b1947] to-[#04060d] p-4 text-white"
     >
       <div className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.05] px-3.5 py-2.5 backdrop-blur-md">
-        <div className="text-right">
+        <div className="text-start">
           <p className="text-[11px] text-sky-200/75">تقدّم الدورة</p>
           <p className="mt-0.5 text-[18px] font-bold leading-none tabular-nums">
             {completed} <span className="text-[12px] font-normal text-white/50">/ 3 وحدات</span>
@@ -274,12 +275,14 @@ function LiveZoomPreview() {
       {ZOOM_SLIDES.map((slide, idx) => {
         const active = idx === slideIdx;
         return (
-          <img
+          <Image
             key={slide.src}
             src={slide.src}
             alt={slide.alt}
-            loading="eager"
-            className={`absolute inset-0 h-full w-full object-cover ${slide.position} will-change-[opacity,transform] ${
+            fill
+            loading="lazy"
+            sizes="(max-width: 768px) 100vw, 520px"
+            className={`object-cover ${slide.position} will-change-[opacity,transform] ${
               active ? "scale-100 opacity-100" : "scale-[1.05] opacity-0"
             }`}
             style={{
@@ -292,7 +295,7 @@ function LiveZoomPreview() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/25" />
 
       <div
-        className="pointer-events-none absolute bottom-[52px] right-3 z-10 flex items-center gap-1"
+        className="pointer-events-none absolute bottom-[52px] start-3 z-10 flex items-center gap-1"
         aria-hidden="true"
       >
         {ZOOM_SLIDES.map((slide, idx) => {
@@ -323,7 +326,7 @@ function LiveZoomPreview() {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[10.5px] font-medium text-white backdrop-blur-md">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500" />
           Zoom
-          <span className="mr-0.5 inline-flex h-2.5 items-end gap-[2px]" aria-hidden="true">
+          <span className="me-0.5 inline-flex h-2.5 items-end gap-[2px]" aria-hidden="true">
             <span className="fh-eq-bar h-full w-[2px] rounded-full bg-emerald-400" />
             <span
               className="fh-eq-bar h-full w-[2px] rounded-full bg-emerald-400"
@@ -371,7 +374,7 @@ function LiveZoomPreview() {
         <span
           ref={handRef}
           className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-200 ${
-            handRaised ? "bg-amber-400 text-black" : "bg-white/15 text-white/85"
+            handRaised ? "bg-warning text-black" : "bg-white/15 text-white/85"
           }`}
         >
           <Hand className="h-3.5 w-3.5" aria-hidden="true" />
@@ -628,12 +631,12 @@ function CodeQuizRunnerCard() {
                   : "bg-transparent text-zinc-800"
               }`}
             >
-              <span className="mr-1 select-none opacity-65">
+              <span className="me-1 select-none opacity-65">
                 {showResult ? (isPass ? "+" : "-") : " "}
               </span>
               <span>{targetCode.slice(0, typedLen)}</span>
               {phase === 0 && (
-                <span className="ml-0.5 inline-block h-3 w-[2px] animate-pulse bg-primary align-middle" />
+                <span className="ms-0.5 inline-block h-3 w-[2px] animate-pulse bg-primary align-middle" />
               )}
             </div>
             <div className="mt-1 border-t border-zinc-200/80 pt-1 text-[9px] text-zinc-500">
@@ -844,7 +847,7 @@ export default function FeaturesSection() {
                     <span className="rounded-full bg-primary/25 px-2.5 py-0.5 text-[11px] font-medium text-sky-200">
                       {activeCourse.levelLabel} · {activeCourse.durationHours} ساعات
                     </span>
-                    <span className="text-[11px] text-zinc-400">{activeCourse.studentsLabel}</span>
+                    <span className="text-[11px] text-white/60">{activeCourse.studentsLabel}</span>
                   </div>
 
                   <div>
@@ -862,7 +865,7 @@ export default function FeaturesSection() {
                             {sec.lessons.slice(0, 3).map((ls) => (
                               <span
                                 key={ls.title}
-                                className="inline-flex items-center gap-1 rounded-md bg-white/[0.07] px-2 py-0.5 text-[10.5px] text-zinc-300"
+                                className="inline-flex items-center gap-1 rounded-md bg-white/[0.07] px-2 py-0.5 text-[10.5px] text-white/80"
                               >
                                 <PlayCircle className="h-3 w-3 text-sky-400" aria-hidden="true" />
                                 {ls.title}
@@ -1005,7 +1008,7 @@ export default function FeaturesSection() {
                   })}
                   <span
                     key={`name-${activeTheme.id}`}
-                    className="g-swap mr-1 text-[13px] font-medium text-foreground"
+                    className="g-swap ms-1 text-[13px] font-medium text-foreground"
                   >
                     {activeTheme.name}
                   </span>
@@ -1146,8 +1149,8 @@ export default function FeaturesSection() {
             </RevealCard>
 
             <RevealCard delay={0.2}>
-              <TiltCard className="flex h-[360px] flex-col justify-between overflow-hidden rounded-[22px] border border-border/80 bg-gradient-to-br from-[#ece8ef] via-[#f8ecea] to-[#f7f7f5] p-6 text-zinc-900 shadow-sm hover:shadow-xl dark:from-[#261f2b] dark:via-[#2c2123] dark:to-[#18181b] dark:text-white">
-                <div className="rounded-2xl border border-white/10 bg-[#141416] p-4 text-[11.5px] text-zinc-200 shadow-2xl">
+              <TiltCard className="flex h-[360px] flex-col justify-between overflow-hidden rounded-[22px] border border-border/80 bg-gradient-to-br from-[#ece8ef] via-[#f8ecea] to-[#f7f7f5] p-6 text-foreground shadow-sm hover:shadow-xl dark:from-[#261f2b] dark:via-[#2c2123] dark:to-[#18181b]">
+                <div className="rounded-2xl border border-white/10 bg-[#141416] p-4 text-[11.5px] text-white/85 shadow-2xl">
                   <p className="inline-flex items-center gap-1.5 text-[10.5px] text-sky-300">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
                     جلسة مراجعة مباشرة عبر Zoom
@@ -1155,7 +1158,7 @@ export default function FeaturesSection() {
                   <p className="mt-2.5 text-[12px] font-medium leading-relaxed text-white">
                     تفكيك معمارية المشاريع والإجابة عن أسئلة الطلاب
                   </p>
-                  <div className="mt-3 space-y-1 text-[10.5px] text-zinc-400">
+                  <div className="mt-3 space-y-1 text-[10.5px] text-white/60">
                     <p className="flex items-center gap-1.5">
                       <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                       مراجعة حية للكود والمشاريع
@@ -1176,7 +1179,7 @@ export default function FeaturesSection() {
                     <Video className="h-4 w-4 text-primary" aria-hidden="true" />
                     لقاءات حية وتوجيه مباشر
                   </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
                     جلسات تفاعلية دورية لمناقشة المعماريات البرمجية وحل التحديات مع مدربين خبراء.
                   </p>
                 </div>
@@ -1186,8 +1189,8 @@ export default function FeaturesSection() {
 
           {/* Always-Dark .g3-island 2-col Interactive Showcase */}
           <RevealCard delay={0.1}>
-            <div className="g3-island mt-4 grid overflow-hidden rounded-[24px] border border-white/10 bg-[#09090b] md:grid-cols-2">
-              <div className="flex flex-col border-b border-white/10 p-6 sm:p-8 md:border-b-0 md:border-l">
+            <div className="g3-island mt-4 grid overflow-hidden rounded-2xl border border-border bg-background md:grid-cols-2">
+              <div className="flex flex-col border-b border-white/10 p-6 sm:p-8 md:border-b-0 md:border-e">
                 <div className="mb-5 flex items-center justify-between">
                   <div className="inline-flex rounded-full border border-white/10 bg-white/[0.04] p-0.5 text-[12px]">
                     <button
@@ -1195,8 +1198,8 @@ export default function FeaturesSection() {
                       onClick={() => setIslandTab("code")}
                       className={`rounded-full px-3.5 py-1 font-medium transition-colors ${
                         islandTab === "code"
-                          ? "bg-white/15 text-white"
-                          : "text-zinc-400 hover:text-white"
+                          ? "bg-white/15 text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       كود تطبيقي
@@ -1206,36 +1209,36 @@ export default function FeaturesSection() {
                       onClick={() => setIslandTab("quiz")}
                       className={`rounded-full px-3.5 py-1 font-medium transition-colors ${
                         islandTab === "quiz"
-                          ? "bg-white/15 text-white"
-                          : "text-zinc-400 hover:text-white"
+                          ? "bg-white/15 text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       اختبر نفسك
                     </button>
                   </div>
-                  <Code2 className="h-4 w-4 text-zinc-500" aria-hidden="true" />
+                  <Code2 className="h-4 w-4 text-muted-foreground/75" aria-hidden="true" />
                 </div>
 
                 <div className="flex min-h-[250px] flex-1 items-center justify-center">
                   {islandTab === "code" ? (
                     <div
                       key="code-view"
-                      className="g-swap bidi-ltr w-full overflow-hidden rounded-xl border border-white/10 bg-[#101013]"
+                      className="g-swap bidi-ltr w-full overflow-hidden rounded-xl border border-white/10 bg-card"
                     >
-                      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-[12px] text-zinc-300">
+                      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5 text-[12px] text-foreground/85">
                         <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-sky-500 text-[9px] font-bold text-white">
                           PY
                         </span>
                         student_progress.py
                       </div>
-                      <pre className="overflow-x-auto p-4 font-mono text-[11.5px] leading-relaxed text-zinc-300">
+                      <pre className="overflow-x-auto p-4 font-mono text-[11.5px] leading-relaxed text-foreground/85">
                         <code>{PYTHON_SAMPLE}</code>
                       </pre>
                     </div>
                   ) : (
                     <div
                       key="quiz-view"
-                      className="g-swap w-full rounded-xl border border-white/10 bg-[#101013] p-5"
+                      className="g-swap w-full rounded-xl border border-white/10 bg-card p-5"
                     >
                       <p className="text-[11.5px] text-sky-400">سؤال من درس المتغيرات — Python</p>
                       <p className="mt-1.5 text-[14.5px] font-semibold text-white">
@@ -1256,7 +1259,7 @@ export default function FeaturesSection() {
                               onClick={() => setSelectedAnswer(opt)}
                               className={`bidi-ltr rounded-xl border px-3 py-2.5 font-mono text-[13px] transition-colors ${
                                 !picked
-                                  ? "border-white/15 bg-white/[0.04] text-zinc-200 hover:bg-white/10"
+                                  ? "border-white/15 bg-white/[0.04] text-foreground/90 hover:bg-white/10"
                                   : isCorrect
                                     ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
                                     : "border-rose-400 bg-rose-500/20 text-rose-200"
@@ -1283,10 +1286,10 @@ export default function FeaturesSection() {
                 </div>
 
                 <div className="mt-8">
-                  <h3 className="text-[18px] font-semibold text-white">
+                  <h3 className="text-[18px] font-semibold text-foreground">
                     تأسيس هندسي صارم بالممارسة
                   </h3>
-                  <p className="mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-zinc-400">
+                  <p className="mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-muted-foreground">
                     لا يكتمل استيعاب الدرس بالمشاهدة السلبية، بل بكتابة الكود النظيف واجتياز اختبار
                     التثبيت بعد كل مفهوم.
                   </p>
@@ -1295,13 +1298,13 @@ export default function FeaturesSection() {
 
               <div className="flex flex-col p-6 sm:p-8">
                 <div className="flex min-h-[250px] flex-1 flex-col items-center justify-center">
-                  <div className="w-full max-w-[360px] rounded-2xl border border-white/10 bg-[#111114] p-5 shadow-2xl">
+                  <div className="w-full max-w-[360px] rounded-2xl border border-white/10 bg-card p-5 shadow-2xl">
                     <div className="flex items-start justify-between">
                       <div>
-                        <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-white">
+                        <p className="text-[32px] font-semibold leading-none tracking-tight tabular-nums text-foreground">
                           {Math.round((tasks.filter((t) => t.done).length / tasks.length) * 100)}%
                         </p>
-                        <p className="mt-1 text-[11px] text-zinc-500">
+                        <p className="mt-1 text-[11px] text-muted-foreground/75">
                           نسبة إكمال قسم أساسيات Python
                         </p>
                       </div>
@@ -1316,7 +1319,7 @@ export default function FeaturesSection() {
                           key={task.name}
                           type="button"
                           onClick={() => toggleTask(idx)}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-right text-[12.5px] text-zinc-200 transition-colors hover:bg-white/5"
+                          className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-[12.5px] text-foreground/90 transition-colors hover:bg-white/5"
                         >
                           <span
                             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border ${
@@ -1325,7 +1328,7 @@ export default function FeaturesSection() {
                           >
                             {task.done && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
                           </span>
-                          <span className={task.done ? "text-zinc-400 line-through" : ""}>
+                          <span className={task.done ? "text-muted-foreground line-through" : ""}>
                             {task.name}
                           </span>
                         </button>
@@ -1351,7 +1354,7 @@ export default function FeaturesSection() {
                       <button
                         type="button"
                         onClick={() => setAdding(true)}
-                        className="mt-3 flex w-full items-center gap-1.5 border-t border-white/10 pt-2.5 text-[12px] text-zinc-400 hover:text-white"
+                        className="mt-3 flex w-full items-center gap-1.5 border-t border-white/10 pt-2.5 text-[12px] text-muted-foreground hover:text-foreground"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         أضف مهمة إلى خطة المذاكرة
@@ -1361,8 +1364,10 @@ export default function FeaturesSection() {
                 </div>
 
                 <div className="mt-8">
-                  <h3 className="text-[18px] font-semibold text-white">تتبّع تقدمك خطوة بخطوة</h3>
-                  <p className="mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-zinc-400">
+                  <h3 className="text-[18px] font-semibold text-foreground">
+                    تتبّع تقدمك خطوة بخطوة
+                  </h3>
+                  <p className="mt-1.5 max-w-[400px] text-[13.5px] leading-relaxed text-muted-foreground">
                     لوحة تحكم واضحة تُظهر الدروس المكتملة، الاختبارات المجتازة، وجدول جلسات البث
                     المباشر القادمة.
                   </p>

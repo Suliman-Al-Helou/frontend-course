@@ -5,6 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Save, Star, Users, MessageSquare, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { instructorPortalQueries } from "../queries/instructor-portal.queries";
 import { useUpdateInstructorProfile } from "../queries/instructor-portal.mutations";
 
@@ -124,7 +127,7 @@ export function InstructorProfileView() {
       {/* شارات الإحصائيات للقراءة فقط */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
-          <Star className="w-5 h-5 text-amber-500" aria-hidden="true" />
+          <Star className="w-5 h-5 text-warning" aria-hidden="true" />
           <div>
             <p className="text-xs text-muted-foreground">التقييم العام</p>
             <p className="text-lg font-bold text-foreground">{profile.rating ?? 0}</p>
@@ -138,7 +141,7 @@ export function InstructorProfileView() {
           </div>
         </div>
         <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
-          <Users className="w-5 h-5 text-emerald-500" aria-hidden="true" />
+          <Users className="w-5 h-5 text-success" aria-hidden="true" />
           <div>
             <p className="text-xs text-muted-foreground">إجمالي الطلاب</p>
             <p className="text-lg font-bold text-foreground">{profile.students_count ?? 0}</p>
@@ -152,159 +155,131 @@ export function InstructorProfileView() {
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="inst-name" className="text-sm font-medium text-foreground">
-              الاسم الكامل
-            </label>
-            <input
+            <Label htmlFor="inst-name">الاسم الكامل</Label>
+            <Input
               id="inst-name"
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="inst-title" className="text-sm font-medium text-foreground">
-              المسمى الوظيفي / اللقب
-            </label>
-            <input
+            <Label htmlFor="inst-title">المسمى الوظيفي / اللقب</Label>
+            <Input
               id="inst-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="inst-spec" className="text-sm font-medium text-foreground">
-              التخصصات
-            </label>
-            <input
+            <Label htmlFor="inst-spec">التخصصات</Label>
+            <Input
               id="inst-spec"
               type="text"
               value={specializations}
               onChange={(e) => setSpecializations(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="inst-exp" className="text-sm font-medium text-foreground">
-              سنوات الخبرة
-            </label>
-            <input
+            <Label htmlFor="inst-exp">سنوات الخبرة</Label>
+            <Input
               id="inst-exp"
               type="number"
               min={0}
               max={100}
               value={yearsExperience}
               onChange={(e) => setYearsExperience(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="inst-bio" className="text-sm font-medium text-foreground">
-            النبذة التعريفية
-          </label>
-          <textarea
+          <Label htmlFor="inst-bio">النبذة التعريفية</Label>
+          <Textarea
             id="inst-bio"
             rows={4}
             maxLength={2000}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background p-3.5 text-sm text-foreground"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="inst-avatar" className="text-sm font-medium text-foreground">
-              رابط الصورة الشخصية
-            </label>
-            <input
+            <Label htmlFor="inst-avatar">رابط الصورة الشخصية</Label>
+            <Input
               id="inst-avatar"
               type="url"
               dir="ltr"
               value={avatarUrl}
               onChange={(e) => setAvatarUrl(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
+              className="text-start"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="inst-cover" className="text-sm font-medium text-foreground">
-              رابط صورة الغلاف
-            </label>
-            <input
+            <Label htmlFor="inst-cover">رابط صورة الغلاف</Label>
+            <Input
               id="inst-cover"
               type="url"
               dir="ltr"
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
+              className="text-start"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
-            <label htmlFor="inst-twitter" className="text-sm font-medium text-foreground">
-              Twitter / X
-            </label>
-            <input
+            <Label htmlFor="inst-twitter">Twitter / X</Label>
+            <Input
               id="inst-twitter"
               type="text"
               dir="ltr"
               value={twitter}
               onChange={(e) => setTwitter(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
+              className="text-start"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="inst-linkedin" className="text-sm font-medium text-foreground">
-              LinkedIn
-            </label>
-            <input
+            <Label htmlFor="inst-linkedin">LinkedIn</Label>
+            <Input
               id="inst-linkedin"
               type="text"
               dir="ltr"
               value={linkedin}
               onChange={(e) => setLinkedin(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
+              className="text-start"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="inst-youtube" className="text-sm font-medium text-foreground">
-              YouTube
-            </label>
-            <input
+            <Label htmlFor="inst-youtube">YouTube</Label>
+            <Input
               id="inst-youtube"
               type="text"
               dir="ltr"
               value={youtube}
               onChange={(e) => setYoutube(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-border bg-background px-3.5 text-sm text-foreground"
+              className="text-start"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="inst-achievements" className="text-sm font-medium text-foreground">
-            الإنجازات (كل إنجاز في سطر مستقل)
-          </label>
-          <textarea
+          <Label htmlFor="inst-achievements">الإنجازات (كل إنجاز في سطر مستقل)</Label>
+          <Textarea
             id="inst-achievements"
             rows={3}
             value={achievementsText}
             onChange={(e) => setAchievementsText(e.target.value)}
-            className="w-full rounded-xl border border-border bg-background p-3.5 text-sm text-foreground"
           />
         </div>
 

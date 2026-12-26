@@ -161,7 +161,11 @@ export default function ContinueLearningCard() {
             </button>
           )}
           <Link
-            href="/dashboard/videos"
+            href={
+              displayedLesson
+                ? `/dashboard/videos?course=${displayedLesson.course.id}`
+                : "/dashboard/videos"
+            }
             className={`inline-flex min-h-11 items-center gap-1 text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
               hasCover ? "text-white" : "text-primary-text"
             }`}

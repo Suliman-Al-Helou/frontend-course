@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -60,6 +61,7 @@ export default function VideoAssetModal({
   // Form Fields
   const [courseId, setCourseId] = useState<string>("");
   const [zoomMeetingId, setZoomMeetingId] = useState<string>("none");
+  const [provider, setProvider] = useState<"youtube" | "cloudflare" | "bunny">("youtube");
   const [title, setTitle] = useState("");
   const [rawVideoInput, setRawVideoInput] = useState("");
   const [durationMinutes, setDurationMinutes] = useState<string>("45");
@@ -80,7 +82,7 @@ export default function VideoAssetModal({
   const isCancelledRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const extractedId = extractYouTubeVideoId(rawVideoInput.trim());
+  const extractedId = provider === "youtube" ? extractYouTubeVideoId(rawVideoInput.trim()) : null;
 
   useEffect(() => {
     if (!open) return;
@@ -91,6 +93,7 @@ export default function VideoAssetModal({
       setZoomMeetingId(
         editingAsset.zoom_meeting_id ? String(editingAsset.zoom_meeting_id) : "none",
       );
+      setProvider(editingAsset.provider);
       setTitle(editingAsset.title);
       setRawVideoInput(editingAsset.provider_video_id);
       setDurationMinutes(String(Math.round(editingAsset.duration_seconds / 60) || 0));
@@ -101,6 +104,7 @@ export default function VideoAssetModal({
       setMode("upload");
       setCourseId(courses.length > 0 ? String(courses[0].id) : "");
       setZoomMeetingId("none");
+      setProvider("youtube");
       setTitle("");
       setRawVideoInput("");
       setDurationMinutes("45");
@@ -298,9 +302,19 @@ export default function VideoAssetModal({
       return;
     }
 
-    // MODE 2: MANUAL YOUTUBE LINK / ID
-    if (!extractedId && !rawVideoInput.trim()) {
-      setError("رابط يوتيوب أو معرّف الفيديو (11 حرفاً) مطلوب");
+    // MODE 2: MANUAL PROVIDER LINK / ID
+    const trimmedInput = rawVideoInput.trim();
+    if (provider === "youtube") {
+      if (!extractedId && !trimmedInput) {
+        setError("رابط يوتيوب أو معرّف الفيديو (11 حرفاً) مطلوب");
+        return;
+      }
+    } else if (!trimmedInput) {
+      setError(
+        provider === "cloudflare"
+          ? "رابط HLS (.m3u8) أو معرّف Cloudflare Stream UID مطلوب"
+          : "رابط HLS (.m3u8) أو معرّف Bunny Stream GUID مطلوب",
+      );
       return;
     }
 
@@ -315,8 +329,8 @@ export default function VideoAssetModal({
         course_id: Number.parseInt(courseId, 10),
         zoom_meeting_id: zoomMeetingId !== "none" ? Number.parseInt(zoomMeetingId, 10) : null,
         title: title.trim(),
-        provider: "youtube",
-        provider_video_id: extractedId || rawVideoInput.trim(),
+        provider,
+        provider_video_id: provider === "youtube" ? extractedId || trimmedInput : trimmedInput,
         duration_seconds: durationSec,
         type,
         description: description.trim() || undefined,
@@ -395,7 +409,7 @@ export default function VideoAssetModal({
               className="text-xs font-semibold gap-2"
             >
               <LinkIcon className="w-4 h-4" />
-              <span>إدخال رابط / معرّف YouTube</span>
+              <span>إدخال رابط / معرّف خارجي</span>
             </Button>
           </div>
         )}
@@ -461,9 +475,9 @@ export default function VideoAssetModal({
           {/* الكورس والنوع */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label htmlFor="video-modal-course" className="text-xs font-semibold text-foreground">
+              <Label htmlFor="video-modal-course" className="text-xs font-semibold text-foreground">
                 الكورس المرتبط *
-              </label>
+              </Label>
               <Select
                 dir="rtl"
                 value={courseId}
@@ -490,9 +504,9 @@ export default function VideoAssetModal({
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="video-modal-type" className="text-xs font-semibold text-foreground">
+              <Label htmlFor="video-modal-type" className="text-xs font-semibold text-foreground">
                 تصنيف الفيديو
-              </label>
+              </Label>
               <Select
                 dir="rtl"
                 value={type}
@@ -516,13 +530,13 @@ export default function VideoAssetModal({
           {/* ربط اختياري بلقاء Zoom */}
           {filteredMeetings.length > 0 && (
             <div className="space-y-1.5 p-3 rounded-xl bg-muted/30 border border-border/60">
-              <label
+              <Label
                 htmlFor="video-modal-meeting"
                 className="text-xs font-semibold text-foreground flex items-center gap-1.5"
               >
                 <Video className="w-3.5 h-3.5 text-primary" />
                 <span>ربط بلقاء Zoom سابق (اختياري)</span>
-              </label>
+              </Label>
               <Select
                 dir="rtl"
                 value={zoomMeetingId}
@@ -550,10 +564,10 @@ export default function VideoAssetModal({
           {/* MODE 1: FILE DRAG & DROP DROPZONE */}
           {mode === "upload" && !editingAsset ? (
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                 <FileVideo className="w-3.5 h-3.5 text-primary" />
                 <span>ملف الفيديو (.mp4, .webm, .mov) *</span>
-              </label>
+              </Label>
 
               <div
                 role="button"
@@ -661,31 +675,76 @@ export default function VideoAssetModal({
               )}
             </div>
           ) : (
-            /* MODE 2: DIRECT YOUTUBE LINK / ID */
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="video-modal-yt-input"
-                className="text-xs font-semibold text-foreground flex items-center justify-between"
-              >
-                <span className="flex items-center gap-1.5">
-                  <LinkIcon className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>رابط الفيديو أو معرف YouTube (11 خانة) *</span>
-                </span>
-                {extractedId && (
-                  <span className="text-[11px] text-success font-mono font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> تم استخراج المعرّف: {extractedId}
+            /* MODE 2: MANUAL PROVIDER LINK / ID */
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="video-modal-provider"
+                  className="text-xs font-semibold text-foreground"
+                >
+                  مزود الفيديو (Provider) *
+                </Label>
+                <Select
+                  dir="rtl"
+                  value={provider}
+                  onValueChange={(v: "youtube" | "cloudflare" | "bunny") => {
+                    setProvider(v);
+                    setError(null);
+                  }}
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger
+                    id="video-modal-provider"
+                    className="h-11 w-full rounded-xl border border-input bg-background"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="youtube">YouTube</SelectItem>
+                    <SelectItem value="cloudflare">Cloudflare (Stream / R2 HLS)</SelectItem>
+                    <SelectItem value="bunny">Bunny Stream</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="video-modal-video-input"
+                  className="text-xs font-semibold text-foreground flex items-center justify-between gap-2 flex-wrap"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <LinkIcon className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span>
+                      {provider === "youtube"
+                        ? "رابط الفيديو أو معرف YouTube (11 خانة) *"
+                        : provider === "cloudflare"
+                          ? "رابط HLS (.m3u8) أو معرّف Cloudflare Stream UID *"
+                          : "رابط HLS (.m3u8) أو معرّف Bunny Stream GUID *"}
+                    </span>
                   </span>
-                )}
-              </Label>
-              <Input
-                id="video-modal-yt-input"
-                dir="ltr"
-                value={rawVideoInput}
-                onChange={(e) => setRawVideoInput(e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=... أو معرّف مباشر"
-                disabled={isSubmitting}
-                className="h-10 text-left font-mono"
-              />
+                  {provider === "youtube" && extractedId && (
+                    <Badge variant="success" size="sm" className="font-mono">
+                      <CheckCircle2 className="w-3 h-3 me-1" />
+                      تم استخراج المعرّف: {extractedId}
+                    </Badge>
+                  )}
+                </Label>
+                <Input
+                  id="video-modal-video-input"
+                  dir="ltr"
+                  value={rawVideoInput}
+                  onChange={(e) => setRawVideoInput(e.target.value)}
+                  placeholder={
+                    provider === "youtube"
+                      ? "https://www.youtube.com/watch?v=... أو معرّف مباشر"
+                      : provider === "cloudflare"
+                        ? "https://.../manifest.m3u8 أو Cloudflare Stream UID"
+                        : "https://.../playlist.m3u8 أو Bunny Stream GUID"
+                  }
+                  disabled={isSubmitting}
+                  className="h-11 text-start font-mono"
+                />
+              </div>
             </div>
           )}
 
@@ -736,14 +795,14 @@ export default function VideoAssetModal({
               <FileText className="w-3.5 h-3.5 text-muted-foreground" />
               <span>وصف أو محاور الفيديو (اختياري)</span>
             </Label>
-            <textarea
+            <Textarea
               id="video-modal-desc-field"
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="اكتب نبذة عن محتوى هذا الفيديو والروابط المرفقة..."
               disabled={isSubmitting}
-              className="w-full rounded-xl border border-input bg-background p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+              className="resize-none"
             />
           </div>
         </ModalBody>

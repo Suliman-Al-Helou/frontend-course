@@ -4,7 +4,7 @@
 **Parent**: [Wayfinder Map](file:///home/suliman/Documents/courses/docs/wayfinder/map.md)  
 **Status**: Completed  
 **Completed at**: 2026-11-23  
-**Spec**: [Spec: Phase 5](file:///home/suliman/Documents/courses/frontend-course/docs/spec/05-frontend-shell-and-playback-contract.md)  
+**Spec**: [Spec: Phase 5](file:///home/suliman/Documents/courses/frontend-course/docs/archive/spec/05-frontend-shell-and-playback-contract.md)
 **Governing ADRs**:
 - [ADR 0016: Instructor CoursePolicy and IDOR Prevention](file:///home/suliman/Documents/courses/frontend-course/docs/adr/0016-instructor-course-policy-and-idor-prevention.md)
 - [ADR 0017: Pluggable Video Delivery Driver](file:///home/suliman/Documents/courses/frontend-course/docs/adr/0017-video-provider-driver-and-curriculum-publication-contract.md)

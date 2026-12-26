@@ -56,7 +56,7 @@ function VerifyEmailContent() {
     <main className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 sm:p-8 text-center space-y-5">
         {status === "verified" ? (
-          <CheckCircle2 className="size-12 text-emerald-500 mx-auto" aria-hidden="true" />
+          <CheckCircle2 className="size-12 text-success mx-auto" aria-hidden="true" />
         ) : status === "error" ? (
           <AlertCircle className="size-12 text-destructive mx-auto" aria-hidden="true" />
         ) : (
@@ -81,7 +81,7 @@ function VerifyEmailContent() {
               {resending ? "جاري الإرسال..." : "إعادة إرسال رابط التفعيل"}
             </Button>
           )}
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="sm" className="min-h-[44px]">
             <Link href="/login">العودة لتسجيل الدخول</Link>
           </Button>
         </div>

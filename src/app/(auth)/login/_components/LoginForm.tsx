@@ -37,7 +37,7 @@ export function LoginForm({ form, fieldErrors, error, loading, updateField, onSu
         action={
           <Link
             href="/forgot-password"
-            className="text-xs text-primary font-medium hover:underline inline-flex items-center min-h-[44px] py-1.5 px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg transition-colors"
+            className="text-xs text-primary-text font-medium hover:underline inline-flex items-center min-h-[44px] py-1.5 px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg transition-colors"
           >
             نسيت كلمة المرور؟
           </Link>
