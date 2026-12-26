@@ -111,8 +111,8 @@ export default function InstallButton() {
 
   return (
     <>
-      {/* زر التثبيت العائم أسفل الشاشة */}
-      <div className="fixed bottom-5 end-5 z-50 flex items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-2xl transition-all animate-in fade-in-0 slide-in-from-bottom-3 duration-200">
+      {/* زر التثبيت العائم أسفل الشاشة (الهاتف فقط) */}
+      <div className="fixed bottom-5 end-5 z-50 flex items-center gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-2xl transition-all animate-in fade-in-0 slide-in-from-bottom-3 duration-200 md:hidden">
         <Button onClick={handleInstallClick} aria-label="تثبيت تطبيق Future House على جهازك">
           <Download className="size-4 shrink-0" aria-hidden="true" />
           <span>تثبيت التطبيق</span>
@@ -135,7 +135,7 @@ export default function InstallButton() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="guide-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-background/60 p-4 backdrop-blur-xs sm:items-center animate-in fade-in-0 duration-150"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-background/60 p-4 backdrop-blur-xs sm:items-center animate-in fade-in-0 duration-150 md:hidden"
           onClick={() => setShowGuide(false)}
         >
           <div

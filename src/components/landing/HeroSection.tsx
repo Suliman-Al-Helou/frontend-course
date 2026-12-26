@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -10,9 +11,9 @@ import {
   BookOpen,
   Boxes,
   Check,
+  Copy,
   ChevronLeft,
   CircleHelp,
-  Copy,
   Grid2x2,
   Home,
   Image as ImageIcon,
@@ -32,6 +33,7 @@ import {
 
 import LogoIcon from "@/components/Logo";
 import {
+  type CourseItem,
   CATEGORY_GROUPS,
   COMING_SOON_COURSES,
   PUBLISHED_COURSES,
@@ -213,6 +215,60 @@ const HERO_COPY = {
   apply: "تطبيق عملي",
 } as const;
 
+function CourseCover({ variant }: Pick<CourseItem, "variant">) {
+  if (variant === "typescript" || variant === "sql" || variant === "laravel") {
+    return <ComponentThumbnail variant={variant} />;
+  }
+
+  return (
+    <Image
+      src={`/images/courses/${variant}.webp`}
+      alt=""
+      width={623}
+      height={309}
+      unoptimized
+      className="size-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105"
+    />
+  );
+}
+
+function CourseRow({
+  courses,
+  featuredId,
+  featuredRef,
+}: {
+  courses: CourseItem[];
+  featuredId?: string;
+  featuredRef?: React.Ref<HTMLDivElement>;
+}) {
+  return (
+    <div className="@container">
+      <div className="grid snap-x snap-mandatory auto-cols-[88%] grid-flow-col gap-4 overflow-x-auto pb-2 [scrollbar-color:var(--muted-foreground)_transparent] [scrollbar-width:thin] @[27rem]:auto-cols-[calc((100%-1rem)/2)] @[42rem]:auto-cols-[calc((100%-2rem)/3)]">
+        {courses.map((course) => (
+          <Link
+            key={course.id}
+            href="/courses"
+            className="group min-w-0 snap-start rounded-xl text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          >
+            <div
+              ref={course.id === featuredId ? featuredRef : undefined}
+              className="aspect-video overflow-hidden rounded-xl bg-muted"
+            >
+              <CourseCover variant={course.variant} />
+            </div>
+            <p className="mt-2 text-sm font-semibold leading-snug text-foreground">
+              {course.title}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {course.levelLabel} · {course.durationHours} ساعات
+            </p>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function HeroSection() {
   const [activeNav, setActiveNav] = useState("home");
   const [hoveredDock, setHoveredDock] = useState<string>("React");
@@ -274,16 +330,21 @@ export default function HeroSection() {
   });
 
   useEffect(() => {
-    if (demoPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      demoStage >= 8 ||
+      demoPaused ||
+      window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)").matches
+    )
+      return;
     const timings = [1200, 900, 420, 1100, 950, 1400, 820, 2200];
     const id = window.setTimeout(() => {
-      setDemoStage((s) => (s + 1) % 8);
+      setDemoStage((s) => s + 1);
     }, timings[demoStage]);
     return () => window.clearTimeout(id);
   }, [demoStage, demoPaused]);
 
   const modalOpen = demoStage >= 3 && demoStage <= 5;
-  const isCopied = demoStage === 5 || manualCopied;
+  const isCopied = manualCopied;
   const cursorDown = demoStage === 2 || demoStage === 5 || demoStage === 7;
   const dockBouncing = demoStage === 7;
   const featuredCourse = PUBLISHED_COURSES[1]; // Python من الصفر إلى الاحتراف
@@ -301,7 +362,7 @@ export default function HeroSection() {
       };
     };
 
-    if (demoStage === 0) {
+    if (demoStage === 0 || demoStage >= 8) {
       const cardCenter = centerOf(featuredCardThumbRef.current);
       setCursorCoords({
         x: cardCenter ? cardCenter.x + 110 : stageRect.width * 0.62,
@@ -398,6 +459,7 @@ export default function HeroSection() {
         <ScrollRiseWindow id="preview-app" className="relative mx-auto mt-12 scroll-mt-20 md:mt-14">
           <div
             ref={stageRef}
+            onFocusCapture={() => setDemoPaused(true)}
             onMouseEnter={() => setDemoPaused(true)}
             onMouseLeave={() => setDemoPaused(false)}
             className="relative"
@@ -434,6 +496,7 @@ export default function HeroSection() {
                   modalOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
                 }`}
                 aria-hidden={!modalOpen}
+                inert={!modalOpen}
               >
                 <button
                   type="button"
@@ -491,37 +554,37 @@ export default function HeroSection() {
                       </button>
                     </div>
                   </div>
-                  <div className="bidi-ltr h-[260px] bg-[#060812] p-6 text-left text-white">
-                    <ComponentThumbnail variant="python" />
+                  <div className="aspect-[2/1] bg-muted">
+                    {modalOpen && <CourseCover variant={featuredCourse.variant} />}
                   </div>
                 </div>
               </div>
 
               <div className="flex overflow-hidden rounded-[16px] border border-border/80 bg-card sm:rounded-[20px]">
                 {/* Right App Sidebar (RTL) */}
-                <aside className="hidden w-[228px] shrink-0 flex-col border-l border-border/70 bg-background/60 p-3.5 md:flex">
+                <aside className="hidden w-[228px] shrink-0 flex-col border-e border-border/70 bg-background/60 p-3.5 md:flex">
                   <div className="mb-3 flex items-center gap-2 px-1">
                     <LogoIcon size={24} />
                     <span className="text-sm font-bold tracking-tight text-foreground">
-                      Future<span className="text-primary ps-0.5">House</span>
+                      Future<span className="text-primary-text ps-0.5">House</span>
                     </span>
                   </div>
 
                   <Link
                     href="/courses"
-                    className="mb-3 flex h-8 w-full items-center justify-between rounded-[8px] bg-foreground/[0.045] px-2.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-foreground/[0.075]"
+                    className="mb-3 flex min-h-11 w-full items-center justify-between rounded-[8px] bg-foreground/[0.045] px-2.5 text-[12.5px] text-muted-foreground transition-colors hover:bg-foreground/[0.075]"
                   >
                     <span className="flex items-center gap-2">
                       <Search className="h-3.5 w-3.5" aria-hidden="true" />
                       ابحث في الكورسات
                     </span>
-                    <span className="bidi-ltr text-[11px] opacity-70">⌘K</span>
+                    <span className="bidi-ltr text-[11px]">⌘K</span>
                   </Link>
 
                   <button
                     type="button"
                     onClick={() => setActiveNav("home")}
-                    className={`flex h-[32px] w-full items-center gap-2 rounded-[7px] px-2.5 text-[13px] transition-colors ${
+                    className={`flex min-h-11 w-full items-center gap-2 rounded-[7px] px-2.5 text-[13px] transition-colors ${
                       activeNav === "home"
                         ? "bg-foreground/[0.07] font-medium text-foreground"
                         : "text-foreground/75 hover:bg-foreground/[0.04]"
@@ -544,7 +607,7 @@ export default function HeroSection() {
                           <button
                             type="button"
                             onClick={() => setActiveNav(item.id)}
-                            className={`flex h-[32px] w-full items-center justify-between rounded-[7px] px-2.5 text-[13px] transition-colors ${
+                            className={`flex min-h-11 w-full items-center justify-between rounded-[7px] px-2.5 text-[13px] transition-colors ${
                               active
                                 ? "bg-foreground/[0.07] font-medium text-foreground"
                                 : "text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground"
@@ -564,14 +627,14 @@ export default function HeroSection() {
                   <div className="mt-auto flex items-center justify-between pt-8 text-[12px] text-muted-foreground">
                     <Link
                       href="/contact"
-                      className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-muted"
+                      className="flex size-11 items-center justify-center rounded-md hover:bg-muted"
                       aria-label="المساعدة"
                     >
                       <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                     <Link
                       href="/dashboard"
-                      className="flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-foreground/80 hover:bg-muted"
+                      className="flex min-h-11 items-center gap-1 rounded-md px-2 py-1 text-[12px] font-medium text-foreground/80 hover:bg-muted"
                     >
                       <PlayCircle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                       لوحة الطالب
@@ -582,17 +645,17 @@ export default function HeroSection() {
                 {/* Main Feed Content */}
                 <div className="min-w-0 flex-1 bg-card pb-12">
                   {/* Top Bar */}
-                  <div className="flex h-12 items-center justify-between border-b border-border/60 px-4 sm:px-6">
-                    <div className="flex items-center gap-2 md:hidden">
+                  <div className="flex h-12 items-center justify-between border-b border-border/60 px-3 sm:px-6">
+                    <div className="flex items-center gap-2 md:hidden [&>span]:hidden min-[360px]:[&>span]:inline">
                       <LogoIcon size={22} />
                       <span className="text-sm font-bold tracking-tight text-foreground">
-                        Future<span className="text-primary ps-0.5">House</span>
+                        Future<span className="text-primary-text ps-0.5">House</span>
                       </span>
                     </div>
-                    <div className="mr-auto flex items-center gap-3">
+                    <div className="ms-auto flex shrink-0 items-center">
                       <Link
                         href="/courses"
-                        className="text-muted-foreground hover:text-foreground md:hidden"
+                        className="grid size-11 place-items-center text-muted-foreground hover:text-foreground md:hidden"
                         aria-label="بحث"
                       >
                         <Search className="h-4 w-4" aria-hidden="true" />
@@ -600,7 +663,7 @@ export default function HeroSection() {
                       <button
                         type="button"
                         onClick={() => setActiveNav("bookmarks")}
-                        className="text-muted-foreground transition-colors hover:text-foreground"
+                        className="grid size-11 place-items-center text-muted-foreground transition-colors hover:text-foreground"
                         aria-label="قائمة المذاكرة"
                       >
                         <Bookmark className="h-4 w-4" aria-hidden="true" />
@@ -608,20 +671,22 @@ export default function HeroSection() {
                       <Link
                         href="/login"
                         aria-label="حساب الطالب"
-                        className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-primary to-sky-400 text-[10px] font-bold text-white ring-1 ring-black/10"
+                        className="grid size-11 place-items-center rounded-full"
                       >
-                        س
+                        <span className="grid size-6 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                          س
+                        </span>
                       </Link>
                     </div>
                   </div>
 
                   {/* Feed Rows */}
-                  <div className="space-y-8 p-4 sm:p-6">
-                    {/* Top Published Courses (Rank Watermarks 1-4) */}
+                  <div className="space-y-6 p-4 sm:p-6">
+                    {/* Published courses */}
                     <div>
                       <div className="mb-3 flex items-end justify-between gap-4">
                         <div>
-                          <h3 className="text-[16.5px] font-semibold text-foreground">
+                          <h3 className="text-base font-semibold text-foreground">
                             دورات برمجية تطبيقية بالعربية
                           </h3>
                           <p className="text-[12.5px] text-muted-foreground">
@@ -630,50 +695,27 @@ export default function HeroSection() {
                         </div>
                         <Link
                           href="/courses"
-                          className="flex shrink-0 items-center gap-0.5 text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                          className="flex min-h-11 shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                         >
                           عرض الكل
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
 
-                      <div className="fx-focus flex gap-4 overflow-x-auto pb-1">
-                        {PUBLISHED_COURSES.map((course) => (
-                          <Link
-                            key={course.id}
-                            href="/courses"
-                            className="fx-tile group relative flex w-[238px] shrink-0 flex-col pr-6 text-right sm:w-[252px]"
-                          >
-                            <span
-                              className="pointer-events-none absolute -right-0.5 top-8 select-none text-[82px] font-bold leading-none text-foreground/[0.08] dark:text-foreground/[0.11]"
-                              aria-hidden="true"
-                            >
-                              {course.rank}
-                            </span>
-                            <div
-                              ref={
-                                course.id === featuredCourse.id ? featuredCardThumbRef : undefined
-                              }
-                              className="relative z-10 h-[126px] w-full overflow-hidden rounded-[12px] border border-black/10 bg-black shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md dark:border-white/10"
-                            >
-                              <ComponentThumbnail variant={course.variant} />
-                            </div>
-                            <p className="relative z-10 mt-2 truncate text-[12.5px] font-semibold text-foreground">
-                              {course.title}
-                            </p>
-                            <p className="relative z-10 text-[11px] text-muted-foreground">
-                              {course.levelLabel} · {course.durationHours} ساعات
-                            </p>
-                          </Link>
-                        ))}
-                      </div>
+                      <CourseRow
+                        courses={PUBLISHED_COURSES}
+                        featuredId={
+                          PUBLISHED_COURSES.find((course) => course.variant === "react")?.id
+                        }
+                        featuredRef={featuredCardThumbRef}
+                      />
                     </div>
 
                     {/* Coming Soon Courses */}
                     <div>
                       <div className="mb-3 flex items-end justify-between gap-4">
                         <div>
-                          <h3 className="text-[16.5px] font-semibold text-foreground">
+                          <h3 className="text-base font-semibold text-foreground">
                             قريباً على المنصة
                           </h3>
                           <p className="text-[12.5px] text-muted-foreground">
@@ -683,69 +725,51 @@ export default function HeroSection() {
                         <button
                           type="button"
                           onClick={() => setActiveNav("coming")}
-                          className="flex shrink-0 items-center gap-0.5 text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                          className="flex min-h-11 shrink-0 items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                         >
                           التفاصيل
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
 
-                      <div className="fx-focus flex gap-4 overflow-x-auto pb-1">
-                        {COMING_SOON_COURSES.map((course) => (
-                          <Link
-                            key={course.id}
-                            href="/courses"
-                            className="fx-tile group flex w-[225px] shrink-0 flex-col text-right"
-                          >
-                            <div className="h-[118px] w-full overflow-hidden rounded-[12px] border border-black/10 bg-black shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 dark:border-white/10">
-                              <ComponentThumbnail variant={course.variant} />
-                            </div>
-                            <p className="mt-2 truncate text-[12.5px] font-semibold text-foreground">
-                              {course.title}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground">
-                              {course.levelLabel} · {course.durationHours} ساعات · قريباً
-                            </p>
-                          </Link>
-                        ))}
-                      </div>
+                      <CourseRow courses={COMING_SOON_COURSES} />
                     </div>
 
                     {/* Categories Grid */}
                     <div>
                       <div className="mb-3 flex items-center justify-between">
-                        <h3 className="text-[16.5px] font-semibold text-foreground">
+                        <h3 className="text-base font-semibold text-foreground">
                           الأقسام والمستويات
                         </h3>
                         <Link
                           href="/courses"
-                          className="flex items-center gap-0.5 text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                          className="flex min-h-11 items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
                         >
                           جميع الكورسات
                           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
 
-                      <div className="grid gap-6 md:grid-cols-2">
+                      <div className="grid gap-6 lg:grid-cols-2">
                         {CATEGORY_GROUPS.map((group) => (
                           <div key={group.label}>
                             <p className="mb-2 text-[11.5px] font-medium text-muted-foreground">
                               {group.label}
                             </p>
-                            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                            <div className="grid grid-cols-2 gap-x-3">
                               {group.items.map((cat) => {
                                 const Icon = CAT_ICONS[cat.icon] || Sparkles;
                                 return (
                                   <Link
                                     key={cat.name}
                                     href="/courses"
-                                    className="flex items-center gap-2 rounded-md py-1 text-right text-[12.5px] text-foreground/85 transition-colors hover:text-foreground"
+                                    className="flex min-h-11 items-center gap-2 rounded-md py-1 text-start text-[12.5px] text-foreground/85 transition-colors hover:text-foreground"
                                   >
                                     <Icon
                                       className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
                                       aria-hidden="true"
                                     />
-                                    <span className="truncate font-medium">{cat.name}</span>
+                                    <span className="font-medium">{cat.name}</span>
                                     {cat.count && (
                                       <span className="bidi-ltr text-[11px] text-muted-foreground">
                                         {cat.count}
@@ -767,10 +791,10 @@ export default function HeroSection() {
                           <Link
                             key={course.id}
                             href="/courses"
-                            className="group overflow-hidden rounded-xl border border-border bg-background/60 p-2 text-right transition-all hover:border-foreground/20"
+                            className="group overflow-hidden rounded-xl border border-border bg-background/60 p-2 text-start transition-all hover:border-foreground/20"
                           >
                             <div className="h-24 overflow-hidden rounded-lg">
-                              <ComponentThumbnail variant={course.variant} />
+                              <CourseCover variant={course.variant} />
                             </div>
                             <p className="mt-2 truncate text-[12.5px] font-semibold text-foreground">
                               {course.title}
@@ -787,21 +811,21 @@ export default function HeroSection() {
               </div>
             </div>
 
-            {/* Floating Quick-Stack Dock with official language icons, brand colors & .g5p-bounce / .g5cc-peek */}
-            <div className="bidi-ltr relative z-20 mx-auto -mt-7 flex w-fit items-end gap-2.5 rounded-[20px] border border-white/40 bg-zinc-500/45 px-3 py-2 shadow-[0_18px_40px_rgba(0,0,0,0.22)] backdrop-blur-xl dark:border-white/15 dark:bg-zinc-900/70">
+            {/* Floating technology dock */}
+            <div className="bidi-ltr relative z-20 mx-auto -mt-7 flex w-fit items-end gap-2.5 rounded-[20px] border border-white/40 bg-black/45 px-3 py-2 shadow-[0_18px_40px_rgba(0,0,0,0.22)] backdrop-blur-xl dark:border-white/15 dark:bg-card/75">
               {DOCK_STACK.map((app) => {
                 const { Icon } = app;
                 const isActive = hoveredDock === app.name || (dockBouncing && app.name === "React");
                 const isBounce = dockBouncing && app.name === "React";
+
                 return (
                   <Link
                     key={app.name}
                     ref={app.name === "React" ? dockReactRef : undefined}
                     href={app.href}
                     onMouseEnter={() => setHoveredDock(app.name)}
-                    className={`group relative flex flex-col items-center focus:outline-none ${
-                      isBounce ? "g5p-bounce" : ""
-                    }`}
+                    onFocus={() => setHoveredDock(app.name)}
+                    className={`group relative flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring ${isBounce ? "g5p-bounce" : ""}`}
                     aria-label={app.name}
                   >
                     {isActive && (

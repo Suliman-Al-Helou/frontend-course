@@ -177,8 +177,8 @@ const TOKEN_CLASSES: Record<NonNullable<CodeLine["tokens"][number]["tone"]>, str
   component: "text-[#60a5fa]",
   prop: "text-[#a5b4fc]",
   string: "text-[#5eead4]",
-  muted: "text-slate-400",
-  plain: "text-slate-200",
+  muted: "text-muted-foreground",
+  plain: "text-foreground/85",
 };
 
 export default function HeroProjectShowcase() {
@@ -210,7 +210,7 @@ export default function HeroProjectShowcase() {
       />
 
       {/* Framed Showcase Window */}
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-[#0b0e17] p-4 shadow-2xl sm:p-6 lg:p-8">
+      <div className="g3-island relative overflow-hidden rounded-2xl border border-border/80 bg-background p-4 shadow-2xl sm:p-6 lg:p-8">
         {/* ReactBits-style ambient glowing wave background inside the frame */}
         <div
           aria-hidden="true"
@@ -244,19 +244,21 @@ export default function HeroProjectShowcase() {
         {/* Inner 2-column showcase grid (LTR so code & terminal stay natural) */}
         <div dir="ltr" className="relative z-10 grid items-stretch gap-4 lg:grid-cols-12">
           {/* Left: Code Editor Card */}
-          <div className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0d111a]/90 shadow-xl backdrop-blur-md lg:col-span-7">
+          <div className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-card/90 shadow-xl backdrop-blur-md lg:col-span-7">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <span className="text-xs font-medium text-slate-400">{activeStage.fileName}</span>
-              <span className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+              <span className="text-xs font-medium text-muted-foreground">
+                {activeStage.fileName}
+              </span>
+              <span className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] font-medium text-foreground/80">
                 {activeStage.meta}
               </span>
             </div>
 
-            <pre className="flex-1 overflow-x-auto p-4 font-mono text-xs leading-6 text-slate-200 sm:p-5 sm:text-[13px]">
+            <pre className="flex-1 overflow-x-auto p-4 font-mono text-xs leading-6 text-foreground/85 sm:p-5 sm:text-[13px]">
               <code>
                 {activeStage.code.map((line, index) => (
                   <div key={`${activeStage.id}-${index}`} className="flex gap-4">
-                    <span className="w-5 shrink-0 select-none text-right text-slate-600">
+                    <span className="w-5 shrink-0 select-none text-end text-muted-foreground/50">
                       {index + 1}
                     </span>
                     <span className="whitespace-pre">
@@ -265,7 +267,9 @@ export default function HeroProjectShowcase() {
                         : line.tokens.map((token, tokenIndex) => (
                             <span
                               key={tokenIndex}
-                              className={token.tone ? TOKEN_CLASSES[token.tone] : "text-slate-200"}
+                              className={
+                                token.tone ? TOKEN_CLASSES[token.tone] : "text-foreground/85"
+                              }
                             >
                               {token.text}
                             </span>
@@ -280,17 +284,17 @@ export default function HeroProjectShowcase() {
           {/* Right: Terminal Card + Project Lifecycle Presets Card */}
           <div className="flex flex-col gap-4 lg:col-span-5">
             {/* Top-right: Terminal Card */}
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d111a]/90 shadow-xl backdrop-blur-md">
+            <div className="overflow-hidden rounded-xl border border-white/10 bg-card/90 shadow-xl backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-                  <Terminal className="size-3.5 text-slate-400" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-xs font-medium text-foreground/80">
+                  <Terminal className="size-3.5 text-muted-foreground" aria-hidden="true" />
                   <span>Terminal</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyCommand}
                   aria-label="Copy command"
-                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors motion-reduce:transition-none"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-muted-foreground hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors motion-reduce:transition-none"
                 >
                   {copied ? (
                     <Check className="size-3.5 text-emerald-400" aria-hidden="true" />
@@ -301,12 +305,12 @@ export default function HeroProjectShowcase() {
               </div>
 
               <div className="space-y-1.5 p-4 font-mono text-xs leading-relaxed">
-                <p className="truncate text-slate-100">
-                  <span className="mr-2 select-none text-slate-500">$</span>
+                <p className="truncate text-foreground">
+                  <span className="me-2 select-none text-muted-foreground/70">$</span>
                   {activeStage.command}
                 </p>
                 {activeStage.outputLines.map((line) => (
-                  <p key={line} className="flex items-center gap-2 text-slate-400">
+                  <p key={line} className="flex items-center gap-2 text-muted-foreground">
                     <Check className="size-3 shrink-0 text-emerald-400" aria-hidden="true" />
                     <span className="truncate">{line}</span>
                   </p>
@@ -315,13 +319,15 @@ export default function HeroProjectShowcase() {
             </div>
 
             {/* Bottom-right: Project Lifecycle Presets Card */}
-            <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#0d111a]/90 p-4 shadow-xl backdrop-blur-md">
+            <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-card/90 p-4 shadow-xl backdrop-blur-md">
               <div>
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Project Lifecycle
                   </h2>
-                  <span className="text-[11px] text-slate-500">رحلة التعلم خطوة بخطوة</span>
+                  <span className="text-[11px] text-muted-foreground/70">
+                    رحلة التعلم خطوة بخطوة
+                  </span>
                 </div>
 
                 <div role="list" aria-label="Project Lifecycle" className="space-y-1">
@@ -333,10 +339,10 @@ export default function HeroProjectShowcase() {
                         type="button"
                         aria-pressed={isActive}
                         onClick={() => setSelectedId(stage.id)}
-                        className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors motion-reduce:transition-none ${
+                        className={`flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2 text-start text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-colors motion-reduce:transition-none ${
                           isActive
                             ? "bg-white/10 text-white"
-                            : "text-slate-300 hover:bg-white/5 hover:text-white"
+                            : "text-foreground/80 hover:bg-white/5 hover:text-white"
                         }`}
                       >
                         <span className="flex items-center gap-2.5 font-medium">
@@ -344,14 +350,14 @@ export default function HeroProjectShowcase() {
                             {stage.dots.map((dot, idx) => (
                               <span
                                 key={idx}
-                                className="size-2.5 rounded-full ring-1 ring-[#0d111a]"
+                                className="size-2.5 rounded-full ring-1 ring-card"
                                 style={{ backgroundColor: dot }}
                               />
                             ))}
                           </span>
                           <span>{stage.label}</span>
                         </span>
-                        <span className="text-[11px] text-slate-400">{stage.meta}</span>
+                        <span className="text-[11px] text-muted-foreground">{stage.meta}</span>
                       </button>
                     );
                   })}
@@ -361,7 +367,7 @@ export default function HeroProjectShowcase() {
               <div className="mt-3 border-t border-white/10 pt-3">
                 <Link
                   href="/#methodology"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-foreground/80 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>اكتشف دورة حياة المشروع</span>
                   <ArrowUpRight className="size-3.5" aria-hidden="true" />

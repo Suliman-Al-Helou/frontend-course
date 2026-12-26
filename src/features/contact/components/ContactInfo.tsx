@@ -17,15 +17,15 @@ export function ContactInfo() {
       >
         <Card
           interactive
-          className="flex items-center gap-4 bg-emerald-500/5 hover:bg-emerald-500/10 border-emerald-500/20 p-5"
+          className="flex items-center gap-4 bg-success/5 hover:bg-success/10 border-success/20 p-5"
         >
-          <div className="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform motion-reduce:transform-none">
+          <div className="w-12 h-12 bg-success rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform motion-reduce:transform-none">
             <MessageCircle className="w-6 h-6 text-white" />
           </div>
           <div>
             <p className="font-bold text-foreground">واتساب</p>
-            <p className="text-emerald-600 dark:text-emerald-400 text-sm">ردّ فوري خلال دقائق</p>
-            <p className="text-muted-foreground text-sm font-mono mt-1 text-right" dir="ltr">
+            <p className="text-success text-sm">ردّ فوري خلال دقائق</p>
+            <p className="text-muted-foreground text-sm font-mono mt-1 text-end" dir="ltr">
               {WHATSAPP_DISPLAY}
             </p>
           </div>
@@ -45,7 +45,7 @@ export function ContactInfo() {
           </div>
           <div>
             <p className="font-bold text-foreground">البريد الإلكتروني</p>
-            <p className="text-muted-foreground text-sm font-mono text-right" dir="ltr">
+            <p className="text-muted-foreground text-sm font-mono text-end" dir="ltr">
               {SUPPORT_EMAIL}
             </p>
           </div>

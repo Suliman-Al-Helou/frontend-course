@@ -26,7 +26,7 @@ export function FormField({ id, label, error, disabled, className, ...inputProps
         autoCapitalize={isEmail ? "none" : inputProps.autoCapitalize}
         autoCorrect={isEmail ? "off" : inputProps.autoCorrect}
         inputMode={isEmail ? "email" : inputProps.inputMode}
-        className={cn(isEmail && "text-left", className)}
+        className={cn(isEmail && "text-start", className)}
         {...inputProps}
       />
       {error && (

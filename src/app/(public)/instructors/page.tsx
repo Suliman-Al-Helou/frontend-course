@@ -6,8 +6,10 @@ import { Star, Users, BookOpen, Award, MessageSquare } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
+import { PageHero } from "@/components/shared/PageHero";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { instructorQueries, type Instructor, parseSpecializations } from "@/features/instructors";
 
 function SkeletonCard() {
@@ -64,7 +66,7 @@ function InstructorCard({ ins, index }: { ins: Instructor; index: number }) {
 
             {/* Rating + reviews */}
             <div className="flex items-center justify-center gap-1.5 mt-2">
-              <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+              <Star className="w-3.5 h-3.5 fill-warning text-warning" />
               <span className="text-sm font-semibold text-foreground">{rating.toFixed(1)}</span>
               {ins.total_reviews ? (
                 <span className="text-xs text-muted-foreground">
@@ -123,21 +125,21 @@ function InstructorCard({ ins, index }: { ins: Instructor; index: number }) {
 }
 
 export default function InstructorsPage() {
-  const { data: instructors = [], isLoading: loading } = useQuery(instructorQueries.list());
+  const {
+    data: instructors = [],
+    isLoading: loading,
+    isError,
+    refetch,
+  } = useQuery(instructorQueries.list());
 
   return (
     <div className="min-h-screen bg-background font-arabic" dir="rtl">
       <Navbar />
 
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-primary/90 to-primary/60 pt-28 pb-16 px-4 text-center">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-3">تعرّف على مدربينا</h1>
-          <p className="text-white/70 text-lg">
-            خبراء ومتخصصون يجمعهم شغف التعليم وبناء الجيل التقني العربي
-          </p>
-        </motion.div>
-      </div>
+      <PageHero
+        title="تعرّف على مدربينا"
+        description="خبراء ومتخصصون يجمعهم شغف التعليم وبناء الجيل التقني العربي"
+      />
 
       {/* Grid */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -146,6 +148,18 @@ export default function InstructorsPage() {
             {[1, 2, 3].map((i) => (
               <SkeletonCard key={i} />
             ))}
+          </div>
+        ) : isError ? (
+          <div
+            role="alert"
+            className="text-center py-16 flex flex-col items-center justify-center gap-4"
+          >
+            <p className="text-destructive font-medium">
+              تعذر تحميل قائمة المدربين. يرجى المحاولة مرة أخرى.
+            </p>
+            <Button variant="outline" onClick={() => refetch()}>
+              إعادة المحاولة
+            </Button>
           </div>
         ) : instructors.length === 0 ? (
           <div className="text-center py-16 text-muted-foreground">

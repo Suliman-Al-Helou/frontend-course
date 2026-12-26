@@ -4,8 +4,8 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
   switch (variant) {
     case "javascript":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0a0a06] p-3.5 text-left text-white">
-          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-amber-400/35 blur-2xl" />
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0a0a06] p-3.5 text-start text-white">
+          <div className="absolute -end-8 -top-8 h-32 w-32 rounded-full bg-amber-400/35 blur-2xl" />
           <div className="relative z-10 flex items-center justify-between">
             <span className="rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[10px] font-bold text-black">
               JS
@@ -14,18 +14,18 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
           </div>
           <div className="relative z-10 rounded-lg border border-amber-300/15 bg-black/55 p-2 font-mono text-[8px] leading-relaxed text-amber-100/90 backdrop-blur-sm">
             <p className="text-amber-400">const data = await fetch(url);</p>
-            <p className="text-zinc-400">{"// Promises & Async/Await"}</p>
+            <p className="text-white/60">{"// Promises & Async/Await"}</p>
           </div>
         </div>
       );
 
     case "python":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#040a16] p-3.5 text-left text-white">
-          <div className="absolute -left-6 bottom-0 h-28 w-28 rounded-full bg-sky-500/35 blur-2xl" />
-          <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-amber-400/25 blur-2xl" />
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#040a16] p-3.5 text-start text-white">
+          <div className="absolute -start-6 bottom-0 h-28 w-28 rounded-full bg-sky-500/35 blur-2xl" />
+          <div className="absolute -end-6 -top-6 h-24 w-24 rounded-full bg-amber-400/25 blur-2xl" />
           <div className="relative z-10 flex items-center justify-between">
-            <span className="rounded bg-sky-500/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+            <span className="rounded bg-sky-700 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
               PY
             </span>
             <span className="font-mono text-[8.5px] text-sky-200/80">3.12 · 4h</span>
@@ -34,16 +34,16 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
             <p>
               <span className="text-amber-300">class</span> Course:
             </p>
-            <p className="pl-2 text-sky-300">def __init__(self, title):</p>
-            <p className="pl-4 text-zinc-400">self.title = title</p>
+            <p className="ps-2 text-sky-300">def __init__(self, title):</p>
+            <p className="ps-4 text-white/60">self.title = title</p>
           </div>
         </div>
       );
 
     case "react":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#050d16] p-3.5 text-left text-white">
-          <div className="absolute right-3 top-3 h-20 w-20 rounded-full border border-cyan-400/35">
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#050d16] p-3.5 text-start text-white">
+          <div className="absolute end-3 top-3 h-20 w-20 rounded-full border border-cyan-400/35">
             <div className="absolute inset-0 rotate-45 rounded-full border border-cyan-400/25" />
             <div className="absolute inset-0 -rotate-45 rounded-full border border-cyan-400/25" />
           </div>
@@ -62,7 +62,7 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
 
     case "nextjs":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#050507] p-3.5 text-left text-white">
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#050507] p-3.5 text-start text-white">
           <div
             className="absolute inset-0 opacity-45"
             style={{
@@ -76,21 +76,21 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
             <span className="rounded border border-white/25 bg-white px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-black">
               NEXT.JS
             </span>
-            <span className="font-mono text-[8.5px] text-zinc-300">v14 · 7h</span>
+            <span className="font-mono text-[8.5px] text-white/80">v14 · 7h</span>
           </div>
           <div className="relative z-10">
             <p className="text-[11px] font-semibold tracking-tight text-white">
               App Router &amp; RSC
             </p>
-            <p className="font-mono text-[7.5px] text-zinc-400">SSR · Streaming · Edge</p>
+            <p className="font-mono text-[7.5px] text-white/60">SSR · Streaming · Edge</p>
           </div>
         </div>
       );
 
     case "flutter":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#041122] p-3.5 text-left text-white">
-          <div className="absolute -right-4 top-2 h-24 w-24 rounded-full bg-sky-400/40 blur-2xl" />
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#041122] p-3.5 text-start text-white">
+          <div className="absolute -end-4 top-2 h-24 w-24 rounded-full bg-sky-400/40 blur-2xl" />
           <div className="relative z-10 flex items-center justify-between">
             <span className="rounded bg-sky-400/20 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-sky-300">
               Flutter
@@ -113,8 +113,8 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
 
     case "devops":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#060914] p-3.5 text-left text-white">
-          <div className="absolute -left-6 -top-6 h-24 w-24 rounded-full bg-blue-600/35 blur-2xl" />
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#060914] p-3.5 text-start text-white">
+          <div className="absolute -start-6 -top-6 h-24 w-24 rounded-full bg-blue-600/35 blur-2xl" />
           <div className="relative z-10 flex items-center justify-between">
             <span className="rounded bg-blue-500/25 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-blue-300">
               Docker
@@ -136,7 +136,7 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
 
     case "ai-python":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0d061c] p-3.5 text-left text-white">
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#0d061c] p-3.5 text-start text-white">
           <div className="absolute left-1/3 top-1/4 h-24 w-24 rounded-full bg-[conic-gradient(from_90deg,#8b5cf6,#3b82f6,#ec4899,#8b5cf6)] opacity-60 blur-xl" />
           <div className="relative z-10 flex items-center justify-between">
             <span className="rounded bg-violet-500/25 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-violet-200">
@@ -153,7 +153,7 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
 
     case "typescript":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#061124] p-3.5 text-left text-white">
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#061124] p-3.5 text-start text-white">
           <span className="w-fit rounded bg-[#3178c6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
             TS
           </span>
@@ -165,7 +165,7 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
 
     case "sql":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#07151a] p-3.5 text-left text-white">
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#07151a] p-3.5 text-start text-white">
           <span className="w-fit rounded bg-emerald-500/25 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-emerald-300">
             PostgreSQL
           </span>
@@ -175,7 +175,7 @@ export function ComponentThumbnail({ variant }: { variant: CourseItem["variant"]
 
     case "laravel":
       return (
-        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#1a0808] p-3.5 text-left text-white">
+        <div className="bidi-ltr relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#1a0808] p-3.5 text-start text-white">
           <span className="w-fit rounded bg-rose-500/25 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-rose-300">
             Laravel
           </span>

@@ -89,13 +89,13 @@ export const AuthTerminal = memo(function AuthTerminal() {
   return (
     <div className="w-full h-[530px] max-h-[560px] rounded-2xl bg-[#08080c]/90 backdrop-blur-2xl border border-white/10 flex flex-col overflow-hidden shadow-2xl">
       <div className="h-10 shrink-0 flex items-center gap-1.5 justify-end py-2 px-5 border-b border-white/5 bg-white/[0.02]">
-        <span className="ml-2 text-xs text-white/40 font-mono">futurehouse.ps</span>
+        <span className="me-2 text-xs text-white/40 font-mono">futurehouse.ps</span>
         <span className="w-3 h-3 rounded-full bg-red-500/80" />
         <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
         <span className="w-3 h-3 rounded-full bg-green-500/80" />
       </div>
       <div className="flex-1 p-6 flex flex-col gap-4 overflow-hidden">
-        <div className="text-right shrink-0" dir="rtl">
+        <div className="text-start shrink-0" dir="rtl">
           <h2 className="text-lg font-bold text-white tracking-tight">منصة Future House</h2>
           <p className="mt-2 text-xs text-white/60 leading-relaxed">
             ابدأ البرمجة من الصفر. بالعربية.{" "}
@@ -111,7 +111,7 @@ export const AuthTerminal = memo(function AuthTerminal() {
         >
           <pre className="font-mono text-xs leading-6 whitespace-pre-wrap text-white">
             <code dangerouslySetInnerHTML={{ __html: colored }} />
-            <span className="inline-block w-2 h-4 bg-white/80 ml-1 animate-[blink_1s_step-end_infinite] motion-reduce:animate-none translate-y-0.5" />
+            <span className="inline-block w-2 h-4 bg-white/80 ms-1 animate-[blink_1s_step-end_infinite] motion-reduce:animate-none translate-y-0.5" />
           </pre>
         </div>
       </div>

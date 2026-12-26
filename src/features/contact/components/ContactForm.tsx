@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 interface ContactFormProps {
@@ -56,27 +57,33 @@ export function ContactForm({ initial, title = "أرسل رسالة", className 
           <Input
             id="contact-email"
             type="email"
+            dir="ltr"
             placeholder="example@email.com"
             value={form.email}
             onChange={updateField("email")}
             required
+            className="text-start"
           />
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="contact-message">رسالتك</Label>
-          <textarea
+          <Textarea
             id="contact-message"
             placeholder="كيف يمكننا مساعدتك؟"
             value={form.message}
             onChange={updateField("message")}
             rows={5}
             required
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 resize-none transition-colors motion-reduce:transition-none"
+            className="resize-none"
           />
         </div>
 
-        {error && <p className="text-sm text-destructive font-medium">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive font-medium">
+            {error}
+          </p>
+        )}
 
         <Button type="submit" loading={loading} className="w-full">
           <Send className="w-4 h-4 rtl:rotate-180" />

@@ -20,7 +20,9 @@ function SuccessState({ email }: { email: string }) {
         <h3 className="font-bold text-foreground text-lg">تم إرسال الرابط!</h3>
         <p className="text-muted-foreground text-sm leading-relaxed">
           إذا كان البريد{" "}
-          <span className="font-semibold text-foreground dir-ltr font-mono text-xs">{email}</span>{" "}
+          <span className="font-semibold text-foreground bidi-ltr inline-block font-mono text-xs">
+            {email}
+          </span>{" "}
           مسجلاً لدينا، ستصلك رسالة تحتوي على تعليمات إعادة التعيين.
         </p>
       </div>

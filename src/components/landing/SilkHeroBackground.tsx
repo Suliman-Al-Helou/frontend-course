@@ -29,6 +29,7 @@ export function SilkHeroBackground({
     let raf = 0;
     let width = 0;
     let height = 0;
+    let isIntersecting = false;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -39,10 +40,6 @@ export function SilkHeroBackground({
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
 
     const drawRibbon = (
       t: number,
@@ -163,16 +160,57 @@ export function SilkHeroBackground({
         ctx.fillStyle = shine;
         ctx.fillRect(0, 0, width, height);
       }
+    };
 
-      if (!reducedMotion) {
-        raf = requestAnimationFrame(draw);
+    const tick = (time: number) => {
+      draw(time);
+      if (isIntersecting && !document.hidden && !reducedMotion) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
       }
     };
 
+    const syncLoop = () => {
+      if (isIntersecting && !document.hidden && !reducedMotion) {
+        if (raf === 0) {
+          raf = requestAnimationFrame(tick);
+        }
+      } else if (raf !== 0) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    resize();
     draw(0);
+
+    const ro = new ResizeObserver(() => {
+      resize();
+      draw(0);
+    });
+    ro.observe(canvas);
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isIntersecting = Boolean(entry?.isIntersecting);
+        syncLoop();
+      },
+      { rootMargin: "120px 0px", threshold: 0 },
+    );
+    io.observe(canvas);
+
+    const onVisibilityChange = () => syncLoop();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
-      cancelAnimationFrame(raf);
+      io.disconnect();
       ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (raf !== 0) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
     };
   }, [subtle, darkOnly]);
 

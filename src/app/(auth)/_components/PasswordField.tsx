@@ -52,7 +52,7 @@ export function PasswordField({
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-error` : undefined}
           dir="ltr"
-          className="pe-12 text-left"
+          className="pe-12 text-start"
         />
         <Button
           type="button"

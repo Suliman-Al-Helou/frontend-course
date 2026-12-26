@@ -21,7 +21,6 @@ import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/states/EmptyState";
 import { instructorQueries, parseSpecializations } from "@/features/instructors";
@@ -33,7 +32,7 @@ const LEVEL_LABEL: Record<string, string> = {
 };
 
 const LEVEL_COLOR: Record<string, string> = {
-  beginner: "bg-emerald-500/10 text-emerald-600",
+  beginner: "bg-success/10 text-success",
   intermediate: "bg-primary/10 text-primary",
   advanced: "bg-destructive/10 text-destructive",
 };
@@ -87,7 +86,11 @@ export default function InstructorProfile() {
       <div className="relative pt-16">
         <div className="h-56 sm:h-72 w-full overflow-hidden relative">
           {instructor.cover_url ? (
-            <img src={instructor.cover_url} alt="cover" className="w-full h-full object-cover" />
+            <img
+              src={instructor.cover_url}
+              alt={`غلاف ${instructor.name}`}
+              className="w-full h-full object-cover"
+            />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-primary/80 to-primary/40" />
           )}
@@ -133,7 +136,7 @@ export default function InstructorProfile() {
                   {/* Quick stats row */}
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1 mt-3 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      <Star className="w-4 h-4 fill-warning text-warning" />
                       <span className="font-semibold text-foreground">{rating.toFixed(1)}</span>
                       {totalReviews > 0 && (
                         <span className="text-muted-foreground">({fmt(totalReviews)} تقييم)</span>
@@ -164,7 +167,8 @@ export default function InstructorProfile() {
                     href={instructor.twitter}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-9 h-9 rounded-xl bg-muted hover:bg-primary/10 flex items-center justify-center transition-colors"
+                    aria-label="تويتر / X"
+                    className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl bg-muted hover:bg-primary/10 flex items-center justify-center transition-colors"
                   >
                     <Twitter className="w-4 h-4 text-foreground" />
                   </a>
@@ -174,7 +178,8 @@ export default function InstructorProfile() {
                     href={instructor.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-9 h-9 rounded-xl bg-muted hover:bg-primary/10 flex items-center justify-center transition-colors"
+                    aria-label="لينكدإن"
+                    className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl bg-muted hover:bg-primary/10 flex items-center justify-center transition-colors"
                   >
                     <Linkedin className="w-4 h-4 text-foreground" />
                   </a>
@@ -184,7 +189,8 @@ export default function InstructorProfile() {
                     href={instructor.youtube}
                     target="_blank"
                     rel="noreferrer"
-                    className="w-9 h-9 rounded-xl bg-muted hover:bg-primary/10 flex items-center justify-center transition-colors"
+                    aria-label="يوتيوب"
+                    className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl bg-muted hover:bg-primary/10 flex items-center justify-center transition-colors"
                   >
                     <Youtube className="w-4 h-4 text-foreground" />
                   </a>
@@ -240,7 +246,7 @@ export default function InstructorProfile() {
                 <ul className="space-y-2.5">
                   {instructor.achievements.map((a, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircle className="w-4 h-4 text-success mt-0.5 flex-shrink-0" />
                       {a}
                     </li>
                   ))}
@@ -253,18 +259,18 @@ export default function InstructorProfile() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-primary rounded-2xl p-6 text-white"
+              className="bg-primary rounded-2xl p-6 text-primary-foreground"
             >
               <h2 className="text-base font-bold mb-4">إحصائيات</h2>
               <div className="grid grid-cols-2 gap-3">
                 {stats.map((stat, i) => (
                   <div
                     key={i}
-                    className={`bg-white/10 rounded-xl p-3 text-center ${i === stats.length - 1 && stats.length % 2 !== 0 ? "col-span-2" : ""}`}
+                    className={`bg-primary-foreground/10 rounded-xl p-3 text-center ${i === stats.length - 1 && stats.length % 2 !== 0 ? "col-span-2" : ""}`}
                   >
-                    <stat.icon className="w-5 h-5 text-white/70 mx-auto mb-1" />
-                    <p className="text-lg font-bold text-white">{stat.value}</p>
-                    <p className="text-white/60 text-xs">{stat.label}</p>
+                    <stat.icon className="w-5 h-5 text-primary-foreground/80 mx-auto mb-1" />
+                    <p className="text-lg font-bold text-primary-foreground">{stat.value}</p>
+                    <p className="text-primary-foreground/75 text-xs">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -315,7 +321,7 @@ export default function InstructorProfile() {
                                 </div>
                               )}
                               <div
-                                className={`absolute bottom-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full ${LEVEL_COLOR[course.level] ?? "bg-muted text-muted-foreground"}`}
+                                className={`absolute bottom-3 start-3 text-xs font-semibold px-2.5 py-1 rounded-full ${LEVEL_COLOR[course.level] ?? "bg-muted text-muted-foreground"}`}
                               >
                                 {LEVEL_LABEL[course.level] ?? course.level}
                               </div>
@@ -330,7 +336,7 @@ export default function InstructorProfile() {
                                   {Math.round((course.total_duration ?? 0) / 60)} ساعة
                                 </span>
                                 <span className="flex items-center gap-1">
-                                  <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+                                  <Star className="w-3.5 h-3.5 fill-warning text-warning" />
                                   {(course.rating ?? 0).toFixed(1)}
                                 </span>
                                 <span className="flex items-center gap-1">
@@ -339,12 +345,9 @@ export default function InstructorProfile() {
                                 </span>
                               </div>
                               <div className="mt-4">
-                                <Button
-                                  size="sm"
-                                  className="h-8 px-5 rounded-xl text-xs font-semibold shadow-xs"
-                                >
+                                <span className="inline-flex items-center justify-center bg-primary text-primary-foreground group-hover:bg-primary/90 h-8 px-5 rounded-xl text-xs font-semibold shadow-xs transition-colors">
                                   عرض الكورس
-                                </Button>
+                                </span>
                               </div>
                             </div>
                           </div>

@@ -28,7 +28,7 @@ function LoginContent() {
         ليس لديك حساب؟{" "}
         <Link
           href="/register"
-          className="text-primary font-semibold hover:underline inline-flex items-center min-h-[44px] py-1 px-1.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm transition-colors"
+          className="text-primary-text font-semibold hover:underline inline-flex items-center min-h-[44px] py-1 px-1.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded-sm transition-colors"
         >
           سجّل الآن
         </Link>

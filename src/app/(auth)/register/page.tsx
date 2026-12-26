@@ -60,8 +60,8 @@ export default function RegisterPage() {
               href="/"
               className="inline-flex items-center gap-2.5 mb-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-mid to-blue-light flex items-center justify-center shadow-md shadow-primary/10 group-hover:scale-105 transition-transform">
-                <Code2 className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center shadow-md shadow-primary/10 group-hover:scale-105 transition-transform">
+                <Code2 className="w-5 h-5 text-primary-foreground" />
               </div>
               <span className="text-xl font-bold tracking-tight text-foreground">
                 Future <span className="text-primary">House</span>
