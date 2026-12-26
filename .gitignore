@@ -56,3 +56,6 @@ deep-twelve/
 
 .vite-hooks/*
 !.vite-hooks/pre-commit
+
+# Local git worktrees
+.worktrees/
