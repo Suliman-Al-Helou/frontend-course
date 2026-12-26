@@ -49,7 +49,7 @@ export const STATUS_META: Record<Status, StatusMeta> = {
   upcoming: {
     label: "قادم",
     icon: Video,
-    chip: "border-primary/40 bg-primary/15 text-primary hover:bg-primary/25",
+    chip: "border-primary/40 bg-primary/15 text-primary-text hover:bg-primary/25",
     dot: "bg-primary",
     badge: "upcoming",
   },

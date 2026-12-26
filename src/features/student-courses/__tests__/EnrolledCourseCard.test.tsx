@@ -64,7 +64,7 @@ describe("EnrolledCourseCard", () => {
 
     expect(html).toContain("إتقان TypeScript المتقدم");
     expect(html).toContain("مسجل");
-    expect(html).toContain("text-emerald-");
+    expect(html).toContain("text-success");
     expect(html).toContain("متابعة التعلم");
     expect(html).toContain('src="https://cdn.example.com/ts-cover.jpg"');
     expect(html).toContain('alt="إتقان TypeScript المتقدم"');
@@ -78,7 +78,7 @@ describe("EnrolledCourseCard", () => {
 
     expect(html).toContain("إتقان TypeScript المتقدم");
     expect(html).toContain("قيد المراجعة");
-    expect(html).toContain("text-amber-");
+    expect(html).toContain("text-warning");
     expect(html).toContain("بانتظار موافقة الإدارة");
     expect(html).toContain("disabled");
     expect(html).not.toContain("متابعة التعلم");

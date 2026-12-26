@@ -154,20 +154,30 @@ export default function LessonPage() {
     }
   }, [isValidLessonId, course, triggerAutoEnroll]);
 
-  const invalidateProgressDependentCaches = useCallback(() => {
-    void queryClient.invalidateQueries({
-      queryKey: studentCourseQueries.inProgressLessons().queryKey,
-    });
-    void queryClient.invalidateQueries({
-      queryKey: studentCourseQueries.lessonTask(numericLessonId).queryKey,
-    });
-    void queryClient.invalidateQueries({
-      queryKey: studentCourseQueries.courseSummary(courseId).queryKey,
-    });
-    void queryClient.invalidateQueries({
-      queryKey: studentHomeQueries.stats().queryKey,
-    });
-  }, [courseId, numericLessonId, queryClient]);
+  const hasInvalidatedTaskRef = useRef(false);
+  useEffect(() => {
+    hasInvalidatedTaskRef.current = false;
+  }, [numericLessonId]);
+
+  const invalidateProgressDependentCaches = useCallback(
+    (includeTask: boolean) => {
+      void queryClient.invalidateQueries({
+        queryKey: studentCourseQueries.inProgressLessons().queryKey,
+      });
+      if (includeTask) {
+        void queryClient.invalidateQueries({
+          queryKey: studentCourseQueries.lessonTask(numericLessonId).queryKey,
+        });
+      }
+      void queryClient.invalidateQueries({
+        queryKey: studentCourseQueries.courseSummary(courseId).queryKey,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: studentHomeQueries.stats().queryKey,
+      });
+    },
+    [courseId, numericLessonId, queryClient],
+  );
 
   // معالجة إتمام الفيديو وحفظ التقدم في السيرفر والكاش
   const handleVideoComplete = useCallback(async () => {
@@ -195,7 +205,7 @@ export default function LessonPage() {
       void queryClient.invalidateQueries({
         queryKey: studentCourseQueries.enrolled().queryKey,
       });
-      invalidateProgressDependentCaches();
+      invalidateProgressDependentCaches(true);
     } catch {
       // حفظ صامت في حالة عدم توفر الاتصال
     }
@@ -208,14 +218,24 @@ export default function LessonPage() {
         watched_percent: percent,
         last_position: position,
       })
-        .then(() => {
+        .then((res) => {
+          void queryClient.invalidateQueries({
+            queryKey: studentCourseQueries.lessonProgress(numericLessonId).queryKey,
+            refetchType: "none",
+          });
           if (!hasInvalidatedEnrolledOnProgressRef.current) {
             hasInvalidatedEnrolledOnProgressRef.current = true;
             void queryClient.invalidateQueries({
               queryKey: studentCourseQueries.enrolled().queryKey,
             });
           }
-          invalidateProgressDependentCaches();
+          // Only re-fetch /task once when watch progress actually unlocks it (prevents 404 storm every 5s on task-less lessons).
+          const shouldRefetchTask =
+            Boolean(res?.task_unlocked || res?.completed) && !hasInvalidatedTaskRef.current;
+          if (shouldRefetchTask) {
+            hasInvalidatedTaskRef.current = true;
+          }
+          invalidateProgressDependentCaches(shouldRefetchTask);
         })
         .catch(() => {});
     },

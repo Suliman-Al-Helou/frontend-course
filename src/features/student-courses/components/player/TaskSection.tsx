@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, XCircle, RefreshCw, Send, HelpCircle, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { notify } from "@/components/ui/sonner";
 import { studentHomeQueries } from "@/features/student-home";
 import { submitLessonTask } from "../../api";
@@ -258,13 +259,13 @@ export function TaskSection({ task, lessonId, courseId, onPassed }: TaskSectionP
               </legend>
 
               {isOpenQuestion ? (
-                <textarea
+                <Textarea
                   rows={3}
                   value={answers[qKey] ?? ""}
                   onChange={(e) => setAnswers((prev) => ({ ...prev, [qKey]: e.target.value }))}
                   aria-label={q.text}
                   placeholder="اكتب إجابتك هنا..."
-                  className="w-full min-h-[44px] p-3 rounded-xl border border-border bg-background text-foreground text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors motion-reduce:transition-none"
+                  className="min-h-[44px] p-3 resize-none"
                 />
               ) : (
                 <div className="space-y-2">

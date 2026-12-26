@@ -41,7 +41,7 @@ export default function HomeHeader() {
         <div className="flex items-center gap-4 min-w-0">
           <Avatar name={displayName} size="lg" bordered className="shrink-0" />
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-primary">{greeting}، مرحباً بك 👋</p>
+            <p className="text-xs font-semibold text-primary-text">{greeting}، مرحباً بك 👋</p>
             <h1 className="mt-1 truncate text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               {displayName}
             </h1>

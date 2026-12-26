@@ -6,9 +6,10 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight, Layers } from "lucide-react";
 import { courseQueries } from "@/features/courses";
+import { Button } from "@/components/ui/button";
 
 export default function AllCoursesSliderCard() {
-  const { data: courses = [], isLoading } = useQuery(courseQueries.list());
+  const { data: courses = [], isLoading, isError, refetch } = useQuery(courseQueries.list());
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -45,7 +46,7 @@ export default function AllCoursesSliderCard() {
         <h2 className="text-xl font-semibold tracking-tight text-foreground">جميع الكورسات</h2>
         <Link
           href="/courses"
-          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex min-h-[44px] items-center gap-1 px-2 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           تصفّح الكل
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -58,6 +59,22 @@ export default function AllCoursesSliderCard() {
           role="status"
           aria-label="جارٍ تحميل الكورسات"
         />
+      ) : isError ? (
+        <div
+          role="alert"
+          className="flex min-h-[280px] flex-1 flex-col items-center justify-center gap-3 rounded-[24px] border border-destructive/30 bg-destructive/5 p-6 text-center text-destructive"
+        >
+          <p className="text-sm font-medium">تعذر تحميل الكورسات. يرجى المحاولة مرة أخرى.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+            className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            إعادة المحاولة
+          </Button>
+        </div>
       ) : count === 0 ? (
         <div className="flex min-h-[280px] flex-1 flex-col items-center justify-center rounded-[24px] border border-border bg-card p-6 text-center">
           <Layers className="mb-2 h-6 w-6 text-muted-foreground" aria-hidden="true" />
@@ -76,6 +93,7 @@ export default function AllCoursesSliderCard() {
               <div
                 key={course.id}
                 aria-hidden={!active}
+                inert={!active}
                 className={`absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none ${
                   active ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0"
                 }`}
@@ -115,17 +133,19 @@ export default function AllCoursesSliderCard() {
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
+                          tabIndex={active ? undefined : -1}
                           onClick={goPrev}
                           aria-label="الكورس السابق"
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           <ChevronRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
+                          tabIndex={active ? undefined : -1}
                           onClick={goNext}
                           aria-label="الكورس التالي"
-                          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -140,7 +160,8 @@ export default function AllCoursesSliderCard() {
                     <div className="mt-3.5 flex items-center justify-between gap-3">
                       <Link
                         href={`/courses/${course.id}`}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-lg transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        tabIndex={active ? undefined : -1}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-lg transition-all hover:brightness-110 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         عرض الكورس
                         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -153,7 +174,7 @@ export default function AllCoursesSliderCard() {
                             return (
                               <span
                                 key={dot.id}
-                                className={`relative h-1 overflow-hidden rounded-full bg-white/35 transition-all duration-300 ${
+                                className={`relative h-1 overflow-hidden rounded-full bg-white/35 transition-all duration-300 motion-reduce:transition-none ${
                                   dotActive ? "w-5" : "w-1.5"
                                 }`}
                               >

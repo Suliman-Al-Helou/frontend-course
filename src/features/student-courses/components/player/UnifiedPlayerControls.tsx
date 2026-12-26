@@ -54,7 +54,7 @@ export function UnifiedPlayerControls({
           onChange={(e) => onSeek(Number(e.target.value))}
           aria-label="شريط تقدم الفيديو"
           style={{
-            background: `linear-gradient(to right, var(--color-primary, #6d5ef0) ${progressPercent}%, rgba(255,255,255,0.28) ${progressPercent}%)`,
+            background: `linear-gradient(to right, var(--color-primary) ${progressPercent}%, rgba(255,255,255,0.28) ${progressPercent}%)`,
           }}
           className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />

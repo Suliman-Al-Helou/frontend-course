@@ -49,7 +49,9 @@ export async function getCourseProgressSummary(
  * تسجيل اشتراك الطالب في كورس
  */
 export async function enrollInCourse(courseId: number | string): Promise<{ message: string }> {
-  const { data } = await api.post<{ message: string }>(`/courses/${courseId}/enroll`);
+  const { data } = await api.post<{ message: string }>(`/courses/${courseId}/enroll`, undefined, {
+    silentForbidden: true,
+  });
   return data;
 }
 
@@ -99,7 +101,9 @@ export async function saveLessonProgress(
  */
 export async function getLessonTask(lessonId: number | string): Promise<Task | null> {
   try {
-    const { data } = await api.get<Task>(`/lessons/${lessonId}/task`);
+    const { data } = await api.get<Task>(`/lessons/${lessonId}/task`, {
+      silentForbidden: true,
+    });
     return data ?? null;
   } catch (error) {
     // TaskController returns 404 when a lesson has no attached task, or 403 when watched < 80%

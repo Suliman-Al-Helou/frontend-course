@@ -64,20 +64,20 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
     <div className="min-h-screen bg-background font-arabic" dir="rtl">
       <div className="flex">
         {/* Sidebar — fixed (Desktop) */}
-        <aside className="hidden lg:block w-64 flex-shrink-0">
+        <div className="hidden lg:block w-64 flex-shrink-0">
           <div className="fixed start-0 top-0 h-screen w-64 z-30">
             <DashboardSidebar open={true} onClose={() => {}} />
           </div>
-        </aside>
+        </div>
 
         {/* Main */}
-        <main className="flex-1 min-h-screen">
+        <main className="flex-1 min-w-0 min-h-screen">
           {/* Header */}
           <header className="sticky top-0 z-20 bg-card/80 backdrop-blur-xl border-b border-border px-4 sm:px-6 h-16 flex items-center justify-between">
             <div>
-              <h1 className="font-bold text-foreground text-sm sm:text-base">
+              <p className="font-bold text-foreground text-sm sm:text-base">
                 {currentItem ? currentItem.label : "لوحة التحكم"}
-              </h1>
+              </p>
               <p className="text-xs text-muted-foreground hidden sm:block">مرحباً {user.name}</p>
             </div>
             <div className="flex items-center gap-3">
@@ -120,6 +120,8 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
             <Button
               type="button"
               variant="secondary"
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? "student-mobile-nav" : undefined}
               onClick={() => setMobileMenuOpen((o) => !o)}
               className="w-full justify-between"
             >
@@ -142,7 +144,10 @@ export default function StudentLayoutClient({ user, children }: StudentLayoutCli
                   className="fixed inset-0 z-40 cursor-default"
                   onClick={() => setMobileMenuOpen(false)}
                 />
-                <div className="absolute top-full inset-x-4 mt-1 bg-card border border-border rounded-2xl shadow-sm z-50 overflow-hidden">
+                <div
+                  id="student-mobile-nav"
+                  className="absolute top-full inset-x-4 mt-1 bg-card border border-border rounded-2xl shadow-sm z-50 overflow-hidden"
+                >
                   {user.role === "instructor" && (
                     <Button
                       variant="secondary"

@@ -60,7 +60,10 @@ export default function CourseFilterDropdown({
         value={selectedId ? String(selectedId) : undefined}
         onValueChange={(val) => onSelect(Number(val))}
       >
-        <SelectTrigger className="w-full min-h-[44px] h-12 rounded-2xl bg-card border-border px-4 text-sm font-medium">
+        <SelectTrigger
+          aria-label="تصفية حسب الكورس"
+          className="w-full min-h-[44px] h-12 rounded-2xl bg-card border-border px-4 text-sm font-medium"
+        >
           <SelectValue placeholder="اختر كورساً..." />
         </SelectTrigger>
         <SelectContent>
