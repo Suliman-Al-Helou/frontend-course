@@ -4,7 +4,7 @@
 **Parent**: [Wayfinder Map](file:///home/suliman/Documents/courses/docs/wayfinder/map.md)  
 **Status**: Completed  
 **Completed at**: 2026-11-23  
-**Spec**: [Spec: Phase 4](file:///home/suliman/Documents/courses/frontend-course/docs/spec/04-exam-gating-and-atomic-completion.md)  
+**Spec**: [Spec: Phase 4](file:///home/suliman/Documents/courses/frontend-course/docs/archive/spec/04-exam-gating-and-atomic-completion.md)
 **Governing ADRs**:
 - [ADR 0017: Video Provider Driver and Curriculum Publication Contract](file:///home/suliman/Documents/courses/frontend-course/docs/adr/0017-video-provider-driver-and-curriculum-publication-contract.md)
 - [ADR 0020: Dual-Requirement Lesson Progression and Atomic Task Gating](file:///home/suliman/Documents/courses/frontend-course/docs/adr/0020-dual-requirement-lesson-progression-and-atomic-task-gating.md)  
