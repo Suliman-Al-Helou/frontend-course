@@ -31,8 +31,9 @@ export interface StudentTaskAnswer {
   answer: string;
 }
 
-export type InProgressLesson =
-  operations["progress.inProgress"]["responses"][200]["content"]["application/json"][number];
+export type InProgressLesson = NonNullable<
+  operations["progress.inProgress"]["responses"][200]["content"]["application/json"][number]
+>;
 
 export interface LessonDetail {
   id: number;

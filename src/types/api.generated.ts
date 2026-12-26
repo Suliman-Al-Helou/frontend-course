@@ -5259,11 +5259,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
+                    "application/json": ({
                         id: number;
                         title: string;
                         watched_percent: number;
-                        last_position: number;
+                        last_position: number | null;
                         duration_seconds: number | null;
                         course: {
                             id: number;
@@ -5274,7 +5274,7 @@ export interface operations {
                             id: number;
                             title: string;
                         };
-                    }[];
+                    } | null)[];
                 };
             };
             401: components["responses"]["AuthenticationException"];
